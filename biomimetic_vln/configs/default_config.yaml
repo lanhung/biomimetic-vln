@@ -1,0 +1,50 @@
+# Biomimetic Dual-System VLN (S2-S1-S0) Default Configuration
+
+vision:
+  peripheral_size: [112, 112]        # Low-res global peripheral field (width, height)
+  fovea_crop_size: [224, 224]        # High-res local ROI crop (width, height)
+  max_fovea_rois: 2                  # Strictly cap Top-K foveal crops sent to S2
+  jpeg_quality: 80                   # JPEG compression quality for base64 transport
+  doorway_depth_jump_m: 1.2          # Depth discontinuity threshold to detect doorways/openings
+  min_roi_area_ratio: 0.015          # Minimum normalized area for valid ROI candidate
+  max_roi_area_ratio: 0.40           # Maximum normalized area to avoid cropping whole scene
+  patch_size_px: 14                  # Vision Transformer patch size (e.g., Qwen2.5-VL uses 14x14 -> 28x28 merged)
+  vit_merge_factor: 2                # Spatial 2x2 token merging used in Qwen2.5-VL / Qwen3-VL
+
+memory:
+  working_memory_capacity: 3         # Fixed ring buffer N=3 recent WakeupEvents & commands
+  episodic_max_nodes: 12             # Hard cap on compressed topological text nodes (O(1) bound)
+  episodic_surprise_threshold: 0.6   # Surprise score above which an event commits to episodic memory
+  max_prompt_chars: 2800             # Strict upper bound on prompt context characters
+  max_summary_chars: 140             # Per-node summary truncation length
+
+predictive_verifier:
+  control_hz: 20.0                   # S1/S0 verification & control loop frequency
+  clearance_error_ratio: 0.50        # Trigger PREDICTION_ERROR if actual < 50% expected clearance
+  emergency_stop_distance_m: 0.48    # S0 hard reflex emergency stop threshold
+  caution_distance_m: 0.85           # S1 local deceleration threshold
+  stuck_window_sec: 2.0              # Sliding window to detect stuck/zero progress
+  stuck_min_displacement_m: 0.05     # Displacement below this in stuck_window -> STUCK_TIMEOUT
+  topology_depth_jump_m: 1.5         # Lateral depth surge threshold -> TOPOLOGY_CHANGE (doorway/junction)
+  distance_reached_tolerance_m: 0.15 # Tolerance for DISTANCE_REACHED skill completion
+  yaw_reached_tolerance_deg: 8.0     # Tolerance for TURN_TO_ANGLE completion
+
+s1_controller:
+  default_linear_speed: 0.45         # m/s cruise speed
+  caution_linear_speed: 0.18         # m/s cruise speed while waiting for S2 or near walls
+  max_angular_speed: 1.2             # rad/s max turn rate
+  corridor_kp: 0.8                   # Proportional centering gain for FOLLOW_CORRIDOR
+  turn_kp: 1.8                       # Proportional heading gain for TURN_TO_ANGLE
+  micro_backtrack_speed: -0.20       # m/s micro-reverse on S0 safety stop
+  micro_backtrack_sec: 0.35          # Duration of S0 safety clearance retreat
+
+s2_cloud:
+  api_base_url: "http://127.0.0.1:8080/v1"
+  model_name: "qwen2.5-vl-3b-instruct"
+  api_key: "local-vlm"
+  timeout_sec: 45.0
+  max_retries: 2
+  temperature: 0.1
+  max_tokens: 256
+  injected_latency_sec: 0.0          # Set to 10.0 for high-latency stress tests
+  use_json_schema: true

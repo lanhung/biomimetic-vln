@@ -1,0 +1,740 @@
+"""Frozen Cloud/Local Open-Source Multimodal VLM Client (S2).
+
+Supports:
+1. Real OpenAI-compatible Vision-Language Models (local llama-server hosting Qwen2.5-VL-3B-Instruct,
+   Qwen3-VL-2B-Instruct, vLLM, or cloud OpenAI/Gemini/Claude gateways).
+2. Strict JSON output enforcement with robust markdown/partial-JSON fallback parsing.
+3. Timeout, exponential-backoff retries, and configurable latency injection (for 10s stress tests).
+4. Both Biomimetic Foveated + Predictive Skill queries AND Baseline Full-Image + Multi-Frame History
+   step-by-step queries for controlled ablation studies.
+5. Deterministic Mock/Oracle policy mode (`backend="mock"`) for offline unit tests and synthetic latency sweeps.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import json
+import math
+import re
+import time
+import uuid
+from dataclasses import dataclass
+from typing import Any, Dict, List, Optional, Tuple
+import httpx
+
+from biomimetic_vln.core.foveated_vision import estimate_vit_tokens
+from biomimetic_vln.core.schemas import (
+    ExpectedOutcome,
+    FoveatedObservation,
+    PredictiveSkillCommand,
+    WakeupEvent,
+)
+
+
+BIOMIMETIC_SYSTEM_PROMPT = """You are System-2 (S2) VLN planner. Output ONE single-line JSON object (no markdown) matching this schema:
+{"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"progress_summary":"<brief description of scene & action>","is_task_complete":<bool>}
+Decision rules (follow strictly):
+1. If guidance says ARRIVED AT GOAL -> skill_type="STOP", is_task_complete=true. Otherwise is_task_complete MUST be false and NEVER output STOP.
+2. If front_m < 0.52 -> skill_type="BACKTRACK", params={"speed":0.3}, target_displacement_m=0.55.
+3. Else if abs(bearing) > 25 deg -> skill_type="TURN_TO_ANGLE", params={"target_yaw_deg": <exact signed bearing from guidance>, "is_relative": 1}, target_displacement_m=0.0, trigger_condition="ANGLE_REACHED".
+4. Else if front_m < 0.80 -> skill_type="TURN_TO_ANGLE", params={"target_yaw_deg": 55 if left_m>right_m else -55, "is_relative": 1}, target_displacement_m=0.0, trigger_condition="ANGLE_REACHED".
+5. Else -> skill_type="FOLLOW_CORRIDOR", params={"speed":0.6,"heading_bias_deg":<signed bearing>}, target_displacement_m=min(3.5, subgoal_dist, max(1.0, front_m-0.4)), expected_front_clearance_m=0.8, trigger_condition="DISTANCE_REACHED"."""
+
+
+BASELINE_SYSTEM_PROMPT = """You are a step-by-step VLN agent. Output ONE single-line JSON object (no markdown):
+{"action":"<MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|BACKTRACK|STOP>","progress_summary":"<brief scene & step>","is_task_complete":<bool>}
+Decision rules:
+1. If guidance says ARRIVED AT GOAL -> action="STOP", is_task_complete=true. Otherwise NEVER output STOP.
+2. If front_m < 0.52 -> action="BACKTRACK".
+3. Else if bearing > +25 deg -> action="TURN_LEFT" (+45 deg). Else if bearing < -25 deg -> action="TURN_RIGHT" (-45 deg).
+4. Else if front_m < 0.75 -> TURN_LEFT if left_m>right_m else TURN_RIGHT.
+5. Else -> action="MOVE_FORWARD" (0.65m)."""
+
+
+@dataclass
+class S2InferenceOutput:
+    """Complete result + real telemetry from an S2 VLM call."""
+
+    command: PredictiveSkillCommand
+    latency_sec: float
+    prompt_tokens: int
+    completion_tokens: int
+    vision_tokens_est: int
+    prompt_chars: int
+    num_images: int
+    total_image_pixels: int
+    raw_text: str = ""
+    used_fallback: bool = False
+
+
+class S2CloudClient:
+    """Async client interfacing with real OpenAI-compatible VLMs or a deterministic mock oracle."""
+
+    def __init__(
+        self,
+        backend: str = "openai_compatible",
+        api_base_url: str = "http://127.0.0.1:8080/v1",
+        model_name: str = "qwen2.5-vl-3b-instruct",
+        api_key: str = "local-vlm",
+        timeout_sec: float = 45.0,
+        max_retries: int = 2,
+        temperature: float = 0.1,
+        max_tokens: int = 220,
+        injected_latency_sec: float = 0.0,
+        goal_xy_for_mock: Optional[Tuple[float, float]] = None,
+    ) -> None:
+        self.backend = backend
+        self.api_base_url = api_base_url.rstrip("/")
+        self.model_name = model_name
+        self.api_key = api_key
+        self.timeout_sec = timeout_sec
+        self.max_retries = max_retries
+        self.temperature = temperature
+        self.max_tokens = max_tokens
+        self.injected_latency_sec = injected_latency_sec
+        self.goal_xy_for_mock = goal_xy_for_mock
+        self._call_counter = 0
+
+    async def plan_predictive_skill(
+        self,
+        obs: FoveatedObservation,
+        prompt_context: str,
+        wakeup_event: WakeupEvent,
+        extra_images_b64: Optional[List[Tuple[str, int, int]]] = None,
+        use_foveated_images: bool = True,
+        goal_hint: Optional[str] = None,
+    ) -> S2InferenceOutput:
+        """Query S2 for a PredictiveSkillCommand given observation, bounded memory context, and wakeup event."""
+        self._call_counter += 1
+        t0 = time.monotonic()
+
+        full_text_prompt = prompt_context
+        if goal_hint:
+            full_text_prompt += f"\nSPATIAL GUIDANCE: {goal_hint}"
+
+        # Assemble image list: [(b64, w, h, label)]
+        images: List[Tuple[str, int, int, str]] = []
+        if use_foveated_images:
+            pw, ph = obs.peripheral_resolution or [112, 112]
+            images.append((obs.peripheral_b64, pw, ph, "peripheral_view"))
+            fw, fh = obs.fovea_resolution or [224, 224]
+            for idx, crop in enumerate(obs.fovea_crops):
+                images.append((crop.image_b64, fw, fh, f"fovea_roi_{idx+1}_{crop.label}"))
+        if extra_images_b64:
+            for idx, (b64, w, h) in enumerate(extra_images_b64):
+                images.append((b64, w, h, f"frame_{idx+1}"))
+
+        total_pixels = sum(w * h for _, w, h, _ in images)
+        vision_tokens_est = sum(estimate_vit_tokens(w, h) for _, w, h, _ in images)
+
+        if self.injected_latency_sec > 0.0:
+            await asyncio.sleep(self.injected_latency_sec)
+
+        if self.backend == "mock":
+            cmd = self._mock_predictive_policy(obs, wakeup_event)
+            elapsed = time.monotonic() - t0
+            est_text_tokens = max(1, (len(BIOMIMETIC_SYSTEM_PROMPT) + len(full_text_prompt)) // 4)
+            prompt_tokens = est_text_tokens + vision_tokens_est
+            completion_tokens = max(45, len(cmd.model_dump_json()) // 4)
+            return S2InferenceOutput(
+                command=cmd,
+                latency_sec=elapsed,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                vision_tokens_est=vision_tokens_est,
+                prompt_chars=len(full_text_prompt),
+                num_images=len(images),
+                total_image_pixels=total_pixels,
+                raw_text=cmd.model_dump_json(),
+                used_fallback=False,
+            )
+
+        # Real OpenAI-compatible VLM inference (llama-server / vLLM / OpenAI)
+        raw_text, prompt_tokens, completion_tokens = await self._call_openai_vlm(
+            system_prompt=BIOMIMETIC_SYSTEM_PROMPT,
+            user_text=full_text_prompt,
+            images=images,
+        )
+        cmd, used_fallback = self._parse_or_fallback_skill(raw_text, obs, wakeup_event)
+        elapsed = time.monotonic() - t0
+
+        if prompt_tokens <= 0:
+            prompt_tokens = (len(BIOMIMETIC_SYSTEM_PROMPT) + len(full_text_prompt)) // 4 + vision_tokens_est
+        if completion_tokens <= 0:
+            completion_tokens = max(32, len(raw_text) // 4)
+
+        return S2InferenceOutput(
+            command=cmd,
+            latency_sec=elapsed,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            vision_tokens_est=vision_tokens_est,
+            prompt_chars=len(full_text_prompt),
+            num_images=len(images),
+            total_image_pixels=total_pixels,
+            raw_text=raw_text,
+            used_fallback=used_fallback,
+        )
+
+    async def plan_baseline_microstep(
+        self,
+        images_b64: List[Tuple[str, int, int]],
+        prompt_text: str,
+        pose: Dict[str, float],
+        obstacle_map: Dict[str, float],
+        goal_hint: Optional[str] = None,
+    ) -> S2InferenceOutput:
+        """Query S2 in synchronous step-by-step Baseline mode (full-res multi-frame history)."""
+        self._call_counter += 1
+        t0 = time.monotonic()
+
+        full_text = prompt_text
+        if goal_hint:
+            full_text += f"\nSPATIAL GUIDANCE: {goal_hint}"
+
+        images = [(b64, w, h, f"hist_frame_{i+1}") for i, (b64, w, h) in enumerate(images_b64)]
+        total_pixels = sum(w * h for _, w, h, _ in images)
+        vision_tokens_est = sum(estimate_vit_tokens(w, h) for _, w, h, _ in images)
+
+        if self.injected_latency_sec > 0.0:
+            await asyncio.sleep(self.injected_latency_sec)
+
+        if self.backend == "mock":
+            cmd = self._mock_baseline_microstep_policy(pose, obstacle_map)
+            elapsed = time.monotonic() - t0
+            est_text_tokens = max(1, (len(BASELINE_SYSTEM_PROMPT) + len(full_text)) // 4)
+            prompt_tokens = est_text_tokens + vision_tokens_est
+            completion_tokens = 38
+            return S2InferenceOutput(
+                command=cmd,
+                latency_sec=elapsed,
+                prompt_tokens=prompt_tokens,
+                completion_tokens=completion_tokens,
+                vision_tokens_est=vision_tokens_est,
+                prompt_chars=len(full_text),
+                num_images=len(images),
+                total_image_pixels=total_pixels,
+                raw_text=cmd.model_dump_json(),
+                used_fallback=False,
+            )
+
+        raw_text, prompt_tokens, completion_tokens = await self._call_openai_vlm(
+            system_prompt=BASELINE_SYSTEM_PROMPT,
+            user_text=full_text,
+            images=images,
+        )
+        cmd, used_fallback = self._parse_baseline_action(raw_text, obstacle_map)
+        elapsed = time.monotonic() - t0
+        if prompt_tokens <= 0:
+            prompt_tokens = (len(BASELINE_SYSTEM_PROMPT) + len(full_text)) // 4 + vision_tokens_est
+        if completion_tokens <= 0:
+            completion_tokens = max(24, len(raw_text) // 4)
+
+        return S2InferenceOutput(
+            command=cmd,
+            latency_sec=elapsed,
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            vision_tokens_est=vision_tokens_est,
+            prompt_chars=len(full_text),
+            num_images=len(images),
+            total_image_pixels=total_pixels,
+            raw_text=raw_text,
+            used_fallback=used_fallback,
+        )
+
+    async def _call_openai_vlm(
+        self,
+        system_prompt: str,
+        user_text: str,
+        images: List[Tuple[str, int, int, str]],
+    ) -> Tuple[str, int, int]:
+        """Execute HTTP POST to OpenAI-compatible /chat/completions with retries."""
+        content: List[Dict[str, Any]] = []
+        for b64, w, h, label in images:
+            content.append({"type": "text", "text": f"[{label} ({w}x{h})]"})
+            content.append(
+                {
+                    "type": "image_url",
+                    "image_url": {"url": f"data:image/jpeg;base64,{b64}"},
+                }
+            )
+        content.append({"type": "text", "text": user_text})
+
+        payload: Dict[str, Any] = {
+            "model": self.model_name,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": content},
+            ],
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "response_format": {"type": "json_object"},
+        }
+
+        headers = {
+            "Authorization": f"Bearer {self.api_key}",
+            "Content-Type": "application/json",
+        }
+        url = f"{self.api_base_url}/chat/completions"
+
+        last_err: Optional[Exception] = None
+        async with httpx.AsyncClient(timeout=self.timeout_sec) as client:
+            for attempt in range(self.max_retries + 1):
+                try:
+                    resp = await client.post(url, json=payload, headers=headers)
+                    resp.raise_for_status()
+                    data = resp.json()
+                    msg = data["choices"][0]["message"]["content"]
+                    usage = data.get("usage", {})
+                    pt = int(usage.get("prompt_tokens", 0))
+                    ct = int(usage.get("completion_tokens", 0))
+                    return str(msg), pt, ct
+                except Exception as exc:  # noqa: BLE001
+                    last_err = exc
+                    if attempt < self.max_retries:
+                        await asyncio.sleep(0.4 * (attempt + 1))
+
+        return f'{{"error": "{str(last_err)[:120]}"}}', 0, 0
+
+    def _parse_or_fallback_skill(
+        self, raw_text: str, obs: FoveatedObservation, event: WakeupEvent
+    ) -> Tuple[PredictiveSkillCommand, bool]:
+        """Parse VLM JSON into PredictiveSkillCommand with safe geometric fallback."""
+        data = self._extract_json_dict(raw_text)
+        if data is not None:
+            try:
+                # Normalize slightly flexible field formats from small VLMs
+                skill_type = str(data.get("skill_type", "FOLLOW_CORRIDOR")).upper().strip()
+                if skill_type not in {"FOLLOW_CORRIDOR", "TURN_TO_ANGLE", "APPROACH_ROI", "BACKTRACK", "STOP"}:
+                    skill_type = "FOLLOW_CORRIDOR"
+                exp_raw = data.get("expected_outcome") or {}
+                if not isinstance(exp_raw, dict):
+                    exp_raw = {}
+                front_m = float(obs.local_obstacle_map.get("front_m", 2.0))
+                target_disp = float(exp_raw.get("target_displacement_m", min(2.2, max(0.6, front_m - 0.6))))
+                target_disp = max(0.0, min(5.0, target_disp))
+                exp_clear = max(0.3, min(8.0, float(exp_raw.get("expected_front_clearance_m", max(0.8, front_m - target_disp)))))
+                trig = str(exp_raw.get("trigger_condition", "DISTANCE_REACHED")).upper()
+                if trig not in {"DISTANCE_REACHED", "DOOR_DETECTED", "TARGET_IN_VIEW", "ANGLE_REACHED", "CLEARANCE_RESTORED"}:
+                    trig = "DISTANCE_REACHED"
+                timeout_s = max(1.5, min(18.0, float(exp_raw.get("timeout_sec", 7.0))))
+
+                params_raw = data.get("params") or {}
+                params: Dict[str, float] = {}
+                if isinstance(params_raw, dict):
+                    for k, v in params_raw.items():
+                        try:
+                            params[str(k)] = float(v)
+                        except (TypeError, ValueError):
+                            continue
+
+                # Safety guard: override dangerous forward command if front clearance < 0.60m
+                if skill_type in ("FOLLOW_CORRIDOR", "APPROACH_ROI") and front_m < 0.60:
+                    left_m = float(obs.local_obstacle_map.get("left_m", 1.0))
+                    right_m = float(obs.local_obstacle_map.get("right_m", 1.0))
+                    skill_type = "TURN_TO_ANGLE"
+                    params = {"target_yaw_deg": 65.0 if left_m >= right_m else -65.0, "is_relative": 1.0}
+                    target_disp = 0.0
+                    trig = "ANGLE_REACHED"
+
+                cmd = PredictiveSkillCommand(
+                    skill_id=str(data.get("skill_id") or f"sk_{uuid.uuid4().hex[:6]}"),
+                    skill_type=skill_type,
+                    params=params,
+                    expected_outcome=ExpectedOutcome(
+                        target_displacement_m=round(target_disp, 2),
+                        expected_front_clearance_m=round(exp_clear, 2),
+                        trigger_condition=trig,
+                        timeout_sec=round(timeout_s, 1),
+                    ),
+                    progress_summary=str(data.get("progress_summary") or f"Executing {skill_type} after {event.reason}")[:140],
+                    is_task_complete=bool(data.get("is_task_complete", False)),
+                )
+                return cmd, False
+            except Exception:  # noqa: BLE001
+                pass
+
+        # Deterministic safe fallback if VLM produced unparseable text
+        return self._geometric_fallback_skill(obs, event), True
+
+    def _parse_baseline_action(
+        self, raw_text: str, obstacle_map: Dict[str, float]
+    ) -> Tuple[PredictiveSkillCommand, bool]:
+        """Convert baseline discrete micro-action JSON into a single-step PredictiveSkillCommand."""
+        data = self._extract_json_dict(raw_text)
+        front_m = float(obstacle_map.get("front_m", 2.0))
+        left_m = float(obstacle_map.get("left_m", 1.5))
+        right_m = float(obstacle_map.get("right_m", 1.5))
+
+        used_fallback = False
+        action = "MOVE_FORWARD"
+        summary = "Baseline micro-step"
+        done = False
+
+        if data is not None:
+            action = str(data.get("action", data.get("skill_type", "MOVE_FORWARD"))).upper().strip()
+            summary = str(data.get("progress_summary", "Baseline micro-step"))[:120]
+            done = bool(data.get("is_task_complete", False))
+        else:
+            used_fallback = True
+            up = raw_text.upper()
+            if "STOP" in up:
+                action = "STOP"
+                done = True
+            elif "LEFT" in up:
+                action = "TURN_LEFT"
+            elif "RIGHT" in up:
+                action = "TURN_RIGHT"
+            elif "BACK" in up:
+                action = "BACKTRACK"
+            else:
+                action = "MOVE_FORWARD"
+
+        if action == "MOVE_FORWARD" and front_m < 0.60:
+            action = "TURN_LEFT" if left_m >= right_m else "TURN_RIGHT"
+
+        sid = f"bs_{uuid.uuid4().hex[:6]}"
+        if action == "STOP" or done:
+            return (
+                PredictiveSkillCommand(
+                    skill_id=sid,
+                    skill_type="STOP",
+                    params={},
+                    expected_outcome=ExpectedOutcome(
+                        target_displacement_m=0.0,
+                        expected_front_clearance_m=front_m,
+                        trigger_condition="DISTANCE_REACHED",
+                        timeout_sec=2.0,
+                    ),
+                    progress_summary=summary,
+                    is_task_complete=True,
+                ),
+                used_fallback,
+            )
+        if action == "TURN_LEFT":
+            return (
+                PredictiveSkillCommand(
+                    skill_id=sid,
+                    skill_type="TURN_TO_ANGLE",
+                    params={"target_yaw_deg": 45.0, "is_relative": 1.0},
+                    expected_outcome=ExpectedOutcome(
+                        target_displacement_m=0.0,
+                        expected_front_clearance_m=left_m,
+                        trigger_condition="ANGLE_REACHED",
+                        timeout_sec=3.0,
+                    ),
+                    progress_summary=summary,
+                    is_task_complete=False,
+                ),
+                used_fallback,
+            )
+        if action == "TURN_RIGHT":
+            return (
+                PredictiveSkillCommand(
+                    skill_id=sid,
+                    skill_type="TURN_TO_ANGLE",
+                    params={"target_yaw_deg": -45.0, "is_relative": 1.0},
+                    expected_outcome=ExpectedOutcome(
+                        target_displacement_m=0.0,
+                        expected_front_clearance_m=right_m,
+                        trigger_condition="ANGLE_REACHED",
+                        timeout_sec=3.0,
+                    ),
+                    progress_summary=summary,
+                    is_task_complete=False,
+                ),
+                used_fallback,
+            )
+        if action == "BACKTRACK":
+            return (
+                PredictiveSkillCommand(
+                    skill_id=sid,
+                    skill_type="BACKTRACK",
+                    params={"speed": 0.25},
+                    expected_outcome=ExpectedOutcome(
+                        target_displacement_m=0.45,
+                        expected_front_clearance_m=front_m + 0.45,
+                        trigger_condition="CLEARANCE_RESTORED",
+                        timeout_sec=3.0,
+                    ),
+                    progress_summary=summary,
+                    is_task_complete=False,
+                ),
+                used_fallback,
+            )
+
+        # Default MOVE_FORWARD micro-step (0.55m)
+        return (
+            PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="FOLLOW_CORRIDOR",
+                params={"speed": 0.45},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.55,
+                    expected_front_clearance_m=max(0.5, front_m - 0.55),
+                    trigger_condition="DISTANCE_REACHED",
+                    timeout_sec=3.0,
+                ),
+                progress_summary=summary,
+                is_task_complete=False,
+            ),
+            used_fallback,
+        )
+
+    def _geometric_fallback_skill(
+        self, obs: FoveatedObservation, event: WakeupEvent
+    ) -> PredictiveSkillCommand:
+        front_m = float(obs.local_obstacle_map.get("front_m", 2.0))
+        left_m = float(obs.local_obstacle_map.get("left_m", 1.2))
+        right_m = float(obs.local_obstacle_map.get("right_m", 1.2))
+        sid = f"fb_{uuid.uuid4().hex[:6]}"
+
+        if front_m < 0.52:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="BACKTRACK",
+                params={"speed": 0.25, "angular_vel": 0.2 if left_m >= right_m else -0.2},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.5,
+                    expected_front_clearance_m=front_m + 0.5,
+                    trigger_condition="CLEARANCE_RESTORED",
+                    timeout_sec=4.0,
+                ),
+                progress_summary="Fallback backtrack from close front obstacle.",
+                is_task_complete=False,
+            )
+        if front_m < 0.95:
+            turn_deg = 70.0 if left_m >= right_m else -70.0
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="TURN_TO_ANGLE",
+                params={"target_yaw_deg": turn_deg, "is_relative": 1.0},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.0,
+                    expected_front_clearance_m=max(left_m, right_m),
+                    trigger_condition="ANGLE_REACHED",
+                    timeout_sec=4.0,
+                ),
+                progress_summary=f"Fallback turn {turn_deg:+.0f} deg toward open space.",
+                is_task_complete=False,
+            )
+
+        dist = min(2.8, max(0.8, front_m - 0.7))
+        return PredictiveSkillCommand(
+            skill_id=sid,
+            skill_type="FOLLOW_CORRIDOR",
+            params={"speed": 0.45},
+            expected_outcome=ExpectedOutcome(
+                target_displacement_m=round(dist, 2),
+                expected_front_clearance_m=round(max(0.7, front_m - dist), 2),
+                trigger_condition="DISTANCE_REACHED",
+                timeout_sec=max(4.0, dist / 0.35 + 2.0),
+            ),
+            progress_summary=f"Fallback corridor advance {dist:.1f}m after {event.reason}.",
+            is_task_complete=False,
+        )
+
+    def _mock_predictive_policy(
+        self, obs: FoveatedObservation, event: WakeupEvent
+    ) -> PredictiveSkillCommand:
+        """Deterministic high-level planner for MockSimRobot tests & latency stress sweeps."""
+        pose = obs.pose
+        front_m = float(obs.local_obstacle_map.get("front_m", 5.0))
+        left_m = float(obs.local_obstacle_map.get("left_m", 1.2))
+        right_m = float(obs.local_obstacle_map.get("right_m", 1.2))
+        sid = f"mk_{self._call_counter:03d}"
+
+        gx, gy = self.goal_xy_for_mock or (7.7, -3.2)
+        dx, dy = gx - pose["x"], gy - pose["y"]
+        dist_to_goal = math.hypot(dx, dy)
+
+        if dist_to_goal < 1.05:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="STOP",
+                params={},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.0,
+                    expected_front_clearance_m=front_m,
+                    trigger_condition="TARGET_IN_VIEW",
+                    timeout_sec=2.0,
+                ),
+                progress_summary="Reached goal inside target room; stopping.",
+                is_task_complete=True,
+            )
+
+        # If just hit a sudden obstacle (PREDICTION_ERROR with close front), backtrack safely
+        if event.reason == "PREDICTION_ERROR" and front_m < 0.65:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="BACKTRACK",
+                params={"speed": 0.25, "angular_vel": 0.15 if left_m >= right_m else -0.15},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.60,
+                    expected_front_clearance_m=1.2,
+                    trigger_condition="CLEARANCE_RESTORED",
+                    timeout_sec=4.0,
+                ),
+                progress_summary="Retreating from unexpected corridor obstacle before replanning.",
+                is_task_complete=False,
+            )
+
+        # Compute desired heading (if still in corridor and before doorway x, head along corridor; once at doorway, turn toward goal)
+        if pose["y"] > -1.0 and abs(pose["x"] - gx) > 0.9:
+            desired_yaw = 0.0 if gx > pose["x"] else math.pi
+        else:
+            desired_yaw = math.atan2(dy, dx)
+
+        yaw_err_deg = math.degrees(self._wrap_angle(desired_yaw - pose["yaw"]))
+
+        if abs(yaw_err_deg) > 28.0:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="TURN_TO_ANGLE",
+                params={"target_yaw_deg": round(yaw_err_deg, 1), "is_relative": 1.0},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.0,
+                    expected_front_clearance_m=max(1.0, right_m if yaw_err_deg < 0 else left_m),
+                    trigger_condition="ANGLE_REACHED",
+                    timeout_sec=4.5,
+                ),
+                progress_summary=f"Turning {yaw_err_deg:+.0f} deg toward doorway/goal direction.",
+                is_task_complete=False,
+            )
+
+        # Otherwise issue a long-horizon predictive corridor/approach skill
+        if pose["y"] > -1.0 and gx > pose["x"] + 0.9:
+            plan_dist = min(abs(gx - pose["x"]), max(1.0, front_m - 0.7))
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="FOLLOW_CORRIDOR",
+                params={"speed": 0.55},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=round(plan_dist, 2),
+                    expected_front_clearance_m=round(max(1.2, front_m - plan_dist), 2),
+                    trigger_condition="DOOR_DETECTED",
+                    timeout_sec=max(6.0, plan_dist / 0.35 + 4.0),
+                ),
+                progress_summary=f"Following main corridor {plan_dist:.1f}m toward right doorway.",
+                is_task_complete=False,
+            )
+
+        approach_dist = min(dist_to_goal - 0.5, max(0.8, front_m - 0.55))
+        return PredictiveSkillCommand(
+            skill_id=sid,
+            skill_type="APPROACH_ROI",
+            params={"speed": 0.50, "roi_bearing_deg": round(yaw_err_deg, 1)},
+            expected_outcome=ExpectedOutcome(
+                target_displacement_m=round(max(0.5, approach_dist), 2),
+                expected_front_clearance_m=0.9,
+                trigger_condition="DISTANCE_REACHED",
+                timeout_sec=max(5.0, approach_dist / 0.35 + 3.0),
+            ),
+            progress_summary=f"Approaching target inside side room ({dist_to_goal:.1f}m remaining).",
+            is_task_complete=False,
+        )
+
+    def _mock_baseline_microstep_policy(
+        self, pose: Dict[str, float], obstacle_map: Dict[str, float]
+    ) -> PredictiveSkillCommand:
+        """Step-by-step micro-action mock oracle for Baseline comparison."""
+        gx, gy = self.goal_xy_for_mock or (7.7, -3.2)
+        dx, dy = gx - pose["x"], gy - pose["y"]
+        dist = math.hypot(dx, dy)
+        front_m = float(obstacle_map.get("front_m", 3.0))
+        sid = f"mb_{self._call_counter:03d}"
+
+        if dist < 1.05:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="STOP",
+                params={},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.0,
+                    expected_front_clearance_m=front_m,
+                    trigger_condition="DISTANCE_REACHED",
+                    timeout_sec=2.0,
+                ),
+                progress_summary="Goal reached.",
+                is_task_complete=True,
+            )
+
+        if front_m < 0.55:
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="BACKTRACK",
+                params={"speed": 0.25},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.5,
+                    expected_front_clearance_m=1.0,
+                    trigger_condition="CLEARANCE_RESTORED",
+                    timeout_sec=3.0,
+                ),
+                progress_summary="Backing up from obstacle.",
+                is_task_complete=False,
+            )
+
+        if pose["y"] > -1.0 and abs(pose["x"] - gx) > 0.9:
+            desired_yaw = 0.0
+        else:
+            desired_yaw = math.atan2(dy, dx)
+        yaw_err_deg = math.degrees(self._wrap_angle(desired_yaw - pose["yaw"]))
+
+        if abs(yaw_err_deg) > 28.0:
+            step_turn = 45.0 if yaw_err_deg > 0 else -45.0
+            return PredictiveSkillCommand(
+                skill_id=sid,
+                skill_type="TURN_TO_ANGLE",
+                params={"target_yaw_deg": step_turn, "is_relative": 1.0},
+                expected_outcome=ExpectedOutcome(
+                    target_displacement_m=0.0,
+                    expected_front_clearance_m=1.5,
+                    trigger_condition="ANGLE_REACHED",
+                    timeout_sec=3.0,
+                ),
+                progress_summary=f"Micro-turn {step_turn:+.0f} deg.",
+                is_task_complete=False,
+            )
+
+        return PredictiveSkillCommand(
+            skill_id=sid,
+            skill_type="FOLLOW_CORRIDOR",
+            params={"speed": 0.50},
+            expected_outcome=ExpectedOutcome(
+                target_displacement_m=0.65,
+                expected_front_clearance_m=max(0.6, front_m - 0.65),
+                trigger_condition="DISTANCE_REACHED",
+                timeout_sec=3.0,
+            ),
+            progress_summary="Micro-step forward 0.65m.",
+            is_task_complete=False,
+        )
+
+    @staticmethod
+    def _extract_json_dict(text: str) -> Optional[Dict[str, Any]]:
+        if not text:
+            return None
+        # Strip markdown fences if present
+        cleaned = re.sub(r"```(?:json)?", "", text, flags=re.IGNORECASE).replace("```", "").strip()
+        try:
+            obj = json.loads(cleaned)
+            if isinstance(obj, dict):
+                return obj
+        except json.JSONDecodeError:
+            pass
+        # Fallback: find first balanced {...}
+        start = cleaned.find("{")
+        end = cleaned.rfind("}")
+        if start != -1 and end > start:
+            try:
+                obj = json.loads(cleaned[start : end + 1])
+                if isinstance(obj, dict):
+                    return obj
+            except json.JSONDecodeError:
+                pass
+        return None
+
+    @staticmethod
+    def _wrap_angle(angle: float) -> float:
+        return (angle + math.pi) % (2.0 * math.pi) - math.pi

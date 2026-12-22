@@ -1,0 +1,611 @@
+"""Asynchronous Dual-System (S2-S1-S0) Orchestrator & Controlled Ablation Runners.
+
+Implements:
+1. AsyncBiomimeticOrchestrator:
+   - S1/S0 Control Loop runs non-blockingly at 20 Hz via asyncio.
+   - S2 VLM Inference runs asynchronously in a background coroutine task.
+   - During safe execution, S1 continues smooth closed-loop motion while S2 infers.
+   - On high-risk PREDICTION_ERROR (e.g., sudden obstacle at 0.4m), S0 executes
+     robot.emergency_stop() within a single tick (<50ms, strictly <150ms), preempts
+     any stale S2 request, and wakes S2 with a high-surprise event.
+   - Supports ablation toggles: `use_foveated_vision`, `use_bounded_memory`, `use_predictive_async`.
+2. SyncBaselineOrchestrator:
+   - Stop-and-think synchronous baseline: sends full-resolution images + up to 8-frame
+     sliding visual history on every micro-step, halting the robot during every VLM call.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import math
+import time
+from collections import deque
+from typing import Callable, Deque, Dict, List, Optional, Tuple
+
+from biomimetic_vln.adapters.base_robot import BaseRobot
+from biomimetic_vln.core.foveated_vision import FoveatedVisionProcessor, encode_image_b64
+from biomimetic_vln.core.memory_manager import BiomimeticMemoryManager
+from biomimetic_vln.core.predictive_verifier import PredictiveVerifier
+from biomimetic_vln.core.schemas import (
+    EpisodeMetrics,
+    PredictiveSkillCommand,
+    S2CallMetrics,
+    WakeupEvent,
+)
+from biomimetic_vln.models.s1_edge_controller import S1EdgeController
+from biomimetic_vln.models.s2_cloud_client import S2CloudClient, S2InferenceOutput
+
+
+class AsyncBiomimeticOrchestrator:
+    """Non-blocking S2-S1-S0 event-driven navigation orchestrator."""
+
+    def __init__(
+        self,
+        robot: BaseRobot,
+        s2_client: S2CloudClient,
+        vision: Optional[FoveatedVisionProcessor] = None,
+        memory: Optional[BiomimeticMemoryManager] = None,
+        verifier: Optional[PredictiveVerifier] = None,
+        controller: Optional[S1EdgeController] = None,
+        control_hz: float = 20.0,
+        use_foveated_vision: bool = True,
+        use_bounded_memory: bool = True,
+        use_async_execution: bool = True,
+        full_image_resize: Optional[Tuple[int, int]] = None,
+        unbounded_history_frames: int = 8,
+        goal_success_radius_m: float = 1.2,
+        method_name: str = "Ours (Biomimetic S2-S1-S0)",
+    ) -> None:
+        self.robot = robot
+        self.s2_client = s2_client
+        self.vision = vision or FoveatedVisionProcessor()
+        self.memory = memory or BiomimeticMemoryManager()
+        self.verifier = verifier or PredictiveVerifier()
+        self.controller = controller or S1EdgeController()
+        self.control_hz = control_hz
+        self.dt = 1.0 / control_hz
+
+        # Ablation flags
+        self.use_foveated_vision = use_foveated_vision
+        self.use_bounded_memory = use_bounded_memory
+        self.use_async_execution = use_async_execution
+        self.full_image_resize = full_image_resize
+        self.unbounded_history_frames = unbounded_history_frames
+        self.goal_success_radius_m = goal_success_radius_m
+        self.method_name = method_name
+
+    async def run_episode(
+        self,
+        instruction: str,
+        scene_name: str = "mock_corridor",
+        episode_id: str = "ep_001",
+        max_sim_time_sec: float = 90.0,
+        max_s2_calls: int = 40,
+        geodesic_optimal_m: float = 10.0,
+        goal_hint_fn: Optional[Callable[[Dict[str, float]], str]] = None,
+        tick_hook: Optional[Callable[[float, Dict[str, float], BaseRobot], None]] = None,
+        real_time_sleep: bool = False,
+    ) -> EpisodeMetrics:
+        """Run a full navigation episode and return comprehensive quantitative metrics."""
+        self.memory.reset()
+        wall_t0 = time.monotonic()
+        sim_elapsed = 0.0
+        moving_time = 0.0
+        idle_wait_time = 0.0
+
+        active_command: Optional[PredictiveSkillCommand] = None
+        s2_task: Optional[asyncio.Task] = None
+        pending_event: Optional[WakeupEvent] = None
+        s0_halted = False
+        emergency_stops = 0
+        recovery_attempts = 0
+        recovery_successes = 0
+        awaiting_recovery_clear = False
+        reaction_ms_list: List[float] = []
+        call_logs: List[S2CallMetrics] = []
+
+        # For unbounded-memory ablation
+        unbounded_text_log: List[str] = []
+        unbounded_image_history: Deque[Tuple[str, int, int]] = deque(maxlen=self.unbounded_history_frames)
+
+        # Trigger initial boot wakeup to S2
+        init_event = WakeupEvent(
+            reason="INITIAL_BOOT",
+            surprise_score=0.80,
+            error_details="Episode started; requesting initial navigation skill.",
+            actual_displacement_m=0.0,
+            timestamp=self.robot.get_timestamp(),
+            pose=self.robot.get_pose(),
+        )
+
+        def launch_s2(evt: WakeupEvent) -> asyncio.Task:
+            rgb, depth = self.robot.get_rgbd()
+            pose = self.robot.get_pose()
+            sectors = self.robot.get_obstacle_sectors(depth)
+            obs = self.vision.process(
+                rgb=rgb,
+                depth=depth,
+                pose=pose,
+                timestamp=self.robot.get_timestamp(),
+                local_obstacle_map=sectors,
+            )
+            self.memory.update_sensory(obs)
+
+            if self.use_bounded_memory:
+                ctx = self.memory.build_prompt_context(instruction, current_event=evt, current_obs=obs)
+            else:
+                unbounded_text_log.append(
+                    f"[Step {len(unbounded_text_log)+1}] pose=({pose['x']:.2f},{pose['y']:.2f},{pose['yaw']:.2f}) "
+                    f"clear={sectors} event={evt.reason}:{evt.error_details}"
+                )
+                ctx = f"TASK INSTRUCTION: {instruction}\nFULL HISTORY:\n" + "\n".join(unbounded_text_log)
+
+            extra_imgs: Optional[List[Tuple[str, int, int]]] = None
+            use_fov = self.use_foveated_vision
+            if not self.use_foveated_vision:
+                h, w = rgb.shape[:2]
+                target_sz = self.full_image_resize or (w, h)
+                b64 = encode_image_b64(rgb, size=target_sz, quality=80)
+                if not self.use_bounded_memory:
+                    unbounded_image_history.append((b64, target_sz[0], target_sz[1]))
+                    extra_imgs = list(unbounded_image_history)
+                else:
+                    extra_imgs = [(b64, target_sz[0], target_sz[1])]
+                use_fov = False
+            elif not self.use_bounded_memory:
+                # Even with foveated current frame, unbounded ablation appends raw history
+                h, w = rgb.shape[:2]
+                target_sz = self.full_image_resize or (min(w, 320), min(h, 240))
+                b64 = encode_image_b64(rgb, size=target_sz, quality=75)
+                unbounded_image_history.append((b64, target_sz[0], target_sz[1]))
+                extra_imgs = list(unbounded_image_history)[:-1]
+
+            hint = goal_hint_fn(pose) if goal_hint_fn is not None else None
+            return asyncio.create_task(
+                self.s2_client.plan_predictive_skill(
+                    obs=obs,
+                    prompt_context=ctx,
+                    wakeup_event=evt,
+                    extra_images_b64=extra_imgs,
+                    use_foveated_images=use_fov,
+                    goal_hint=hint,
+                )
+            )
+
+        pending_event = init_event
+        s2_task = launch_s2(init_event)
+
+        # Wait synchronously for the very first command only (robot hasn't started moving yet)
+        if not self.use_async_execution:
+            out: S2InferenceOutput = await s2_task
+            s2_task = None
+            active_command = out.command
+            pose = self.robot.get_pose()
+            sectors = self.robot.get_obstacle_sectors()
+            self.verifier.start_skill(active_command, pose, self.robot.get_timestamp(), sectors)
+            self.controller.bind_skill_start(pose)
+            self.memory.record_transition(init_event, active_command, pose)
+            self._log_call(call_logs, init_event.reason, out)
+            idle_wait_time += out.latency_sec
+            sim_elapsed += out.latency_sec
+
+        done_by_goal = False
+        done_by_s2 = False
+        skill_finished_awaiting_s2 = False
+        lookahead_fired_for_skill = False
+
+        while sim_elapsed < max_sim_time_sec and len(call_logs) < max_s2_calls:
+            tick_wall_start = time.monotonic()
+            pose = self.robot.get_pose()
+
+            # Optional external hook (e.g., inject sudden obstacle at specific x/time)
+            if tick_hook is not None:
+                tick_hook(sim_elapsed, pose, self.robot)
+
+            # Check simulator goal arrival
+            dist_goal = self.robot.get_distance_to_goal()
+            if dist_goal is not None and dist_goal <= self.goal_success_radius_m:
+                self.robot.emergency_stop()
+                done_by_goal = True
+                break
+
+            # 1. Check if background S2 coroutine finished
+            if s2_task is not None and s2_task.done():
+                try:
+                    out = s2_task.result()
+                    s2_task = None
+                    active_command = out.command
+                    s0_halted = False
+                    skill_finished_awaiting_s2 = False
+                    lookahead_fired_for_skill = False
+                    if awaiting_recovery_clear and active_command.skill_type in ("BACKTRACK", "TURN_TO_ANGLE"):
+                        recovery_successes += 1
+                        awaiting_recovery_clear = False
+
+                    sectors_now = self.robot.get_obstacle_sectors()
+                    self.verifier.start_skill(active_command, pose, self.robot.get_timestamp(), sectors_now)
+                    self.controller.bind_skill_start(pose)
+                    if pending_event is not None:
+                        self.memory.record_transition(pending_event, active_command, pose)
+                        self._log_call(call_logs, pending_event.reason, out)
+                    pending_event = None
+
+                    if active_command.is_task_complete or active_command.skill_type == "STOP":
+                        self.robot.emergency_stop()
+                        done_by_s2 = True
+                        break
+                except asyncio.CancelledError:
+                    s2_task = None
+
+            # 2. Sense & Run 20 Hz Predictive Verifier (uses fast depth/lidar sector readout)
+            sectors = self.robot.get_obstacle_sectors()
+            ver = self.verifier.update(pose=pose, obstacle_sectors=sectors, timestamp=self.robot.get_timestamp())
+
+            # 2b. Anticipatory Lookahead Pipelining: during smooth forward motion in async mode,
+            #     pre-wake S2 at 45% of target displacement so S2 inference overlaps with S1 travel.
+            if (
+                self.use_async_execution
+                and active_command is not None
+                and active_command.skill_type in ("FOLLOW_CORRIDOR", "APPROACH_ROI")
+                and s2_task is None
+                and not s0_halted
+                and not lookahead_fired_for_skill
+                and ver.event is None
+                and len(call_logs) < max_s2_calls
+                and active_command.expected_outcome.target_displacement_m >= 1.2
+                and ver.actual_displacement_m >= 0.45 * active_command.expected_outcome.target_displacement_m
+            ):
+                lookahead_fired_for_skill = True
+                pending_event = WakeupEvent(
+                    reason="SKILL_COMPLETED",
+                    surprise_score=0.20,
+                    error_details=(
+                        f"Anticipatory lookahead at {ver.actual_displacement_m:.2f}m / "
+                        f"{active_command.expected_outcome.target_displacement_m:.2f}m"
+                    ),
+                    actual_displacement_m=round(ver.actual_displacement_m, 3),
+                    timestamp=self.robot.get_timestamp(),
+                    pose=dict(pose),
+                )
+                s2_task = launch_s2(pending_event)
+
+            # 3. Handle S0 Emergency Reflex & High-Risk Preemption
+            if ver.should_emergency_stop and not s0_halted:
+                self.robot.emergency_stop()
+                reaction_ms = (time.monotonic() - tick_wall_start) * 1000.0
+                reaction_ms_list.append(reaction_ms)
+                s0_halted = True
+                skill_finished_awaiting_s2 = False
+                emergency_stops += 1
+                recovery_attempts += 1
+                awaiting_recovery_clear = True
+
+                # Preempt stale S2 call immediately so new obstacle observation is sent right away
+                if s2_task is not None and not s2_task.done():
+                    s2_task.cancel()
+                    try:
+                        await s2_task
+                    except asyncio.CancelledError:
+                        pass
+                    s2_task = None
+
+                if ver.event is not None and len(call_logs) < max_s2_calls:
+                    pending_event = ver.event
+                    s2_task = launch_s2(ver.event)
+                    if not self.use_async_execution:
+                        out = await s2_task
+                        s2_task = None
+                        idle_wait_time += out.latency_sec
+                        sim_elapsed += out.latency_sec
+                        active_command = out.command
+                        s0_halted = False
+                        if awaiting_recovery_clear and active_command.skill_type in ("BACKTRACK", "TURN_TO_ANGLE"):
+                            recovery_successes += 1
+                            awaiting_recovery_clear = False
+                        self.verifier.start_skill(active_command, pose, self.robot.get_timestamp(), sectors)
+                        self.controller.bind_skill_start(pose)
+                        self.memory.record_transition(pending_event, active_command, pose)
+                        self._log_call(call_logs, pending_event.reason, out)
+                        pending_event = None
+
+            elif ver.event is not None:
+                if ver.event.reason in ("SKILL_COMPLETED", "TOPOLOGY_CHANGE", "STUCK_TIMEOUT"):
+                    # Avoid overshooting a completed turn or junction while waiting for S2
+                    if active_command is not None and active_command.skill_type in ("TURN_TO_ANGLE", "BACKTRACK", "STOP"):
+                        skill_finished_awaiting_s2 = True
+                    elif ver.event.reason in ("TOPOLOGY_CHANGE", "STUCK_TIMEOUT"):
+                        skill_finished_awaiting_s2 = True
+                    elif ver.actual_displacement_m >= active_command.expected_outcome.target_displacement_m + 0.35:
+                        skill_finished_awaiting_s2 = True
+
+                if s2_task is None and len(call_logs) < max_s2_calls:
+                    pending_event = ver.event
+                    s2_task = launch_s2(ver.event)
+                    if not self.use_async_execution:
+                        # Synchronous ablation: halt while waiting for S2
+                        self.robot.send_vel(0.0, 0.0)
+                        out = await s2_task
+                        s2_task = None
+                        idle_wait_time += out.latency_sec
+                        sim_elapsed += out.latency_sec
+                        active_command = out.command
+                        skill_finished_awaiting_s2 = False
+                        self.verifier.start_skill(active_command, pose, self.robot.get_timestamp(), sectors)
+                        self.controller.bind_skill_start(pose)
+                        self.memory.record_transition(pending_event, active_command, pose)
+                        self._log_call(call_logs, pending_event.reason, out)
+                        pending_event = None
+                        if active_command.is_task_complete or active_command.skill_type == "STOP":
+                            self.robot.emergency_stop()
+                            done_by_s2 = True
+                            break
+
+            # 4. Execute S1 Edge Controller at 20 Hz
+            s2_busy = s2_task is not None and not s2_task.done()
+            v, w = self.controller.compute_control(
+                command=active_command,
+                pose=pose,
+                obstacle_sectors=sectors,
+                s2_thinking=s2_busy,
+                s0_halted=(s0_halted or skill_finished_awaiting_s2),
+            )
+            self.robot.send_vel(v, w)
+            self.robot.step(self.dt)
+            sim_elapsed += self.dt
+
+            if abs(v) > 0.02 or abs(w) > 0.05:
+                moving_time += self.dt
+            else:
+                idle_wait_time += self.dt
+
+            if real_time_sleep:
+                rem = self.dt - (time.monotonic() - tick_wall_start)
+                if rem > 0:
+                    await asyncio.sleep(rem)
+            else:
+                # Yield to asyncio event loop so background S2 task runs concurrently
+                await asyncio.sleep(0.002)
+
+        # Clean up any inflight S2 task
+        if s2_task is not None and not s2_task.done():
+            s2_task.cancel()
+            try:
+                await s2_task
+            except asyncio.CancelledError:
+                pass
+
+        self.robot.emergency_stop()
+        total_wall = time.monotonic() - wall_t0
+        final_dist = self.robot.get_distance_to_goal()
+        final_dist_m = float(final_dist) if final_dist is not None else 0.0
+        success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        path_len = getattr(self.robot, "get_path_length", lambda: moving_time * 0.4)()
+        spl = (
+            (geodesic_optimal_m / max(geodesic_optimal_m, path_len, 1e-6))
+            if success
+            else 0.0
+        )
+
+        return EpisodeMetrics(
+            method_name=self.method_name,
+            scene_name=scene_name,
+            episode_id=episode_id,
+            instruction=instruction,
+            success=success,
+            spl=round(float(spl), 4),
+            distance_to_goal_m=round(final_dist_m, 3),
+            geodesic_optimal_m=round(float(geodesic_optimal_m), 3),
+            path_length_m=round(float(path_len), 3),
+            total_wall_time_sec=round(total_wall, 3),
+            total_sim_time_sec=round(sim_elapsed, 3),
+            moving_time_sec=round(moving_time, 3),
+            idle_wait_time_sec=round(idle_wait_time, 3),
+            s2_api_calls=len(call_logs),
+            total_prompt_tokens=sum(c.prompt_tokens for c in call_logs),
+            total_completion_tokens=sum(c.completion_tokens for c in call_logs),
+            total_vision_tokens_est=sum(c.vision_tokens_est for c in call_logs),
+            total_tokens=sum(c.prompt_tokens + c.completion_tokens for c in call_logs),
+            peak_prompt_tokens=max((c.prompt_tokens for c in call_logs), default=0),
+            collisions=self.robot.get_collision_count(),
+            emergency_stops=emergency_stops,
+            emergency_reaction_ms=[round(x, 2) for x in reaction_ms_list],
+            recovery_attempts=recovery_attempts,
+            recovery_successes=recovery_successes,
+            call_logs=call_logs,
+        )
+
+    @staticmethod
+    def _log_call(logs: List[S2CallMetrics], reason: str, out: S2InferenceOutput) -> None:
+        logs.append(
+            S2CallMetrics(
+                call_index=len(logs) + 1,
+                wakeup_reason=reason,
+                latency_sec=round(out.latency_sec, 4),
+                prompt_tokens=out.prompt_tokens,
+                completion_tokens=out.completion_tokens,
+                vision_tokens_est=out.vision_tokens_est,
+                prompt_chars=out.prompt_chars,
+                num_images=out.num_images,
+                total_image_pixels=out.total_image_pixels,
+                skill_type=out.command.skill_type,
+                json_parse_fallback=out.used_fallback,
+            )
+        )
+
+
+class SyncBaselineOrchestrator:
+    """Stop-and-think Baseline: Full-res image + 8-frame history + step-by-step VLM control."""
+
+    def __init__(
+        self,
+        robot: BaseRobot,
+        s2_client: S2CloudClient,
+        controller: Optional[S1EdgeController] = None,
+        control_hz: float = 20.0,
+        history_frames: int = 8,
+        image_resize: Optional[Tuple[int, int]] = None,
+        goal_success_radius_m: float = 1.2,
+        method_name: str = "Baseline (Full-Img + 8-Frame + Sync)",
+    ) -> None:
+        self.robot = robot
+        self.s2_client = s2_client
+        self.controller = controller or S1EdgeController()
+        self.control_hz = control_hz
+        self.dt = 1.0 / control_hz
+        self.history_frames = history_frames
+        self.image_resize = image_resize
+        self.goal_success_radius_m = goal_success_radius_m
+        self.method_name = method_name
+
+    async def run_episode(
+        self,
+        instruction: str,
+        scene_name: str = "mock_corridor",
+        episode_id: str = "ep_001",
+        max_steps: int = 40,
+        geodesic_optimal_m: float = 10.0,
+        goal_hint_fn: Optional[Callable[[Dict[str, float]], str]] = None,
+        tick_hook: Optional[Callable[[float, Dict[str, float], BaseRobot], None]] = None,
+    ) -> EpisodeMetrics:
+        wall_t0 = time.monotonic()
+        sim_elapsed = 0.0
+        moving_time = 0.0
+        idle_wait_time = 0.0
+
+        frame_history: Deque[Tuple[str, int, int]] = deque(maxlen=self.history_frames)
+        text_history: List[str] = []
+        call_logs: List[S2CallMetrics] = []
+        recovery_attempts = 0
+        recovery_successes = 0
+        done_by_goal = False
+        done_by_s2 = False
+
+        for step_idx in range(1, max_steps + 1):
+            pose = self.robot.get_pose()
+            if tick_hook is not None:
+                tick_hook(sim_elapsed, pose, self.robot)
+
+            dist_goal = self.robot.get_distance_to_goal()
+            if dist_goal is not None and dist_goal <= self.goal_success_radius_m:
+                done_by_goal = True
+                break
+
+            # Robot stops completely while querying S2 (stop-and-think paradigm)
+            self.robot.send_vel(0.0, 0.0)
+            rgb, depth = self.robot.get_rgbd()
+            sectors = self.robot.get_obstacle_sectors(depth)
+            h, w = rgb.shape[:2]
+            sz = self.image_resize or (w, h)
+            b64 = encode_image_b64(rgb, size=sz, quality=80)
+            frame_history.append((b64, sz[0], sz[1]))
+
+            was_blocked = sectors.get("front_m", 5.0) < 0.60
+            if was_blocked:
+                recovery_attempts += 1
+
+            text_history.append(
+                f"Step {step_idx}: pose=({pose['x']:.2f},{pose['y']:.2f},{pose['yaw']:.2f}), "
+                f"clear={{front:{sectors['front_m']:.2f}m,left:{sectors['left_m']:.2f}m,right:{sectors['right_m']:.2f}m}}"
+            )
+            prompt = (
+                f"TASK INSTRUCTION: {instruction}\n"
+                f"HISTORY ({len(frame_history)} frames attached):\n" + "\n".join(text_history)
+            )
+            hint = goal_hint_fn(pose) if goal_hint_fn is not None else None
+
+            out = await self.s2_client.plan_baseline_microstep(
+                images_b64=list(frame_history),
+                prompt_text=prompt,
+                pose=pose,
+                obstacle_map=sectors,
+                goal_hint=hint,
+            )
+            idle_wait_time += out.latency_sec
+            sim_elapsed += out.latency_sec
+
+            call_logs.append(
+                S2CallMetrics(
+                    call_index=step_idx,
+                    wakeup_reason="SYNC_STEP",
+                    latency_sec=round(out.latency_sec, 4),
+                    prompt_tokens=out.prompt_tokens,
+                    completion_tokens=out.completion_tokens,
+                    vision_tokens_est=out.vision_tokens_est,
+                    prompt_chars=out.prompt_chars,
+                    num_images=out.num_images,
+                    total_image_pixels=out.total_image_pixels,
+                    skill_type=out.command.skill_type,
+                    json_parse_fallback=out.used_fallback,
+                )
+            )
+
+            cmd = out.command
+            if was_blocked and cmd.skill_type in ("BACKTRACK", "TURN_TO_ANGLE"):
+                recovery_successes += 1
+
+            if cmd.is_task_complete or cmd.skill_type == "STOP":
+                done_by_s2 = True
+                break
+
+            # Execute single open-loop micro-step (no S0 reflex predictive check mid-step)
+            self.controller.bind_skill_start(pose)
+            verifier = PredictiveVerifier(emergency_stop_distance_m=0.05)  # no predictive S0 guard
+            verifier.start_skill(cmd, pose, self.robot.get_timestamp(), sectors)
+
+            step_ticks = int(min(cmd.expected_outcome.timeout_sec, 2.5) * self.control_hz)
+            for _ in range(step_ticks):
+                p_now = self.robot.get_pose()
+                if tick_hook is not None:
+                    tick_hook(sim_elapsed, p_now, self.robot)
+                sec_now = self.robot.get_obstacle_sectors()
+                ver = verifier.update(p_now, sec_now, self.robot.get_timestamp())
+                if ver.event is not None and ver.event.reason == "SKILL_COMPLETED":
+                    break
+                v, w_cmd = self.controller.compute_control(cmd, p_now, sec_now)
+                self.robot.send_vel(v, w_cmd)
+                self.robot.step(self.dt)
+                sim_elapsed += self.dt
+                moving_time += self.dt
+                dg = self.robot.get_distance_to_goal()
+                if dg is not None and dg <= self.goal_success_radius_m:
+                    done_by_goal = True
+                    break
+
+            self.robot.send_vel(0.0, 0.0)
+            if done_by_goal:
+                break
+
+        total_wall = time.monotonic() - wall_t0
+        final_dist = self.robot.get_distance_to_goal()
+        final_dist_m = float(final_dist) if final_dist is not None else 0.0
+        success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        path_len = getattr(self.robot, "get_path_length", lambda: moving_time * 0.4)()
+        spl = (geodesic_optimal_m / max(geodesic_optimal_m, path_len, 1e-6)) if success else 0.0
+
+        return EpisodeMetrics(
+            method_name=self.method_name,
+            scene_name=scene_name,
+            episode_id=episode_id,
+            instruction=instruction,
+            success=success,
+            spl=round(float(spl), 4),
+            distance_to_goal_m=round(final_dist_m, 3),
+            geodesic_optimal_m=round(float(geodesic_optimal_m), 3),
+            path_length_m=round(float(path_len), 3),
+            total_wall_time_sec=round(total_wall, 3),
+            total_sim_time_sec=round(sim_elapsed, 3),
+            moving_time_sec=round(moving_time, 3),
+            idle_wait_time_sec=round(idle_wait_time, 3),
+            s2_api_calls=len(call_logs),
+            total_prompt_tokens=sum(c.prompt_tokens for c in call_logs),
+            total_completion_tokens=sum(c.completion_tokens for c in call_logs),
+            total_vision_tokens_est=sum(c.vision_tokens_est for c in call_logs),
+            total_tokens=sum(c.prompt_tokens + c.completion_tokens for c in call_logs),
+            peak_prompt_tokens=max((c.prompt_tokens for c in call_logs), default=0),
+            collisions=self.robot.get_collision_count(),
+            emergency_stops=0,
+            emergency_reaction_ms=[],
+            recovery_attempts=recovery_attempts,
+            recovery_successes=recovery_successes,
+            call_logs=call_logs,
+        )
