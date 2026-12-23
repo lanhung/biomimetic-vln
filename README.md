@@ -1,139 +1,87 @@
-# Biomimetic Dual-System Vision-Language Navigation (S2-S1-S0)
+# Foveate, Predict, and Schedule: Risk-Aware Asynchronous Test-Time Compute and Visual Allocation for Embodied VLMs
 
-[![Python 3.9+](https://img.shields.io/badge/python-3.9+-blue.svg)](https://www.python.org/downloads/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-9%2F9%20passing-brightgreen)](#verification)
+[![Real 3D Benchmark](https://img.shields.io/badge/3D%20Scans-Habitat%20Photogrammetry%20(240%20Cloud%20%2B%20Local%20Eps)-blue)](#results)
+[![Paper](https://img.shields.io/badge/paper-ICML--Ready%20PDF%20(12%20pages)-red)](paper/main.pdf)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-An asynchronous, event-driven **Biomimetic Dual-System Vision-Language Navigation (VLN)** framework designed for deploying **zero-shot frozen multimodal VLMs** (e.g., `Qwen2.5-VL-3B-Instruct`, `Qwen3-VL-2B-Instruct`) on continuous embodied robots under high cloud/edge inference latency ($\sim 10\text{s}$) and long navigation horizons.
-
----
-
-## Core Biomimetic Mechanisms
-
-1. **Foveated Vision (`biomimetic_vln/core/foveated_vision.py`)**
-   - Compresses high-resolution RGB-D streams into a low-resolution global peripheral view (`112×112`) plus at most **Top-2** edge-extracted high-resolution foveal ROI crops (`224×224`, doorway depth discontinuities + salient landmarks).
-   - Cuts transmitted pixels and ViT vision tokens by **>85%** on 720p/1080p inputs without losing doorway or target detail.
-
-2. **Predictive Coding & Anticipatory Async Handshake (`biomimetic_vln/core/predictive_verifier.py`, `biomimetic_vln/core/async_orchestrator.py`)**
-   - System-2 (S2, frozen VLM) emits structured conditional skill primitives (`FOLLOW_CORRIDOR`, `TURN_TO_ANGLE`, `APPROACH_ROI`, `BACKTRACK`, `STOP`) paired with geometric `ExpectedOutcome` predictions (`target_displacement_m`, `expected_front_clearance_m`, `trigger_condition`).
-   - System-1 (S1) executes skills closed-loop at **20 Hz** and triggers **anticipatory lookahead S2 pipelining** during safe corridor travel.
-   - System-0 (S0) continuously compares actual clearances against predictions, triggering local `emergency_stop()` in **<15 ms** (strictly `<150 ms` spec) on sudden obstacles while preempting stale S2 calls.
-
-3. **Surprise-Driven $O(1)$ Bounded Memory (`biomimetic_vln/core/memory_manager.py`)**
-   - **Sensory Memory**: ephemeral (burn-after-read, strictly $\le 1$ active image frame).
-   - **Working Memory**: fixed-capacity ring buffer ($N=3$) of recent wakeups and skills.
-   - **Episodic Memory**: text-only topological graph committing pose anchors + progress summaries **only** when `surprise_score > 0.6` or `TOPOLOGY_CHANGE` occurs, strictly capping prompt complexity at $O(1)$ over 50+ steps.
+Official implementation, reproducible real-3D photogrammetry benchmark suite, 240-episode multi-model telemetry, and conference manuscript ([`paper/main.pdf`](paper/main.pdf)) for **Biomimetic S2–S1–S0 with Risk-Aware Adaptive Lookahead Scheduling ($\alpha^*$)**.
 
 ---
 
-## Repository Structure
+## Key Contributions
 
-```text
-biomimetic_vln/
-├── configs/default_config.yaml           # Thresholds, resolutions, memory limits, VLM params
-├── core/
-│   ├── schemas.py                        # Pydantic v2 data contracts (FoveatedObservation, PredictiveSkillCommand, WakeupEvent)
-│   ├── foveated_vision.py                # Peripheral downsampling + Top-2 foveal ROI extraction
-│   ├── memory_manager.py                 # 3-tier surprise-driven O(1) bounded memory
-│   ├── predictive_verifier.py            # 20 Hz geometric prediction-error & topology detector
-│   └── async_orchestrator.py             # Non-blocking S2-S1-S0 asyncio loop + Sync baseline
-├── models/
-│   ├── s2_cloud_client.py                # OpenAI-compatible VLM client (llama.cpp / vLLM / Cloud)
-│   └── s1_edge_controller.py             # 20 Hz closed-loop reactive skill controller + S0 reflex
-├── adapters/
-│   ├── base_robot.py                     # Cross-embodiment UGV/UAV interface
-│   ├── mock_sim_robot.py                 # 2.5D corridor simulator with obstacle/drift fault injection
-│   ├── habitat_navmesh_helper.py         # Habitat-Sim NavMesh episode & geodesic SPL generator
-│   ├── habitat_robot_adapter.py          # Real 3D photogrammetry scan adapter (Open3D Filament + Embree)
-│   └── ros2_robot_adapter.py             # ROS2 hardware bridge skeleton (/odom, /camera/*, /cmd_vel)
-└── tests/
-    ├── test_foveated_vision.py           # Verifies >=70% pixel & ViT token reduction
-    ├── test_memory_bounds.py             # Verifies 50-step O(1) prompt bound & <=1 image frame
-    ├── test_predictive_handshake.py      # Verifies 10s S2 latency resilience & <150ms S0 stop
-    └── benchmark_latency_e2e.py          # End-to-end Baseline vs. Ours ablation benchmark
-scripts/
-├── setup_env.sh                          # Downloads Qwen2.5-VL-3B, Qwen3-VL-2B, and Habitat 3D scans
-├── start_vlm_server.sh                   # Launches local llama-server (OpenAI-compatible API)
-├── run_scaling_study.py                  # Real-VLM resolution/history scaling + 0-15s latency sweep
-├── run_habitat_benchmark.py              # Multi-scene real-3D + real-VLM 5-way ablation runner
-└── analyze_and_plot.py                   # Generates publication figures (PDF/PNG) & summary tables
-paper/
-├── main.tex                              # Conference manuscript LaTeX source
-├── references.bib                        # Verified BibTeX citations
-└── main.pdf                              # Compiled conference paper PDF
-```
+1. **Online Risk-Aware Adaptive Lookahead Scheduling (`biomimetic_vln/core/adaptive_scheduler.py`)**:
+   - Formulates anticipatory System-2 (S2) invocation under stochastic cloud latency $L \sim F_L$ and Poisson preemption hazard $\mu$ as an exact conditional-risk Newsvendor optimization (**Theorem 1**) with a Dvoretzky–Kiefer–Wolfowitz (DKW) $\tilde{O}(\sqrt{N})$ online regret bound (**Theorem 2**).
+   - Across 15 stochastic $(L, \mu)$ regimes (50 seeds each), reduces mean operational risk to **8.17 s** (within **1.5%** of the hindsight oracle's **8.04 s**), outperforming every fixed lookahead heuristic (**9.12–9.78 s**) and cutting wasted preempted S2 calls by **68.8%** (`35.9% → 11.2%`).
+2. **Edge Foveated Visual Token Allocation (`biomimetic_vln/core/foveated_vision.py`)**:
+   - Compresses raw RGB-D frames into a $112\times 112$ peripheral view + Top-2 $224\times 224$ depth-discontinuity/saliency foveal ROIs + 3-sector metric clearances in `<2 ms`.
+   - Cuts 720p/1080p dynamic-ViT tokens by **88.0%–94.6%** and accelerates live edge VLM inference by **2.88×** (`Qwen2.5-VL-3B`) and **2.23×** (`Qwen3-VL-2B`).
+3. **Surprise-Driven Three-Tier $O(1)$ Bounded Memory (`biomimetic_vln/core/memory_manager.py`)**:
+   - Sensory ($\le 1$ image frame) + Working ring buffer ($N=3$) + Surprise-gated ($s_t > 0.6$) text-only Episodic Topological Graph ($M_{\max}=12$), guaranteeing $O(1)$ prompt complexity over 50+ steps (**Theorem 3**).
+4. **20 Hz S1 Closed-Loop Skill Control + Sub-18 ms S0 Safety Reflex (`biomimetic_vln/models/s1_edge_controller.py`, `biomimetic_vln/core/predictive_verifier.py`)**:
+   - Verifies live clearances against S2's `ExpectedOutcome` at 20 Hz, preempting sudden 3D obstacles in **5–18 ms** with zero collisions and cancelling stale in-flight S2 coroutines.
+   - Cross-embodiment `BaseRobot` interface with real 3D Habitat photogrammetry (`Habitat3DRobotAdapter`) and drop-in ROS2 (`ROS2RobotAdapter`) support.
 
 ---
 
-## Quick Start
+## Headline Results (240 Live Cloud Real-3D Episodes, No Waypoint Oracle)
 
-### 1. Install & Run Verification Suite
+Evaluated across **10 live open-weight and frontier multimodal VLMs** over **10 real 3D Habitat photogrammetry episodes** (`apartment_1`, `skokloster-castle`, `van-gogh-room`, 50% with mid-trajectory physical 3D dynamic obstacles) under **Pure Visual Compass navigation (no geodesic waypoint oracle)** — total API spend across all 240 runs: **\$10.77**.
+
+| Model Backbone | Type / Scale | Base SR / SPL | **Ours SR / SPL** | Base → Ours Tokens | Base → Ours Duty (%) | Base → Ours Cost (USD) |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: |
+| **DeepSeek-V4.1-Flash** | CN Open (552B MoE) | 40% / 0.400 | **70% / 0.700** | 22,526 → **13,421** | 54.8 → **71.8** | \$0.0032 → **\$0.0019** |
+| **GLM-5.3-Flash** | CN Open (Multimodal) | 30% / 0.300 | **70% / 0.693** | 23,177 → **12,345** | 50.6 → **65.8** | \$0.0027 → **\$0.0016** |
+| **Kimi-K3.1-Pro** | CN Open (2.8T MoE) | 20% / 0.200 | **70% / 0.609** | 28,061 → **14,880** | 35.4 → **47.7** | \$0.0594 → **\$0.0428** |
+| **DeepSeek-V4.1-CoT** | CN Open (CoT Low) | 0% / 0.000 | **70% / 0.658** | 9,325 → 21,434 | 14.7 → **41.9** | \$0.0024 → \$0.0053 |
+| **Qwen3-VL-8B** | CN Open (8B Dense) | 20% / 0.200 | **50% / 0.500** | 21,999 → **13,806** | 55.3 → **64.7** | \$0.0053 → **\$0.0035** |
+| **Qwen3-VL-30B** | CN Open (30B-A3B) | 30% / 0.267 | **50% / 0.488** | 21,573 → **12,952** | 36.4 → **39.6** | \$0.0036 → **\$0.0024** |
+| **Qwen3-VL-235B** | CN Open (235B-A22B) | 20% / 0.200 | **40% / 0.396** | 23,134 → **15,133** | 33.3 → **37.3** | \$0.0053 → **\$0.0044** |
+| **Claude Sonnet 5.6** | Frontier (Low Effort) | 40% / 0.400 | **60% / 0.592** | 29,604 → **19,260** | 28.1 → **43.7** | \$0.0848 → **\$0.0654** |
+| **Claude Fable 5.2** | Frontier (Low Effort) | 40% / 0.400 | **60% / 0.593** | 26,686 → **19,587** | 28.7 → **36.3** | \$0.2488 → **\$0.2286** |
+| **Claude Opus 5.6** | Frontier (Low Effort) | 40% / 0.400 | **50% / 0.497** | 28,791 → **24,913** | 29.0 → **35.2** | \$0.1479 → \$0.1502 |
+| **Pooled ($n=100$)** | **10/10 Models Gain** | **28.0% / 0.277** | **59.0% / 0.573** ($p=0.0001$) | **23,488 → 16,773** ($p=0.0001$) | **36.6 → 48.4** ($p=0.0001$) | **\$0.0563 → \$0.0506** ($p=0.023$) |
+
+### 6-Way Controlled Ablation (`DeepSeek-V4.1-Flash`, $n=10$ Real 3D Episodes, 0 Collisions)
+
+| Variant | SR (%) | SPL | S2 Calls | Tokens | Time (s) | Duty Cycle (%) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Baseline (Sync 4-Frame) | 40.0 | 0.400 | 15.4 | 22,526 | 28.7 | 54.8 |
+| w/o Bounded Memory | 70.0 | 0.700 | 8.0 | 18,155 | 24.9 | 61.2 |
+| w/o Predictive Async | 70.0 | 0.700 | 7.8 | 13,717 | 22.8 | 61.5 |
+| Fixed Lookahead ($\alpha=0.45$) | 70.0 | 0.668 | 8.7 | 15,265 | 24.0 | 67.9 |
+| w/o Foveated Vision (VGA) | 70.0 | 0.700 | 7.8 | 11,169 | 23.0 | 64.8 |
+| **Ours (Full S2–S1–S0 + Adaptive $\alpha^*$)** | **70.0** | **0.700** | **7.6** | 13,421 | **21.5** | **71.8** |
+
+---
+
+## Reproducing All Experiments & Paper Figures
 
 ```bash
-pip install -e ".[dev]"
-pytest -v biomimetic_vln/tests/ biomimetic_vln/tests/benchmark_latency_e2e.py
+# 1. Run all 9 unit & theorem-verification tests
+python -m pytest -q
+
+# 2. Verify Theorems 1 & 2 (15 stochastic latency-hazard regimes x 50 seeds + 80-seed regret)
+PYTHONPATH=. python scripts/run_stochastic_scheduler_study.py
+
+# 3. Run the 10-model OpenRouter real-3D Habitat benchmark (requires OPENROUTER_API_KEY)
+PYTHONPATH=. python scripts/run_openrouter_benchmark.py --guidance-modes compass --max-budget-usd 15.0
+
+# 4. Aggregate statistics (95% bootstrap CIs + paired permutation tests) & regenerate all figures
+PYTHONPATH=. python scripts/analyze_icml_results.py
+
+# 5. Compile the 12-page manuscript PDF
+cd paper && pdflatex main.tex && bibtex main && pdflatex main.tex && pdflatex main.tex
 ```
-
-### 2. Run Real Open-Source VLM + Real 3D Photogrammetry Experiments
-
-```bash
-# Download Qwen2.5-VL-3B-Instruct, Qwen3-VL-2B-Instruct, and Habitat 3D indoor scans
-bash scripts/setup_env.sh
-
-# Start local OpenAI-compatible VLM server (Qwen2.5-VL-3B on :8080, Qwen3-VL-2B on :8081)
-bash scripts/start_vlm_server.sh qwen25 8080 &
-bash scripts/start_vlm_server.sh qwen3 8081 &
-
-# Generate real Habitat NavMesh episodes across apartment_1, skokloster-castle, van-gogh-room
-python biomimetic_vln/adapters/habitat_navmesh_helper.py
-
-# Run real-VLM scaling + 0-15s latency stress study
-python scripts/run_scaling_study.py
-
-# Run real-VLM 3D photogrammetry 5-way ablation benchmark
-python scripts/run_habitat_benchmark.py --model qwen2.5-vl-3b-instruct --api-url http://127.0.0.1:8080/v1
-
-# Generate publication figures and summary tables
-python scripts/analyze_and_plot.py
-```
-
----
-
-## Verified Experimental Results (Real Open-Source VLMs + Real 3D Habitat Scans)
-
-Evaluated with live zero-shot **`Qwen2.5-VL-3B-Instruct`** and **`Qwen3-VL-2B-Instruct`** (`llama.cpp`) across three real 3D photogrammetry scans (`van-gogh-room`, `skokloster-castle`, `apartment_1`) with official Habitat NavMesh geodesic shortest paths and physical 3D dynamic obstacle injection:
-
-### Main 5-Way Ablation (`Qwen2.5-VL-3B-Instruct`, 3 Real 3D Scans)
-
-| Method | SR (%) | SPL | Time (s) | S2 Calls | Total Tokens | Peak Prompt Tok. | Collisions | S0 Reflex (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Baseline (Full-Res + 4-Frame + Sync) | 33.3 | 0.333 | 226.9 | 11.3 | 11,817 | 1,291 | 0.00 | — |
-| w/o Foveated Vision (Full 640×480) | 33.3 | 0.333 | 213.3 | 4.7 | 6,576 | 1,323 | 0.00 | 27.1 |
-| w/o Bounded Memory (4-Frame Unbounded) | 33.3 | 0.333 | 205.4 | 3.3 | 5,851 | 1,866 | 0.00 | 27.0 |
-| w/o Predictive Async (Sync Skills) | **66.7** | **0.667** | **106.1** | **4.7** | **5,203** | **1,078** | 0.00 | 47.2 |
-| **Ours (Full Biomimetic S2–S1–S0)** | **66.7** | **0.667** | 163.7 | 5.3 | 6,466 | 1,105 | **0.00** | **17.5** |
-
-### Cross-Model Generalization (`Qwen3-VL-2B-Instruct`, Zero Prompt/Code Changes)
-
-| Method | SR (%) | SPL | Time (s) | S2 Calls | Total Tokens | Collisions | S0 Reflex (ms) |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Baseline (Full-Res + 4-Frame + Sync) | 33.3 | 0.333 | 160.3 | 11.3 | 10,788 | 0.00 | — |
-| **Ours (Full Biomimetic S2–S1–S0)** | **66.7** | **0.667** | **127.7** | **5.3 (-52.9%)** | **6,207 (-42.5%)** | **0.00** | **61.9** |
-
-### Key Highlights
-- **Foveated Compression**: **87.8%** pixel and **88.0%** ViT token reduction vs. 720p (**94.6%** vs. 1080p), accelerating live single-call VLM inference by **2.88×** (`72.99s → 25.34s` on `Qwen2.5-VL-3B`) and **2.23×** (`49.00s → 22.00s` on `Qwen3-VL-2B`).
-- **10s Cloud-Latency Stress Sweep**: **3.44×** faster episode completion (`222.1s → 64.5s`), **75.6%** locomotion duty cycle (vs. **9.9%** Baseline), **94.1%** cumulative token reduction, **0** collisions, and **5.40 ms** S0 emergency stop latency (`<150 ms` spec).
-- **Conference Manuscript**: Full 10-page LaTeX source and compiled PDF in [`paper/main.pdf`](paper/main.pdf) and [`paper/main.tex`](paper/main.tex).
-
----
 
 ## Citation
 
-If you find this framework or paper useful in your research, please cite:
-
 ```bibtex
-@article{biomimetic_vln_2026,
-  title={Foveate, Predict, and Forget: A Biomimetic Dual-System Architecture for High-Latency Embodied Vision-Language Navigation},
-  author={Lan, Hung and Contributors},
-  year={2026}
+@article{hung2026foveate,
+  title={Foveate, Predict, and Schedule: Risk-Aware Asynchronous Test-Time Compute and Visual Allocation for Embodied VLMs under Stochastic Physical Latency},
+  author={Hung, Lan},
+  year={2026},
+  url={https://github.com/lanhung/biomimetic-vln}
 }
 ```

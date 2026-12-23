@@ -41,6 +41,18 @@ Decision rules (follow strictly):
 5. Else -> skill_type="FOLLOW_CORRIDOR", params={"speed":0.6,"heading_bias_deg":<signed bearing>}, target_displacement_m=min(3.5, subgoal_dist, max(1.0, front_m-0.4)), expected_front_clearance_m=0.8, trigger_condition="DISTANCE_REACHED"."""
 
 
+BIOMIMETIC_VISUAL_SYSTEM_PROMPT = """You are System-2 (S2), an embodied visual-navigation planner for a real 3D indoor robot.
+You receive: (a) a low-res peripheral view and up to 2 high-res foveal ROI crops, (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory, and (d) a natural-language instruction plus a coarse straight-line goal compass (which ignores walls/furniture).
+Inspect the RGB images carefully to identify open doorways, hallways, furniture, and free navigable space, and choose ONE high-level predictive skill primitive.
+Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
+{"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"progress_summary":"<brief visual observation of doorways/furniture & chosen skill>","is_task_complete":<bool>}
+Safety & navigation guidelines:
+- Output STOP with is_task_complete=true ONLY when guidance says ARRIVED AT GOAL.
+- If front_m < 0.55m, use BACKTRACK (target_displacement_m=0.55, speed=0.3).
+- If a wall/furniture blocks your path or an open doorway/hallway is visible to the left/right, use TURN_TO_ANGLE with signed relative target_yaw_deg (+left, -right, typically 30 to 95 deg) and is_relative=1.
+- When you see open floor/corridor ahead leading toward the goal or an open doorway, use FOLLOW_CORRIDOR or APPROACH_ROI with speed=0.55, optional small heading_bias_deg (-20..+20), and target_displacement_m between 1.2 and min(3.5, front_m - 0.5)."""
+
+
 BASELINE_SYSTEM_PROMPT = """You are a step-by-step VLN agent. Output ONE single-line JSON object (no markdown):
 {"action":"<MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|BACKTRACK|STOP>","progress_summary":"<brief scene & step>","is_task_complete":<bool>}
 Decision rules:
@@ -49,6 +61,17 @@ Decision rules:
 3. Else if bearing > +25 deg -> action="TURN_LEFT" (+45 deg). Else if bearing < -25 deg -> action="TURN_RIGHT" (-45 deg).
 4. Else if front_m < 0.75 -> TURN_LEFT if left_m>right_m else TURN_RIGHT.
 5. Else -> action="MOVE_FORWARD" (0.65m)."""
+
+
+BASELINE_VISUAL_SYSTEM_PROMPT = """You are a step-by-step visual navigation agent for a real 3D indoor robot.
+Inspect the attached camera images, depth clearances (front_m, left_m, right_m), navigation instruction, and coarse straight-line goal compass (which ignores walls).
+Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
+{"action":"<MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|BACKTRACK|STOP>","progress_summary":"<brief visual scene & action>","is_task_complete":<bool>}
+Guidelines:
+- Output STOP with is_task_complete=true ONLY when guidance says ARRIVED AT GOAL.
+- If front_m < 0.55m -> BACKTRACK.
+- If a wall/furniture blocks ahead or the open doorway/goal direction requires turning -> TURN_LEFT (+45 deg) or TURN_RIGHT (-45 deg).
+- Otherwise -> MOVE_FORWARD (0.55m)."""
 
 
 @dataclass
@@ -65,10 +88,16 @@ class S2InferenceOutput:
     total_image_pixels: int
     raw_text: str = ""
     used_fallback: bool = False
+    cost_usd: float = 0.0
+    reasoning_tokens: int = 0
+
+
+class BudgetExceededError(RuntimeError):
+    """Raised when cumulative cloud API spend reaches the configured safety ceiling."""
 
 
 class S2CloudClient:
-    """Async client interfacing with real OpenAI-compatible VLMs or a deterministic mock oracle."""
+    """Async client interfacing with real OpenAI-compatible VLMs (local or OpenRouter) or a mock oracle."""
 
     def __init__(
         self,
@@ -82,6 +111,13 @@ class S2CloudClient:
         max_tokens: int = 220,
         injected_latency_sec: float = 0.0,
         goal_xy_for_mock: Optional[Tuple[float, float]] = None,
+        reasoning_effort: Optional[str] = None,
+        extra_headers: Optional[Dict[str, str]] = None,
+        vision_only_mode: bool = False,
+        use_json_response_format: bool = True,
+        input_price_per_m: float = 0.0,
+        output_price_per_m: float = 0.0,
+        max_budget_usd: Optional[float] = None,
     ) -> None:
         self.backend = backend
         self.api_base_url = api_base_url.rstrip("/")
@@ -93,6 +129,14 @@ class S2CloudClient:
         self.max_tokens = max_tokens
         self.injected_latency_sec = injected_latency_sec
         self.goal_xy_for_mock = goal_xy_for_mock
+        self.reasoning_effort = reasoning_effort
+        self.extra_headers = extra_headers or {}
+        self.vision_only_mode = vision_only_mode
+        self.use_json_response_format = use_json_response_format
+        self.input_price_per_m = input_price_per_m
+        self.output_price_per_m = output_price_per_m
+        self.max_budget_usd = max_budget_usd
+        self.cumulative_cost_usd = 0.0
         self._call_counter = 0
 
     async def plan_predictive_skill(
@@ -108,6 +152,7 @@ class S2CloudClient:
         self._call_counter += 1
         t0 = time.monotonic()
 
+        sys_prompt = BIOMIMETIC_VISUAL_SYSTEM_PROMPT if self.vision_only_mode else BIOMIMETIC_SYSTEM_PROMPT
         full_text_prompt = prompt_context
         if goal_hint:
             full_text_prompt += f"\nSPATIAL GUIDANCE: {goal_hint}"
@@ -133,7 +178,7 @@ class S2CloudClient:
         if self.backend == "mock":
             cmd = self._mock_predictive_policy(obs, wakeup_event)
             elapsed = time.monotonic() - t0
-            est_text_tokens = max(1, (len(BIOMIMETIC_SYSTEM_PROMPT) + len(full_text_prompt)) // 4)
+            est_text_tokens = max(1, (len(sys_prompt) + len(full_text_prompt)) // 4)
             prompt_tokens = est_text_tokens + vision_tokens_est
             completion_tokens = max(45, len(cmd.model_dump_json()) // 4)
             return S2InferenceOutput(
@@ -147,11 +192,18 @@ class S2CloudClient:
                 total_image_pixels=total_pixels,
                 raw_text=cmd.model_dump_json(),
                 used_fallback=False,
+                cost_usd=0.0,
+                reasoning_tokens=0,
             )
 
-        # Real OpenAI-compatible VLM inference (llama-server / vLLM / OpenAI)
-        raw_text, prompt_tokens, completion_tokens = await self._call_openai_vlm(
-            system_prompt=BIOMIMETIC_SYSTEM_PROMPT,
+        if self.max_budget_usd is not None and self.cumulative_cost_usd >= self.max_budget_usd:
+            raise BudgetExceededError(
+                f"Cumulative API spend ${self.cumulative_cost_usd:.4f} reached safety limit ${self.max_budget_usd:.2f}"
+            )
+
+        # Real OpenAI-compatible VLM inference (llama-server / vLLM / OpenRouter / OpenAI)
+        raw_text, prompt_tokens, completion_tokens, cost_usd, reasoning_tokens = await self._call_openai_vlm(
+            system_prompt=sys_prompt,
             user_text=full_text_prompt,
             images=images,
         )
@@ -159,9 +211,12 @@ class S2CloudClient:
         elapsed = time.monotonic() - t0
 
         if prompt_tokens <= 0:
-            prompt_tokens = (len(BIOMIMETIC_SYSTEM_PROMPT) + len(full_text_prompt)) // 4 + vision_tokens_est
+            prompt_tokens = (len(sys_prompt) + len(full_text_prompt)) // 4 + vision_tokens_est
         if completion_tokens <= 0:
             completion_tokens = max(32, len(raw_text) // 4)
+        if cost_usd <= 0.0 and (self.input_price_per_m > 0.0 or self.output_price_per_m > 0.0):
+            cost_usd = (prompt_tokens * self.input_price_per_m + completion_tokens * self.output_price_per_m) / 1e6
+        self.cumulative_cost_usd += cost_usd
 
         return S2InferenceOutput(
             command=cmd,
@@ -174,6 +229,8 @@ class S2CloudClient:
             total_image_pixels=total_pixels,
             raw_text=raw_text,
             used_fallback=used_fallback,
+            cost_usd=round(cost_usd, 6),
+            reasoning_tokens=reasoning_tokens,
         )
 
     async def plan_baseline_microstep(
@@ -188,6 +245,7 @@ class S2CloudClient:
         self._call_counter += 1
         t0 = time.monotonic()
 
+        sys_prompt = BASELINE_VISUAL_SYSTEM_PROMPT if self.vision_only_mode else BASELINE_SYSTEM_PROMPT
         full_text = prompt_text
         if goal_hint:
             full_text += f"\nSPATIAL GUIDANCE: {goal_hint}"
@@ -202,7 +260,7 @@ class S2CloudClient:
         if self.backend == "mock":
             cmd = self._mock_baseline_microstep_policy(pose, obstacle_map)
             elapsed = time.monotonic() - t0
-            est_text_tokens = max(1, (len(BASELINE_SYSTEM_PROMPT) + len(full_text)) // 4)
+            est_text_tokens = max(1, (len(sys_prompt) + len(full_text)) // 4)
             prompt_tokens = est_text_tokens + vision_tokens_est
             completion_tokens = 38
             return S2InferenceOutput(
@@ -216,19 +274,29 @@ class S2CloudClient:
                 total_image_pixels=total_pixels,
                 raw_text=cmd.model_dump_json(),
                 used_fallback=False,
+                cost_usd=0.0,
+                reasoning_tokens=0,
             )
 
-        raw_text, prompt_tokens, completion_tokens = await self._call_openai_vlm(
-            system_prompt=BASELINE_SYSTEM_PROMPT,
+        if self.max_budget_usd is not None and self.cumulative_cost_usd >= self.max_budget_usd:
+            raise BudgetExceededError(
+                f"Cumulative API spend ${self.cumulative_cost_usd:.4f} reached safety limit ${self.max_budget_usd:.2f}"
+            )
+
+        raw_text, prompt_tokens, completion_tokens, cost_usd, reasoning_tokens = await self._call_openai_vlm(
+            system_prompt=sys_prompt,
             user_text=full_text,
             images=images,
         )
         cmd, used_fallback = self._parse_baseline_action(raw_text, obstacle_map)
         elapsed = time.monotonic() - t0
         if prompt_tokens <= 0:
-            prompt_tokens = (len(BASELINE_SYSTEM_PROMPT) + len(full_text)) // 4 + vision_tokens_est
+            prompt_tokens = (len(sys_prompt) + len(full_text)) // 4 + vision_tokens_est
         if completion_tokens <= 0:
             completion_tokens = max(24, len(raw_text) // 4)
+        if cost_usd <= 0.0 and (self.input_price_per_m > 0.0 or self.output_price_per_m > 0.0):
+            cost_usd = (prompt_tokens * self.input_price_per_m + completion_tokens * self.output_price_per_m) / 1e6
+        self.cumulative_cost_usd += cost_usd
 
         return S2InferenceOutput(
             command=cmd,
@@ -241,6 +309,8 @@ class S2CloudClient:
             total_image_pixels=total_pixels,
             raw_text=raw_text,
             used_fallback=used_fallback,
+            cost_usd=round(cost_usd, 6),
+            reasoning_tokens=reasoning_tokens,
         )
 
     async def _call_openai_vlm(
@@ -248,8 +318,8 @@ class S2CloudClient:
         system_prompt: str,
         user_text: str,
         images: List[Tuple[str, int, int, str]],
-    ) -> Tuple[str, int, int]:
-        """Execute HTTP POST to OpenAI-compatible /chat/completions with retries."""
+    ) -> Tuple[str, int, int, float, int]:
+        """Execute HTTP POST to OpenAI-compatible /chat/completions with retries and OpenRouter telemetry."""
         content: List[Dict[str, Any]] = []
         for b64, w, h, label in images:
             content.append({"type": "text", "text": f"[{label} ({w}x{h})]"})
@@ -269,13 +339,25 @@ class S2CloudClient:
             ],
             "temperature": self.temperature,
             "max_tokens": self.max_tokens,
-            "response_format": {"type": "json_object"},
         }
+        if self.use_json_response_format:
+            payload["response_format"] = {"type": "json_object"}
+        if self.reasoning_effort is not None:
+            if self.reasoning_effort == "none":
+                payload["reasoning"] = {"enabled": False}
+            else:
+                payload["reasoning"] = {"effort": self.reasoning_effort}
+        if "openrouter.ai" in self.api_base_url:
+            payload["usage"] = {"include": True}
 
         headers = {
             "Authorization": f"Bearer {self.api_key}",
             "Content-Type": "application/json",
         }
+        if "openrouter.ai" in self.api_base_url:
+            headers.setdefault("HTTP-Referer", "https://github.com/lanhung/biomimetic-vln")
+            headers.setdefault("X-Title", "Biomimetic-VLN-Benchmark")
+        headers.update(self.extra_headers)
         url = f"{self.api_base_url}/chat/completions"
 
         last_err: Optional[Exception] = None
@@ -283,19 +365,41 @@ class S2CloudClient:
             for attempt in range(self.max_retries + 1):
                 try:
                     resp = await client.post(url, json=payload, headers=headers)
+                    if resp.status_code == 400:
+                        err_body = resp.text.lower()
+                        # Auto-fallback if a specific model/provider rejects response_format or reasoning param
+                        if "response_format" in err_body and "response_format" in payload:
+                            payload.pop("response_format", None)
+                            self.use_json_response_format = False
+                            continue
+                        if "reasoning" in err_body and "reasoning" in payload:
+                            payload.pop("reasoning", None)
+                            self.reasoning_effort = None
+                            continue
                     resp.raise_for_status()
                     data = resp.json()
-                    msg = data["choices"][0]["message"]["content"]
-                    usage = data.get("usage", {})
-                    pt = int(usage.get("prompt_tokens", 0))
-                    ct = int(usage.get("completion_tokens", 0))
-                    return str(msg), pt, ct
+                    message = data["choices"][0]["message"]
+                    msg = message.get("content") or ""
+                    if isinstance(msg, list):
+                        msg = "".join(
+                            part.get("text", "") for part in msg if isinstance(part, dict)
+                        )
+                    # Some reasoning models place JSON inside content or fallback to reasoning text
+                    if not str(msg).strip() and message.get("reasoning"):
+                        msg = str(message.get("reasoning"))
+                    usage = data.get("usage", {}) or {}
+                    pt = int(usage.get("prompt_tokens", 0) or 0)
+                    ct = int(usage.get("completion_tokens", 0) or 0)
+                    cost_val = float(usage.get("cost", 0.0) or 0.0)
+                    ct_details = usage.get("completion_tokens_details") or {}
+                    rt = int(ct_details.get("reasoning_tokens", 0) or 0)
+                    return str(msg), pt, ct, cost_val, rt
                 except Exception as exc:  # noqa: BLE001
                     last_err = exc
                     if attempt < self.max_retries:
-                        await asyncio.sleep(0.4 * (attempt + 1))
+                        await asyncio.sleep(0.8 * (attempt + 1))
 
-        return f'{{"error": "{str(last_err)[:120]}"}}', 0, 0
+        return f'{{"error": "{str(last_err)[:160]}"}}', 0, 0, 0.0, 0
 
     def _parse_or_fallback_skill(
         self, raw_text: str, obs: FoveatedObservation, event: WakeupEvent

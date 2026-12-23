@@ -184,6 +184,8 @@ class S2CallMetrics(BaseModel):
     total_image_pixels: int
     skill_type: str
     json_parse_fallback: bool = False
+    cost_usd: float = 0.0
+    reasoning_tokens: int = 0
 
 
 class EpisodeMetrics(BaseModel):
@@ -213,4 +215,5 @@ class EpisodeMetrics(BaseModel):
     emergency_reaction_ms: List[float] = Field(default_factory=list)
     recovery_attempts: int = 0
     recovery_successes: int = 0
+    total_cost_usd: float = 0.0
     call_logs: List[S2CallMetrics] = Field(default_factory=list)

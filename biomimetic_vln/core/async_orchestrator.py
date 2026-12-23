@@ -23,6 +23,7 @@ from collections import deque
 from typing import Callable, Deque, Dict, List, Optional, Tuple
 
 from biomimetic_vln.adapters.base_robot import BaseRobot
+from biomimetic_vln.core.adaptive_scheduler import AdaptiveLookaheadScheduler
 from biomimetic_vln.core.foveated_vision import FoveatedVisionProcessor, encode_image_b64
 from biomimetic_vln.core.memory_manager import BiomimeticMemoryManager
 from biomimetic_vln.core.predictive_verifier import PredictiveVerifier
@@ -55,6 +56,9 @@ class AsyncBiomimeticOrchestrator:
         unbounded_history_frames: int = 8,
         goal_success_radius_m: float = 1.2,
         method_name: str = "Ours (Biomimetic S2-S1-S0)",
+        lookahead_mode: str = "adaptive",
+        fixed_lookahead_alpha: float = 0.45,
+        scheduler: Optional[AdaptiveLookaheadScheduler] = None,
     ) -> None:
         self.robot = robot
         self.s2_client = s2_client
@@ -73,6 +77,11 @@ class AsyncBiomimeticOrchestrator:
         self.unbounded_history_frames = unbounded_history_frames
         self.goal_success_radius_m = goal_success_radius_m
         self.method_name = method_name
+        self.lookahead_mode = lookahead_mode
+        self.fixed_lookahead_alpha = fixed_lookahead_alpha
+        self.scheduler = scheduler or AdaptiveLookaheadScheduler()
+        self.last_episode_preempted_calls = 0
+        self.last_episode_alphas: List[float] = []
 
     async def run_episode(
         self,
@@ -88,10 +97,13 @@ class AsyncBiomimeticOrchestrator:
     ) -> EpisodeMetrics:
         """Run a full navigation episode and return comprehensive quantitative metrics."""
         self.memory.reset()
+        self.last_episode_preempted_calls = 0
+        self.last_episode_alphas = []
         wall_t0 = time.monotonic()
         sim_elapsed = 0.0
         moving_time = 0.0
         idle_wait_time = 0.0
+        skill_start_sim_t = 0.0
 
         active_command: Optional[PredictiveSkillCommand] = None
         s2_task: Optional[asyncio.Task] = None
@@ -214,7 +226,11 @@ class AsyncBiomimeticOrchestrator:
                 try:
                     out = s2_task.result()
                     s2_task = None
+                    self.scheduler.observe_latency(out.latency_sec)
+                    if active_command is not None:
+                        self.scheduler.observe_skill_outcome(sim_elapsed - skill_start_sim_t, was_preempted=False)
                     active_command = out.command
+                    skill_start_sim_t = sim_elapsed
                     s0_halted = False
                     skill_finished_awaiting_s2 = False
                     lookahead_fired_for_skill = False
@@ -241,10 +257,11 @@ class AsyncBiomimeticOrchestrator:
             sectors = self.robot.get_obstacle_sectors()
             ver = self.verifier.update(pose=pose, obstacle_sectors=sectors, timestamp=self.robot.get_timestamp())
 
-            # 2b. Anticipatory Lookahead Pipelining: during smooth forward motion in async mode,
-            #     pre-wake S2 at 45% of target displacement so S2 inference overlaps with S1 travel.
+            # 2b. Risk-Aware Adaptive (or Fixed) Anticipatory Lookahead Pipelining:
+            #     Dynamically computes alpha* from online latency CDF F_hat_L and preemption hazard mu_hat.
             if (
                 self.use_async_execution
+                and self.lookahead_mode != "none"
                 and active_command is not None
                 and active_command.skill_type in ("FOLLOW_CORRIDOR", "APPROACH_ROI")
                 and s2_task is None
@@ -253,21 +270,31 @@ class AsyncBiomimeticOrchestrator:
                 and ver.event is None
                 and len(call_logs) < max_s2_calls
                 and active_command.expected_outcome.target_displacement_m >= 1.2
-                and ver.actual_displacement_m >= 0.45 * active_command.expected_outcome.target_displacement_m
             ):
-                lookahead_fired_for_skill = True
-                pending_event = WakeupEvent(
-                    reason="SKILL_COMPLETED",
-                    surprise_score=0.20,
-                    error_details=(
-                        f"Anticipatory lookahead at {ver.actual_displacement_m:.2f}m / "
-                        f"{active_command.expected_outcome.target_displacement_m:.2f}m"
-                    ),
-                    actual_displacement_m=round(ver.actual_displacement_m, 3),
-                    timestamp=self.robot.get_timestamp(),
-                    pose=dict(pose),
-                )
-                s2_task = launch_s2(pending_event)
+                if self.lookahead_mode == "adaptive":
+                    speed_est = max(0.25, float(active_command.params.get("speed", self.controller.default_linear_speed)))
+                    t_skill = active_command.expected_outcome.target_displacement_m / speed_est
+                    clutter_boost = 0.20 if min(sectors["left_m"], sectors["right_m"]) < 0.72 else 0.0
+                    dec = self.scheduler.compute_optimal_alpha(t_skill, local_hazard_boost=clutter_boost)
+                    alpha_trig = dec.alpha
+                else:
+                    alpha_trig = self.fixed_lookahead_alpha
+
+                if alpha_trig < 0.99 and ver.actual_displacement_m >= alpha_trig * active_command.expected_outcome.target_displacement_m:
+                    lookahead_fired_for_skill = True
+                    self.last_episode_alphas.append(alpha_trig)
+                    pending_event = WakeupEvent(
+                        reason="SKILL_COMPLETED",
+                        surprise_score=0.20,
+                        error_details=(
+                            f"Anticipatory lookahead (alpha={alpha_trig:.2f}) at {ver.actual_displacement_m:.2f}m / "
+                            f"{active_command.expected_outcome.target_displacement_m:.2f}m"
+                        ),
+                        actual_displacement_m=round(ver.actual_displacement_m, 3),
+                        timestamp=self.robot.get_timestamp(),
+                        pose=dict(pose),
+                    )
+                    s2_task = launch_s2(pending_event)
 
             # 3. Handle S0 Emergency Reflex & High-Risk Preemption
             if ver.should_emergency_stop and not s0_halted:
@@ -279,9 +306,11 @@ class AsyncBiomimeticOrchestrator:
                 emergency_stops += 1
                 recovery_attempts += 1
                 awaiting_recovery_clear = True
+                self.scheduler.observe_skill_outcome(sim_elapsed - skill_start_sim_t, was_preempted=True)
 
                 # Preempt stale S2 call immediately so new obstacle observation is sent right away
                 if s2_task is not None and not s2_task.done():
+                    self.last_episode_preempted_calls += 1
                     s2_task.cancel()
                     try:
                         await s2_task
@@ -411,6 +440,7 @@ class AsyncBiomimeticOrchestrator:
             emergency_reaction_ms=[round(x, 2) for x in reaction_ms_list],
             recovery_attempts=recovery_attempts,
             recovery_successes=recovery_successes,
+            total_cost_usd=round(sum(c.cost_usd for c in call_logs), 6),
             call_logs=call_logs,
         )
 
@@ -429,6 +459,8 @@ class AsyncBiomimeticOrchestrator:
                 total_image_pixels=out.total_image_pixels,
                 skill_type=out.command.skill_type,
                 json_parse_fallback=out.used_fallback,
+                cost_usd=round(out.cost_usd, 6),
+                reasoning_tokens=out.reasoning_tokens,
             )
         )
 
@@ -536,6 +568,8 @@ class SyncBaselineOrchestrator:
                     total_image_pixels=out.total_image_pixels,
                     skill_type=out.command.skill_type,
                     json_parse_fallback=out.used_fallback,
+                    cost_usd=round(out.cost_usd, 6),
+                    reasoning_tokens=out.reasoning_tokens,
                 )
             )
 
@@ -607,5 +641,6 @@ class SyncBaselineOrchestrator:
             emergency_reaction_ms=[],
             recovery_attempts=recovery_attempts,
             recovery_successes=recovery_successes,
+            total_cost_usd=round(sum(c.cost_usd for c in call_logs), 6),
             call_logs=call_logs,
         )

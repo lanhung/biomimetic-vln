@@ -392,6 +392,35 @@ class Habitat3DRobotAdapter(BaseRobot):
             f"Next open waypoint is {dir_str}, distance {sub_dist:.1f}m."
         )
 
+    def get_coarse_goal_hint(self, pose: Dict[str, float]) -> str:
+        """Standard Habitat PointNav-style coarse goal compass (NO intermediate geodesic waypoints).
+
+        Requires the VLM to visually perceive doorways, walls, furniture, and corridors from RGB views
+        to route around obstacles toward the rough final goal direction.
+        """
+        dx = self.goal_xy[0] - pose["x"]
+        dy = self.goal_xy[1] - pose["y"]
+        goal_dist = math.hypot(dx, dy)
+        if goal_dist <= 1.50:
+            return f"ARRIVED AT GOAL (distance {goal_dist:.1f}m). Output STOP with is_task_complete=true."
+
+        desired_yaw = math.atan2(dy, dx)
+        rel_deg = math.degrees(self._wrap_angle(desired_yaw - pose["yaw"]))
+        if abs(rel_deg) < 25.0:
+            quad = "roughly ahead"
+        elif rel_deg > 135.0 or rel_deg < -135.0:
+            quad = "behind you"
+        elif rel_deg > 0:
+            quad = f"to your LEFT (~{rel_deg:+.0f} deg through walls)"
+        else:
+            quad = f"to your RIGHT (~{rel_deg:+.0f} deg through walls)"
+
+        return (
+            f"FINAL GOAL COMPASS (straight-line, ignores walls/furniture): "
+            f"{quad}, straight-line distance {goal_dist:.1f}m. "
+            f"Inspect the camera images carefully to find open doorways/corridors and avoid furniture."
+        )
+
     @staticmethod
     def _wrap_angle(angle: float) -> float:
         return (angle + math.pi) % (2.0 * math.pi) - math.pi
