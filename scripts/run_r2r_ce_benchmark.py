@@ -22,7 +22,8 @@ import json
 import math
 import os
 import time
-from typing import Any, Dict, List, Optional
+from collections import defaultdict
+from typing import Any, Dict, List, Optional, Tuple
 
 from biomimetic_vln.adapters.habitat_robot_adapter import Habitat3DRobotAdapter
 from biomimetic_vln.core.adaptive_scheduler import AdaptiveLookaheadScheduler
@@ -44,54 +45,95 @@ def _quat_to_2d_yaw(q: List[float]) -> float:
     return float(math.atan2(-fz, fx))
 
 
+def _resolve_mp3d_glb(scenes_dir: str, scene_rel: str) -> Optional[str]:
+    """Locate a Matterport3D Habitat .glb across common download_mp.py extraction layouts."""
+    scene_id = os.path.basename(os.path.dirname(scene_rel))
+    candidates = [
+        os.path.join(scenes_dir, scene_rel),
+        os.path.join(scenes_dir, scene_rel.replace("mp3d/", "", 1)),
+        os.path.join(scenes_dir, scene_id, f"{scene_id}.glb"),
+        os.path.join(scenes_dir, "mp3d", scene_id, f"{scene_id}.glb"),
+        os.path.join(scenes_dir, "v1", "scans", scene_id, "habitat", f"{scene_id}.glb"),
+        os.path.join(scenes_dir, "v1", "tasks", "mp3d", scene_id, f"{scene_id}.glb"),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    return None
+
+
 def load_external_r2rce_gz(
     episodes_gz: str,
     scenes_dir: str,
     max_episodes: int = 100,
 ) -> Tuple[List[Dict[str, Any]], Dict[str, List[List[float]]]]:
-    """Load any official R2R_VLNCE_v1-3 or RxR_VLNCE_v0 split (e.g., val_unseen.json.gz)."""
+    """Load official R2R_VLNCE_v1-3 / RxR split with deterministic round-robin scene stratification."""
     with gzip.open(episodes_gz, "rt", encoding="utf-8") as f:
         data = json.load(f)
     raw_eps = data.get("episodes", [])
-    episodes: List[Dict[str, Any]] = []
+    by_scene: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+    seen_trajs: Dict[str, set] = defaultdict(set)
+    overflow_by_scene: Dict[str, List[Dict[str, Any]]] = defaultdict(list)
+
     for ep in raw_eps:
         scene_rel = ep["scene_id"]  # e.g. 'mp3d/2azQ1b91cZZ/2azQ1b91cZZ.glb'
-        cand1 = os.path.join(scenes_dir, scene_rel)
-        cand2 = os.path.join(scenes_dir, scene_rel.replace("mp3d/", "", 1))
-        glb_path = cand1 if os.path.exists(cand1) else cand2
-        if not os.path.exists(glb_path):
+        glb_path = _resolve_mp3d_glb(scenes_dir, scene_rel)
+        if not glb_path:
             continue
         sp = ep["start_position"]
         gp = ep["goals"][0]["position"]
         instr = ep["instruction"]["instruction_text"].strip()
-        episodes.append(
-            {
-                "episode_id": f"r2rce_{ep['episode_id']}",
-                "r2r_episode_id": int(ep["episode_id"]),
-                "trajectory_id": int(ep.get("trajectory_id", ep["episode_id"])),
-                "source_split": os.path.basename(episodes_gz).replace(".json.gz", ""),
-                "scene_name": os.path.basename(os.path.dirname(glb_path)),
-                "glb_path": glb_path,
-                "floor_y": float(sp[1]),
-                "start_pose": {
-                    "x": float(sp[0]),
-                    "y": float(-sp[2]),
-                    "yaw": _quat_to_2d_yaw(ep["start_rotation"]),
-                },
-                "goal_xy": [float(gp[0]), float(-gp[2])],
-                "goal_radius_m": float(ep["goals"][0].get("radius", 3.0)),
-                "geodesic_optimal_m": float(ep.get("info", {}).get("geodesic_distance", 6.0)),
-                "instruction": instr,
-                "reference_path_2d": [[float(p[0]), float(-p[2])] for p in ep.get("reference_path", [])],
-            }
-        )
-        if len(episodes) >= max_episodes:
-            break
-    if not episodes:
+        scene_name = os.path.basename(os.path.dirname(glb_path))
+        traj_id = int(ep.get("trajectory_id", ep["episode_id"]))
+        entry = {
+            "episode_id": f"r2rce_{ep['episode_id']}",
+            "r2r_episode_id": int(ep["episode_id"]),
+            "trajectory_id": traj_id,
+            "source_split": os.path.basename(episodes_gz).replace(".json.gz", ""),
+            "scene_name": scene_name,
+            "glb_path": glb_path,
+            "floor_y": float(sp[1]),
+            "start_pose": {
+                "x": float(sp[0]),
+                "y": float(-sp[2]),
+                "yaw": _quat_to_2d_yaw(ep["start_rotation"]),
+            },
+            "goal_xy": [float(gp[0]), float(-gp[2])],
+            "goal_radius_m": float(ep["goals"][0].get("radius", 3.0)),
+            "geodesic_optimal_m": float(ep.get("info", {}).get("geodesic_distance", 6.0)),
+            "instruction": instr,
+            "reference_path_2d": [[float(p[0]), float(-p[2])] for p in ep.get("reference_path", [])],
+        }
+        # Prioritize unique trajectories first per scene for maximum route diversity
+        if traj_id not in seen_trajs[scene_name]:
+            seen_trajs[scene_name].add(traj_id)
+            by_scene[scene_name].append(entry)
+        else:
+            overflow_by_scene[scene_name].append(entry)
+
+    if not by_scene:
         raise FileNotFoundError(
             f"No matching MP3D .glb files found under {scenes_dir} for {episodes_gz}. "
             "Ensure licensed MP3D scans are extracted as <scenes_dir>/<scene_id>/<scene_id>.glb."
         )
+
+    # Round-robin across sorted scene IDs so --max-episodes covers all 11 val_unseen scenes evenly
+    ordered_scenes = sorted(by_scene.keys())
+    queues = {s: by_scene[s] + overflow_by_scene[s] for s in ordered_scenes}
+    episodes: List[Dict[str, Any]] = []
+    idx = 0
+    while len(episodes) < max_episodes:
+        added_any = False
+        for s in ordered_scenes:
+            if idx < len(queues[s]):
+                episodes.append(queues[s][idx])
+                added_any = True
+                if len(episodes) >= max_episodes:
+                    break
+        if not added_any:
+            break
+        idx += 1
+
     return episodes, {}
 
 
@@ -265,10 +307,11 @@ async def main() -> None:
     parser.add_argument("--max-budget-usd", type=float, default=6.0)
     parser.add_argument("--api-base", default="https://openrouter.ai/api/v1")
     parser.add_argument("--output", required=True)
+    parser.add_argument("--dry-run", action="store_true", help="Verify scene/episode loading without API calls")
     args = parser.parse_args()
 
     api_key = os.environ.get("OPENROUTER_API_KEY", "").strip()
-    if not api_key:
+    if not api_key and not args.dry_run:
         raise RuntimeError("OPENROUTER_API_KEY is not set.")
 
     # Load episodes + floor caches
@@ -297,6 +340,10 @@ async def main() -> None:
     model_ids = [m.strip() for m in args.models.split(",") if m.strip()]
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
 
+    scene_counts: Dict[str, int] = defaultdict(int)
+    for e in episodes:
+        scene_counts[e["scene_name"]] += 1
+
     # Load existing checkpoint for crash-resilient resume
     records: List[Dict[str, Any]] = []
     if os.path.exists(args.output):
@@ -308,9 +355,13 @@ async def main() -> None:
 
     print(
         f"=== {bench_title} | models={model_ids} | modes={modes} | episodes={len(episodes)} "
-        f"| resumed={len(records)} | spent=${total_spend:.4f}/${args.max_budget_usd:.2f} ===",
+        f"| scenes={len(scene_counts)} | resumed={len(records)} | spent=${total_spend:.4f}/${args.max_budget_usd:.2f} ===",
         flush=True,
     )
+    print(f"    Per-scene distribution: {dict(sorted(scene_counts.items()))}", flush=True)
+    if args.dry_run:
+        print("=== DRY-RUN OK (no API calls executed) ===", flush=True)
+        return
 
     def save_ckpt() -> None:
         os.makedirs(os.path.dirname(args.output) or ".", exist_ok=True)
