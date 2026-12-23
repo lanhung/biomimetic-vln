@@ -55,6 +55,7 @@ class AsyncBiomimeticOrchestrator:
         full_image_resize: Optional[Tuple[int, int]] = None,
         unbounded_history_frames: int = 8,
         goal_success_radius_m: float = 1.2,
+        auto_stop_on_goal: bool = True,
         method_name: str = "Ours (Biomimetic S2-S1-S0)",
         lookahead_mode: str = "adaptive",
         fixed_lookahead_alpha: float = 0.45,
@@ -76,12 +77,15 @@ class AsyncBiomimeticOrchestrator:
         self.full_image_resize = full_image_resize
         self.unbounded_history_frames = unbounded_history_frames
         self.goal_success_radius_m = goal_success_radius_m
+        self.auto_stop_on_goal = auto_stop_on_goal
         self.method_name = method_name
         self.lookahead_mode = lookahead_mode
         self.fixed_lookahead_alpha = fixed_lookahead_alpha
         self.scheduler = scheduler or AdaptiveLookaheadScheduler()
         self.last_episode_preempted_calls = 0
         self.last_episode_alphas: List[float] = []
+        self.last_episode_min_dist_m: float = float("inf")
+        self.last_episode_stopped_by_s2: bool = False
 
     async def run_episode(
         self,
@@ -94,16 +98,22 @@ class AsyncBiomimeticOrchestrator:
         goal_hint_fn: Optional[Callable[[Dict[str, float]], str]] = None,
         tick_hook: Optional[Callable[[float, Dict[str, float], BaseRobot], None]] = None,
         real_time_sleep: bool = False,
+        state_callback: Optional[Callable[[Dict[str, object]], None]] = None,
     ) -> EpisodeMetrics:
         """Run a full navigation episode and return comprehensive quantitative metrics."""
         self.memory.reset()
         self.last_episode_preempted_calls = 0
         self.last_episode_alphas = []
+        init_d = self.robot.get_distance_to_goal()
+        self.last_episode_min_dist_m = float(init_d) if init_d is not None else float("inf")
+        self.last_episode_stopped_by_s2 = False
         wall_t0 = time.monotonic()
         sim_elapsed = 0.0
         moving_time = 0.0
         idle_wait_time = 0.0
         skill_start_sim_t = 0.0
+        last_obs_ref: List[object] = [None]
+        last_alpha_val: List[float] = [0.45]
 
         active_command: Optional[PredictiveSkillCommand] = None
         s2_task: Optional[asyncio.Task] = None
@@ -142,6 +152,7 @@ class AsyncBiomimeticOrchestrator:
                 local_obstacle_map=sectors,
             )
             self.memory.update_sensory(obs)
+            last_obs_ref[0] = obs
 
             if self.use_bounded_memory:
                 ctx = self.memory.build_prompt_context(instruction, current_event=evt, current_obs=obs)
@@ -214,12 +225,15 @@ class AsyncBiomimeticOrchestrator:
             if tick_hook is not None:
                 tick_hook(sim_elapsed, pose, self.robot)
 
-            # Check simulator goal arrival
+            # Check simulator goal arrival (optional; disabled in strict VLN-CE explicit-STOP mode)
             dist_goal = self.robot.get_distance_to_goal()
-            if dist_goal is not None and dist_goal <= self.goal_success_radius_m:
-                self.robot.emergency_stop()
-                done_by_goal = True
-                break
+            if dist_goal is not None:
+                if float(dist_goal) < self.last_episode_min_dist_m:
+                    self.last_episode_min_dist_m = float(dist_goal)
+                if self.auto_stop_on_goal and dist_goal <= self.goal_success_radius_m:
+                    self.robot.emergency_stop()
+                    done_by_goal = True
+                    break
 
             # 1. Check if background S2 coroutine finished
             if s2_task is not None and s2_task.done():
@@ -282,6 +296,7 @@ class AsyncBiomimeticOrchestrator:
 
                 if alpha_trig < 0.99 and ver.actual_displacement_m >= alpha_trig * active_command.expected_outcome.target_displacement_m:
                     lookahead_fired_for_skill = True
+                    last_alpha_val[0] = float(alpha_trig)
                     self.last_episode_alphas.append(alpha_trig)
                     pending_event = WakeupEvent(
                         reason="SKILL_COMPLETED",
@@ -387,6 +402,29 @@ class AsyncBiomimeticOrchestrator:
             else:
                 idle_wait_time += self.dt
 
+            if state_callback is not None:
+                state_callback(
+                    {
+                        "sim_time": sim_elapsed,
+                        "pose": self.robot.get_pose(),
+                        "v": v,
+                        "w": w,
+                        "s2_busy": s2_busy,
+                        "s0_halted": s0_halted,
+                        "skill_type": active_command.skill_type if active_command is not None else "INIT",
+                        "progress_summary": active_command.progress_summary if active_command is not None else "",
+                        "s2_calls": len(call_logs),
+                        "total_tokens": sum(c.prompt_tokens + c.completion_tokens for c in call_logs),
+                        "moving_time": moving_time,
+                        "idle_wait_time": idle_wait_time,
+                        "alpha": last_alpha_val[0],
+                        "mu_hat": float(self.scheduler.estimated_hazard_rate),
+                        "sectors": sectors,
+                        "obs": last_obs_ref[0],
+                        "dist_goal": dist_goal,
+                    }
+                )
+
             if real_time_sleep:
                 rem = self.dt - (time.monotonic() - tick_wall_start)
                 if rem > 0:
@@ -407,7 +445,13 @@ class AsyncBiomimeticOrchestrator:
         total_wall = time.monotonic() - wall_t0
         final_dist = self.robot.get_distance_to_goal()
         final_dist_m = float(final_dist) if final_dist is not None else 0.0
-        success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        if final_dist_m < self.last_episode_min_dist_m:
+            self.last_episode_min_dist_m = final_dist_m
+        self.last_episode_stopped_by_s2 = done_by_s2
+        if self.auto_stop_on_goal:
+            success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        else:
+            success = done_by_s2 and (final_dist_m <= self.goal_success_radius_m)
         path_len = getattr(self.robot, "get_path_length", lambda: moving_time * 0.4)()
         spl = (
             (geodesic_optimal_m / max(geodesic_optimal_m, path_len, 1e-6))
@@ -477,6 +521,7 @@ class SyncBaselineOrchestrator:
         history_frames: int = 8,
         image_resize: Optional[Tuple[int, int]] = None,
         goal_success_radius_m: float = 1.2,
+        auto_stop_on_goal: bool = True,
         method_name: str = "Baseline (Full-Img + 8-Frame + Sync)",
     ) -> None:
         self.robot = robot
@@ -487,7 +532,10 @@ class SyncBaselineOrchestrator:
         self.history_frames = history_frames
         self.image_resize = image_resize
         self.goal_success_radius_m = goal_success_radius_m
+        self.auto_stop_on_goal = auto_stop_on_goal
         self.method_name = method_name
+        self.last_episode_min_dist_m: float = float("inf")
+        self.last_episode_stopped_by_s2: bool = False
 
     async def run_episode(
         self,
@@ -498,11 +546,15 @@ class SyncBaselineOrchestrator:
         geodesic_optimal_m: float = 10.0,
         goal_hint_fn: Optional[Callable[[Dict[str, float]], str]] = None,
         tick_hook: Optional[Callable[[float, Dict[str, float], BaseRobot], None]] = None,
+        state_callback: Optional[Callable[[Dict[str, object]], None]] = None,
     ) -> EpisodeMetrics:
         wall_t0 = time.monotonic()
         sim_elapsed = 0.0
         moving_time = 0.0
         idle_wait_time = 0.0
+        init_d = self.robot.get_distance_to_goal()
+        self.last_episode_min_dist_m = float(init_d) if init_d is not None else float("inf")
+        self.last_episode_stopped_by_s2 = False
 
         frame_history: Deque[Tuple[str, int, int]] = deque(maxlen=self.history_frames)
         text_history: List[str] = []
@@ -518,9 +570,12 @@ class SyncBaselineOrchestrator:
                 tick_hook(sim_elapsed, pose, self.robot)
 
             dist_goal = self.robot.get_distance_to_goal()
-            if dist_goal is not None and dist_goal <= self.goal_success_radius_m:
-                done_by_goal = True
-                break
+            if dist_goal is not None:
+                if float(dist_goal) < self.last_episode_min_dist_m:
+                    self.last_episode_min_dist_m = float(dist_goal)
+                if self.auto_stop_on_goal and dist_goal <= self.goal_success_radius_m:
+                    done_by_goal = True
+                    break
 
             # Robot stops completely while querying S2 (stop-and-think paradigm)
             self.robot.send_vel(0.0, 0.0)
@@ -554,6 +609,34 @@ class SyncBaselineOrchestrator:
             )
             idle_wait_time += out.latency_sec
             sim_elapsed += out.latency_sec
+
+            if state_callback is not None:
+                # Sample wait frames during sync cloud stall so side-by-side videos reflect real idle freeze
+                wait_samples = max(1, int(round(out.latency_sec * 4.0)))
+                for wi in range(wait_samples):
+                    state_callback(
+                        {
+                            "sim_time": sim_elapsed - out.latency_sec + (wi + 1) * (out.latency_sec / wait_samples),
+                            "pose": pose,
+                            "v": 0.0,
+                            "w": 0.0,
+                            "s2_busy": True,
+                            "s0_halted": False,
+                            "skill_type": "STOPPED (VLM WAIT)",
+                            "progress_summary": out.command.progress_summary,
+                            "s2_calls": step_idx,
+                            "total_tokens": sum(c.prompt_tokens + c.completion_tokens for c in call_logs)
+                            + out.prompt_tokens
+                            + out.completion_tokens,
+                            "moving_time": moving_time,
+                            "idle_wait_time": idle_wait_time,
+                            "alpha": 1.0,
+                            "mu_hat": 0.0,
+                            "sectors": sectors,
+                            "obs": None,
+                            "dist_goal": dist_goal,
+                        }
+                    )
 
             call_logs.append(
                 S2CallMetrics(
@@ -601,9 +684,34 @@ class SyncBaselineOrchestrator:
                 sim_elapsed += self.dt
                 moving_time += self.dt
                 dg = self.robot.get_distance_to_goal()
-                if dg is not None and dg <= self.goal_success_radius_m:
-                    done_by_goal = True
-                    break
+                if dg is not None:
+                    if float(dg) < self.last_episode_min_dist_m:
+                        self.last_episode_min_dist_m = float(dg)
+                    if self.auto_stop_on_goal and dg <= self.goal_success_radius_m:
+                        done_by_goal = True
+                        break
+                if state_callback is not None:
+                    state_callback(
+                        {
+                            "sim_time": sim_elapsed,
+                            "pose": self.robot.get_pose(),
+                            "v": v,
+                            "w": w_cmd,
+                            "s2_busy": False,
+                            "s0_halted": False,
+                            "skill_type": cmd.skill_type,
+                            "progress_summary": cmd.progress_summary,
+                            "s2_calls": len(call_logs),
+                            "total_tokens": sum(c.prompt_tokens + c.completion_tokens for c in call_logs),
+                            "moving_time": moving_time,
+                            "idle_wait_time": idle_wait_time,
+                            "alpha": 1.0,
+                            "mu_hat": 0.0,
+                            "sectors": sec_now,
+                            "obs": None,
+                            "dist_goal": dg,
+                        }
+                    )
 
             self.robot.send_vel(0.0, 0.0)
             if done_by_goal:
@@ -612,7 +720,13 @@ class SyncBaselineOrchestrator:
         total_wall = time.monotonic() - wall_t0
         final_dist = self.robot.get_distance_to_goal()
         final_dist_m = float(final_dist) if final_dist is not None else 0.0
-        success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        if final_dist_m < self.last_episode_min_dist_m:
+            self.last_episode_min_dist_m = final_dist_m
+        self.last_episode_stopped_by_s2 = done_by_s2
+        if self.auto_stop_on_goal:
+            success = done_by_goal or (done_by_s2 and final_dist_m <= self.goal_success_radius_m + 0.3)
+        else:
+            success = done_by_s2 and (final_dist_m <= self.goal_success_radius_m)
         path_len = getattr(self.robot, "get_path_length", lambda: moving_time * 0.4)()
         spl = (geodesic_optimal_m / max(geodesic_optimal_m, path_len, 1e-6)) if success else 0.0
 

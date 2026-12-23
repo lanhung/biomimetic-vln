@@ -1,0 +1,272 @@
+{
+  "r2rce_mp3d": {
+    "by_model": {
+      "DeepSeek-V4.1-Flash": {
+        "ours": {
+          "n": 24,
+          "sr_pct": 33.33,
+          "sr_stop_pct": 0.0,
+          "osr_pct": 54.17,
+          "spl": 0.0,
+          "ne_m": 4.604,
+          "min_dist_m": 3.268,
+          "duty_pct": 63.74,
+          "calls": 18.0,
+          "tokens": 30478.5,
+          "collisions": 6.83,
+          "cost_usd": 0.00396,
+          "total_cost_usd": 0.095,
+          "mean_lat_sec": 1.082,
+          "preempted": 1.29
+        },
+        "baseline": {
+          "n": 24,
+          "sr_pct": 33.33,
+          "sr_stop_pct": 4.17,
+          "osr_pct": 41.67,
+          "spl": 0.0417,
+          "ne_m": 4.865,
+          "min_dist_m": 3.597,
+          "duty_pct": 58.16,
+          "calls": 17.46,
+          "tokens": 25486.7,
+          "collisions": 16.75,
+          "cost_usd": 0.00321,
+          "total_cost_usd": 0.077,
+          "mean_lat_sec": 0.84,
+          "preempted": 0.0
+        }
+      },
+      "GLM-5.3-Flash": {
+        "ours": {
+          "n": 24,
+          "sr_pct": 37.5,
+          "sr_stop_pct": 0.0,
+          "osr_pct": 50.0,
+          "spl": 0.0,
+          "ne_m": 4.666,
+          "min_dist_m": 3.364,
+          "duty_pct": 62.25,
+          "calls": 17.71,
+          "tokens": 23559.2,
+          "collisions": 28.21,
+          "cost_usd": 0.00305,
+          "total_cost_usd": 0.0732,
+          "mean_lat_sec": 1.278,
+          "preempted": 1.38
+        },
+        "baseline": {
+          "n": 24,
+          "sr_pct": 20.83,
+          "sr_stop_pct": 4.17,
+          "osr_pct": 33.33,
+          "spl": 0.0417,
+          "ne_m": 4.931,
+          "min_dist_m": 3.915,
+          "duty_pct": 52.15,
+          "calls": 17.71,
+          "tokens": 27975.7,
+          "collisions": 16.12,
+          "cost_usd": 0.00332,
+          "total_cost_usd": 0.0797,
+          "mean_lat_sec": 1.031,
+          "preempted": 0.0
+        }
+      }
+    },
+    "pooled": {
+      "ours": {
+        "n": 48,
+        "sr_pct": 35.42,
+        "sr_stop_pct": 0.0,
+        "osr_pct": 52.08,
+        "spl": 0.0,
+        "ne_m": 4.635,
+        "min_dist_m": 3.316,
+        "duty_pct": 63.0,
+        "calls": 17.85,
+        "tokens": 27018.8,
+        "collisions": 17.52,
+        "cost_usd": 0.0035,
+        "total_cost_usd": 0.1681,
+        "mean_lat_sec": 1.18,
+        "preempted": 1.33
+      },
+      "baseline": {
+        "n": 48,
+        "sr_pct": 27.08,
+        "sr_stop_pct": 4.17,
+        "osr_pct": 37.5,
+        "spl": 0.0417,
+        "ne_m": 4.898,
+        "min_dist_m": 3.756,
+        "duty_pct": 55.15,
+        "calls": 17.58,
+        "tokens": 26731.2,
+        "collisions": 16.44,
+        "cost_usd": 0.00326,
+        "total_cost_usd": 0.1567,
+        "mean_lat_sec": 0.935,
+        "preempted": 0.0
+      },
+      "p_osr": 0.0662,
+      "p_sr3m": 0.4209,
+      "p_min_dist": 0.0087,
+      "p_ne": 0.3249,
+      "p_duty": 0.0001
+    }
+  },
+  "hm3d_unseen": {
+    "by_house": {
+      "00337-CFVBbU9Rsyb (186 m\u00b2)": {
+        "ours": {
+          "n": 10,
+          "sr_pct": 40.0,
+          "sr_stop_pct": 40.0,
+          "osr_pct": 40.0,
+          "spl": 0.3859,
+          "ne_m": 4.258,
+          "min_dist_m": 4.036,
+          "duty_pct": 65.35,
+          "calls": 15.5,
+          "tokens": 27533.5,
+          "collisions": 6.9,
+          "cost_usd": 0.00354,
+          "total_cost_usd": 0.0354,
+          "mean_lat_sec": 1.113,
+          "preempted": 0.8
+        },
+        "baseline": {
+          "n": 10,
+          "sr_pct": 30.0,
+          "sr_stop_pct": 30.0,
+          "osr_pct": 10.0,
+          "spl": 0.3,
+          "ne_m": 4.679,
+          "min_dist_m": 4.59,
+          "duty_pct": 56.54,
+          "calls": 17.7,
+          "tokens": 27184.4,
+          "collisions": 0.0,
+          "cost_usd": 0.00356,
+          "total_cost_usd": 0.0356,
+          "mean_lat_sec": 0.826,
+          "preempted": 0.0
+        }
+      },
+      "00770-NBg5UqG3di3 (299 m\u00b2)": {
+        "ours": {
+          "n": 10,
+          "sr_pct": 10.0,
+          "sr_stop_pct": 10.0,
+          "osr_pct": 10.0,
+          "spl": 0.1,
+          "ne_m": 5.259,
+          "min_dist_m": 5.152,
+          "duty_pct": 61.65,
+          "calls": 18.3,
+          "tokens": 31519.3,
+          "collisions": 0.0,
+          "cost_usd": 0.00376,
+          "total_cost_usd": 0.0376,
+          "mean_lat_sec": 1.052,
+          "preempted": 0.5
+        },
+        "baseline": {
+          "n": 10,
+          "sr_pct": 10.0,
+          "sr_stop_pct": 10.0,
+          "osr_pct": 0.0,
+          "spl": 0.1,
+          "ne_m": 4.97,
+          "min_dist_m": 4.753,
+          "duty_pct": 54.69,
+          "calls": 19.5,
+          "tokens": 30643.7,
+          "collisions": 0.0,
+          "cost_usd": 0.00424,
+          "total_cost_usd": 0.0424,
+          "mean_lat_sec": 0.883,
+          "preempted": 0.0
+        }
+      },
+      "00861-GLAQ4DNUx5U (126 m\u00b2)": {
+        "ours": {
+          "n": 10,
+          "sr_pct": 20.0,
+          "sr_stop_pct": 20.0,
+          "osr_pct": 20.0,
+          "spl": 0.173,
+          "ne_m": 3.803,
+          "min_dist_m": 3.684,
+          "duty_pct": 57.85,
+          "calls": 18.4,
+          "tokens": 32753.6,
+          "collisions": 0.0,
+          "cost_usd": 0.004,
+          "total_cost_usd": 0.04,
+          "mean_lat_sec": 1.139,
+          "preempted": 0.5
+        },
+        "baseline": {
+          "n": 10,
+          "sr_pct": 10.0,
+          "sr_stop_pct": 10.0,
+          "osr_pct": 10.0,
+          "spl": 0.1,
+          "ne_m": 4.474,
+          "min_dist_m": 4.35,
+          "duty_pct": 53.52,
+          "calls": 19.2,
+          "tokens": 30201.5,
+          "collisions": 0.0,
+          "cost_usd": 0.00391,
+          "total_cost_usd": 0.0391,
+          "mean_lat_sec": 0.924,
+          "preempted": 0.0
+        }
+      }
+    },
+    "pooled": {
+      "ours": {
+        "n": 30,
+        "sr_pct": 23.33,
+        "sr_stop_pct": 23.33,
+        "osr_pct": 23.33,
+        "spl": 0.2196,
+        "ne_m": 4.44,
+        "min_dist_m": 4.291,
+        "duty_pct": 61.62,
+        "calls": 17.4,
+        "tokens": 30602.1,
+        "collisions": 2.3,
+        "cost_usd": 0.00377,
+        "total_cost_usd": 0.1131,
+        "mean_lat_sec": 1.101,
+        "preempted": 0.6
+      },
+      "baseline": {
+        "n": 30,
+        "sr_pct": 16.67,
+        "sr_stop_pct": 16.67,
+        "osr_pct": 6.67,
+        "spl": 0.1667,
+        "ne_m": 4.708,
+        "min_dist_m": 4.564,
+        "duty_pct": 54.92,
+        "calls": 18.8,
+        "tokens": 29343.2,
+        "collisions": 0.0,
+        "cost_usd": 0.0039,
+        "total_cost_usd": 0.1171,
+        "mean_lat_sec": 0.877,
+        "preempted": 0.0
+      },
+      "p_sr": 0.6221,
+      "p_spl": 0.6221,
+      "p_ne": 0.4131,
+      "p_duty": 0.0057,
+      "p_calls": 0.0754
+    }
+  }
+}

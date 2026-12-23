@@ -1,0 +1,32 @@
+# ROS 2 Humble/Jazzy Hardware Configuration — Unitree Go2 + RealSense D435i / ZED2i
+robot_profile: unitree_go2
+ros2:
+  node_name: biomimetic_vln_unitree_go2
+  rgb_topic: /camera/color/image_raw
+  depth_topic: /camera/aligned_depth_to_color/image_raw
+  odom_topic: /utlidar/robot_odom   # Or /odom via unitree_ros2 sport bridge
+  cmd_vel_topic: /cmd_vel           # Bridged to Unitree High-Level Sport Mode velocity API
+  deadman_topic: /biomimetic_vln/deadman
+  require_deadman: true             # Recommended for legged robots (hold L1/deadman to enable)
+  depth_scale_16uc1: 0.001
+  camera_hfov_deg: 87.0
+safety:
+  max_linear_v_mps: 0.55            # Smooth indoor trotting speed for Go2
+  max_reverse_v_mps: 0.25
+  max_angular_w_rps: 1.00
+  hardware_stop_dist_m: 0.42        # Hardware S0 depth reflex
+  watchdog_timeout_sec: 0.40
+  sensor_stale_timeout_sec: 1.20
+orchestrator:
+  control_hz: 20.0
+  lookahead_mode: adaptive          # Theorem 1-2 Risk-Aware Adaptive Lookahead (alpha*)
+  emergency_stop_distance_m: 0.48
+  default_linear_speed: 0.50
+  max_sim_time_sec: 120.0
+  max_s2_calls: 35
+s2_cloud:
+  api_base_url: https://openrouter.ai/api/v1
+  model_name: deepseek/deepseek-v4.1-flash
+  reasoning_effort: none
+  max_tokens: 240
+  max_budget_usd: 1.0

@@ -1,0 +1,8780 @@
+{
+  "benchmark": "Official R2R-CE v1.3 (Public Matterport3D Scan 17DRP5sb8fy, Zero-Shot Pure Natural Language)",
+  "benchmark_type": "r2rce",
+  "total_cost_usd": 0.026114,
+  "n_records": 7,
+  "records": [
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_3716",
+      "instruction": "Exit the room and turn left into the bathroom.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 1.861,
+      "geodesic_optimal_m": 4.924,
+      "path_length_m": 8.114,
+      "total_wall_time_sec": 51.691,
+      "total_sim_time_sec": 47.05,
+      "moving_time_sec": 31.15,
+      "idle_wait_time_sec": 15.9,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 27762,
+      "total_completion_tokens": 2838,
+      "total_vision_tokens_est": 1824,
+      "total_tokens": 30600,
+      "peak_prompt_tokens": 1783,
+      "collisions": 0,
+      "emergency_stops": 1,
+      "emergency_reaction_ms": [
+        0.87
+      ],
+      "recovery_attempts": 1,
+      "recovery_successes": 1,
+      "total_cost_usd": 0.003748,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 1.6808,
+          "prompt_tokens": 1396,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 578,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000272,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.098,
+          "prompt_tokens": 1286,
+          "completion_tokens": 149,
+          "vision_tokens_est": 80,
+          "prompt_chars": 819,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 8.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0896,
+          "prompt_tokens": 1348,
+          "completion_tokens": 151,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1000,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000199,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.0281,
+          "prompt_tokens": 1382,
+          "completion_tokens": 157,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1189,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00019,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.4223,
+          "prompt_tokens": 1685,
+          "completion_tokens": 178,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1385,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000324,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.6537,
+          "prompt_tokens": 1670,
+          "completion_tokens": 165,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1389,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000234,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8199,
+          "prompt_tokens": 1475,
+          "completion_tokens": 154,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1339,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.8822,
+          "prompt_tokens": 1468,
+          "completion_tokens": 158,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1348,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.1e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8689,
+          "prompt_tokens": 1711,
+          "completion_tokens": 138,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1557,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00021,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8724,
+          "prompt_tokens": 1482,
+          "completion_tokens": 139,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1491,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000209,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1275,
+          "prompt_tokens": 1716,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1555,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000497,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 1.322,
+          "prompt_tokens": 1478,
+          "completion_tokens": 162,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1529,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000205,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.7822,
+          "prompt_tokens": 1783,
+          "completion_tokens": 172,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1715,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000105,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.831,
+          "prompt_tokens": 1554,
+          "completion_tokens": 157,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1660,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 9.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 2.5059,
+          "prompt_tokens": 1541,
+          "completion_tokens": 170,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1690,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000174,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.821,
+          "prompt_tokens": 1595,
+          "completion_tokens": 157,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1812,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.5e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9725,
+          "prompt_tokens": 1597,
+          "completion_tokens": 165,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1813,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000305,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1953,
+          "prompt_tokens": 1595,
+          "completion_tokens": 160,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1807,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000372,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 1.861,
+      "min_dist_to_goal_m": 1.403,
+      "oracle_success": true,
+      "stopped_by_s2": false,
+      "preempted_calls": 0,
+      "alphas": [
+        0.538,
+        0.23,
+        0.54
+      ],
+      "duty_cycle_pct": 66.21,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.165,
+      "trajectory_2d": [
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.367,
+          4.304
+        ],
+        [
+          2.408,
+          4.232
+        ],
+        [
+          2.461,
+          4.136
+        ],
+        [
+          2.513,
+          4.038
+        ],
+        [
+          2.563,
+          3.941
+        ],
+        [
+          2.613,
+          3.842
+        ],
+        [
+          2.662,
+          3.744
+        ],
+        [
+          2.71,
+          3.645
+        ],
+        [
+          2.758,
+          3.546
+        ],
+        [
+          2.806,
+          3.447
+        ],
+        [
+          2.853,
+          3.348
+        ],
+        [
+          2.879,
+          3.293
+        ],
+        [
+          2.898,
+          3.253
+        ],
+        [
+          2.917,
+          3.214
+        ],
+        [
+          2.935,
+          3.174
+        ],
+        [
+          2.954,
+          3.134
+        ],
+        [
+          2.973,
+          3.094
+        ],
+        [
+          3.018,
+          2.994
+        ],
+        [
+          3.06,
+          2.892
+        ],
+        [
+          3.094,
+          2.805
+        ],
+        [
+          3.109,
+          2.764
+        ],
+        [
+          3.123,
+          2.722
+        ],
+        [
+          3.136,
+          2.68
+        ],
+        [
+          3.149,
+          2.638
+        ],
+        [
+          3.162,
+          2.596
+        ],
+        [
+          3.184,
+          2.522
+        ],
+        [
+          3.211,
+          2.417
+        ],
+        [
+          3.232,
+          2.326
+        ],
+        [
+          3.248,
+          2.251
+        ],
+        [
+          3.259,
+          2.191
+        ],
+        [
+          3.268,
+          2.14
+        ],
+        [
+          3.275,
+          2.098
+        ],
+        [
+          3.281,
+          2.061
+        ],
+        [
+          3.286,
+          2.029
+        ],
+        [
+          3.289,
+          1.999
+        ],
+        [
+          3.292,
+          1.972
+        ],
+        [
+          3.295,
+          1.945
+        ],
+        [
+          3.295,
+          1.939
+        ],
+        [
+          3.291,
+          1.999
+        ],
+        [
+          3.287,
+          2.059
+        ],
+        [
+          3.282,
+          2.119
+        ],
+        [
+          3.278,
+          2.178
+        ],
+        [
+          3.274,
+          2.238
+        ],
+        [
+          3.27,
+          2.298
+        ],
+        [
+          3.266,
+          2.358
+        ],
+        [
+          3.261,
+          2.418
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.26,
+          2.433
+        ],
+        [
+          3.179,
+          2.416
+        ],
+        [
+          3.072,
+          2.393
+        ],
+        [
+          2.964,
+          2.37
+        ],
+        [
+          2.857,
+          2.347
+        ],
+        [
+          2.75,
+          2.322
+        ],
+        [
+          2.643,
+          2.297
+        ],
+        [
+          2.536,
+          2.271
+        ],
+        [
+          2.429,
+          2.245
+        ],
+        [
+          2.338,
+          2.222
+        ],
+        [
+          2.295,
+          2.212
+        ],
+        [
+          2.253,
+          2.201
+        ],
+        [
+          2.21,
+          2.19
+        ],
+        [
+          2.167,
+          2.179
+        ],
+        [
+          2.077,
+          2.156
+        ],
+        [
+          1.97,
+          2.128
+        ],
+        [
+          1.866,
+          2.1
+        ],
+        [
+          1.776,
+          2.075
+        ],
+        [
+          1.705,
+          2.055
+        ],
+        [
+          1.639,
+          2.036
+        ],
+        [
+          1.575,
+          2.017
+        ],
+        [
+          1.524,
+          2.003
+        ],
+        [
+          1.482,
+          1.99
+        ],
+        [
+          1.448,
+          1.98
+        ],
+        [
+          1.421,
+          1.972
+        ],
+        [
+          1.395,
+          1.963
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.382,
+          1.958
+        ],
+        [
+          1.404,
+          1.851
+        ],
+        [
+          1.426,
+          1.743
+        ],
+        [
+          1.448,
+          1.635
+        ],
+        [
+          1.47,
+          1.527
+        ],
+        [
+          1.492,
+          1.419
+        ],
+        [
+          1.514,
+          1.312
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.536,
+          1.204
+        ],
+        [
+          1.617,
+          1.188
+        ],
+        [
+          1.725,
+          1.167
+        ],
+        [
+          1.833,
+          1.146
+        ],
+        [
+          1.941,
+          1.125
+        ],
+        [
+          2.049,
+          1.104
+        ],
+        [
+          2.157,
+          1.083
+        ],
+        [
+          2.265,
+          1.062
+        ],
+        [
+          2.373,
+          1.041
+        ],
+        [
+          2.47,
+          1.022
+        ],
+        [
+          2.546,
+          1.008
+        ],
+        [
+          2.605,
+          0.996
+        ],
+        [
+          2.65,
+          0.988
+        ],
+        [
+          2.686,
+          0.981
+        ],
+        [
+          2.714,
+          0.976
+        ],
+        [
+          2.741,
+          0.971
+        ],
+        [
+          2.768,
+          0.967
+        ],
+        [
+          2.795,
+          0.962
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.816,
+          0.959
+        ],
+        [
+          2.771,
+          0.966
+        ],
+        [
+          2.712,
+          0.975
+        ],
+        [
+          2.653,
+          0.985
+        ],
+        [
+          2.593,
+          0.994
+        ],
+        [
+          2.534,
+          1.003
+        ],
+        [
+          2.475,
+          1.013
+        ],
+        [
+          2.416,
+          1.022
+        ],
+        [
+          2.356,
+          1.031
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.312,
+          1.038
+        ],
+        [
+          2.281,
+          1.071
+        ],
+        [
+          2.239,
+          1.114
+        ],
+        [
+          2.198,
+          1.158
+        ],
+        [
+          2.156,
+          1.201
+        ],
+        [
+          2.115,
+          1.245
+        ],
+        [
+          2.073,
+          1.288
+        ],
+        [
+          2.032,
+          1.331
+        ],
+        [
+          1.991,
+          1.375
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ],
+        [
+          1.959,
+          1.407
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_3773",
+      "instruction": "Go straight and slightly right toward the glass table and white chairs. Pass the table and head straight, pass the couches and go into the room straight ahead. Wait by the bed.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 9.706,
+      "geodesic_optimal_m": 8.774,
+      "path_length_m": 4.974,
+      "total_wall_time_sec": 53.825,
+      "total_sim_time_sec": 50.65,
+      "moving_time_sec": 28.7,
+      "idle_wait_time_sec": 21.95,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 28853,
+      "total_completion_tokens": 3062,
+      "total_vision_tokens_est": 1952,
+      "total_tokens": 31915,
+      "peak_prompt_tokens": 1803,
+      "collisions": 0,
+      "emergency_stops": 3,
+      "emergency_reaction_ms": [
+        0.85,
+        6.18,
+        0.68
+      ],
+      "recovery_attempts": 3,
+      "recovery_successes": 3,
+      "total_cost_usd": 0.00408,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 1.0974,
+          "prompt_tokens": 1402,
+          "completion_tokens": 187,
+          "vision_tokens_est": 144,
+          "prompt_chars": 711,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00016,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.1306,
+          "prompt_tokens": 1561,
+          "completion_tokens": 156,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1026,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000229,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2622,
+          "prompt_tokens": 1653,
+          "completion_tokens": 235,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1328,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00012,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.9921,
+          "prompt_tokens": 1691,
+          "completion_tokens": 173,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1512,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000192,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.9671,
+          "prompt_tokens": 1711,
+          "completion_tokens": 180,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1544,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000329,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8938,
+          "prompt_tokens": 1736,
+          "completion_tokens": 177,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1687,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000477,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.3111,
+          "prompt_tokens": 1513,
+          "completion_tokens": 173,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1634,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000322,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.8789,
+          "prompt_tokens": 1302,
+          "completion_tokens": 162,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1604,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000199,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0027,
+          "prompt_tokens": 1546,
+          "completion_tokens": 161,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1777,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000207,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0168,
+          "prompt_tokens": 1566,
+          "completion_tokens": 177,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1781,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.0001,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2523,
+          "prompt_tokens": 1564,
+          "completion_tokens": 153,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1774,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.2e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.4611,
+          "prompt_tokens": 1786,
+          "completion_tokens": 152,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1846,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000195,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9052,
+          "prompt_tokens": 1331,
+          "completion_tokens": 162,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1730,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000203,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8964,
+          "prompt_tokens": 1572,
+          "completion_tokens": 162,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1790,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.0003,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 2.1562,
+          "prompt_tokens": 1547,
+          "completion_tokens": 171,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1783,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000175,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.164,
+          "prompt_tokens": 1803,
+          "completion_tokens": 166,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1844,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000305,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8951,
+          "prompt_tokens": 1785,
+          "completion_tokens": 150,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1848,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000225,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1982,
+          "prompt_tokens": 1784,
+          "completion_tokens": 165,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1850,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00025,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 9.706,
+      "min_dist_to_goal_m": 8.608,
+      "oracle_success": false,
+      "stopped_by_s2": false,
+      "preempted_calls": 2,
+      "alphas": [
+        0.634
+      ],
+      "duty_cycle_pct": 56.66,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.249,
+      "trajectory_2d": [
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.441,
+          -0.394
+        ],
+        [
+          1.469,
+          -0.347
+        ],
+        [
+          1.527,
+          -0.253
+        ],
+        [
+          1.579,
+          -0.175
+        ],
+        [
+          1.621,
+          -0.116
+        ],
+        [
+          1.653,
+          -0.072
+        ],
+        [
+          1.678,
+          -0.038
+        ],
+        [
+          1.698,
+          -0.012
+        ],
+        [
+          1.715,
+          0.01
+        ],
+        [
+          1.733,
+          0.031
+        ],
+        [
+          1.75,
+          0.053
+        ],
+        [
+          1.767,
+          0.074
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.772,
+          0.079
+        ],
+        [
+          1.743,
+          0.044
+        ],
+        [
+          1.705,
+          -0.002
+        ],
+        [
+          1.667,
+          -0.048
+        ],
+        [
+          1.629,
+          -0.095
+        ],
+        [
+          1.591,
+          -0.141
+        ],
+        [
+          1.553,
+          -0.188
+        ],
+        [
+          1.515,
+          -0.234
+        ],
+        [
+          1.477,
+          -0.281
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.449,
+          -0.315
+        ],
+        [
+          1.524,
+          -0.283
+        ],
+        [
+          1.613,
+          -0.247
+        ],
+        [
+          1.68,
+          -0.22
+        ],
+        [
+          1.731,
+          -0.201
+        ],
+        [
+          1.771,
+          -0.186
+        ],
+        [
+          1.802,
+          -0.175
+        ],
+        [
+          1.828,
+          -0.166
+        ],
+        [
+          1.854,
+          -0.157
+        ],
+        [
+          1.88,
+          -0.148
+        ],
+        [
+          1.906,
+          -0.139
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.913,
+          -0.137
+        ],
+        [
+          1.939,
+          -0.145
+        ],
+        [
+          2.043,
+          -0.181
+        ],
+        [
+          2.147,
+          -0.216
+        ],
+        [
+          2.251,
+          -0.251
+        ],
+        [
+          2.356,
+          -0.286
+        ],
+        [
+          2.46,
+          -0.321
+        ],
+        [
+          2.564,
+          -0.356
+        ],
+        [
+          2.668,
+          -0.391
+        ],
+        [
+          2.773,
+          -0.426
+        ],
+        [
+          2.877,
+          -0.461
+        ],
+        [
+          2.966,
+          -0.491
+        ],
+        [
+          3.007,
+          -0.505
+        ],
+        [
+          3.049,
+          -0.519
+        ],
+        [
+          3.091,
+          -0.533
+        ],
+        [
+          3.133,
+          -0.547
+        ],
+        [
+          3.174,
+          -0.561
+        ],
+        [
+          3.232,
+          -0.58
+        ],
+        [
+          3.321,
+          -0.61
+        ],
+        [
+          3.392,
+          -0.635
+        ],
+        [
+          3.447,
+          -0.656
+        ],
+        [
+          3.491,
+          -0.674
+        ],
+        [
+          3.525,
+          -0.688
+        ],
+        [
+          3.553,
+          -0.7
+        ],
+        [
+          3.578,
+          -0.711
+        ],
+        [
+          3.603,
+          -0.722
+        ],
+        [
+          3.628,
+          -0.733
+        ],
+        [
+          3.653,
+          -0.745
+        ],
+        [
+          3.665,
+          -0.751
+        ],
+        [
+          3.665,
+          -0.751
+        ],
+        [
+          3.665,
+          -0.751
+        ],
+        [
+          3.665,
+          -0.751
+        ],
+        [
+          3.665,
+          -0.751
+        ],
+        [
+          3.625,
+          -0.731
+        ],
+        [
+          3.571,
+          -0.704
+        ],
+        [
+          3.517,
+          -0.678
+        ],
+        [
+          3.464,
+          -0.651
+        ],
+        [
+          3.41,
+          -0.625
+        ],
+        [
+          3.356,
+          -0.598
+        ],
+        [
+          3.302,
+          -0.571
+        ],
+        [
+          3.249,
+          -0.545
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.208,
+          -0.525
+        ],
+        [
+          3.188,
+          -0.484
+        ],
+        [
+          3.162,
+          -0.431
+        ],
+        [
+          3.135,
+          -0.377
+        ],
+        [
+          3.108,
+          -0.323
+        ],
+        [
+          3.082,
+          -0.269
+        ],
+        [
+          3.055,
+          -0.215
+        ],
+        [
+          3.029,
+          -0.162
+        ],
+        [
+          3.002,
+          -0.108
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.982,
+          -0.068
+        ],
+        [
+          2.957,
+          -0.084
+        ],
+        [
+          2.908,
+          -0.118
+        ],
+        [
+          2.858,
+          -0.152
+        ],
+        [
+          2.808,
+          -0.185
+        ],
+        [
+          2.758,
+          -0.219
+        ],
+        [
+          2.709,
+          -0.253
+        ],
+        [
+          2.659,
+          -0.286
+        ],
+        [
+          2.609,
+          -0.32
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ],
+        [
+          2.56,
+          -0.353
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_3899",
+      "instruction": "Go stand behind the middle kitchen island chair.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 3.772,
+      "geodesic_optimal_m": 4.885,
+      "path_length_m": 7.425,
+      "total_wall_time_sec": 49.739,
+      "total_sim_time_sec": 46.25,
+      "moving_time_sec": 29.7,
+      "idle_wait_time_sec": 16.55,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 28203,
+      "total_completion_tokens": 2663,
+      "total_vision_tokens_est": 2144,
+      "total_tokens": 30866,
+      "peak_prompt_tokens": 1749,
+      "collisions": 0,
+      "emergency_stops": 1,
+      "emergency_reaction_ms": [
+        0.83
+      ],
+      "recovery_attempts": 1,
+      "recovery_successes": 1,
+      "total_cost_usd": 0.003268,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 0.708,
+          "prompt_tokens": 920,
+          "completion_tokens": 141,
+          "vision_tokens_est": 16,
+          "prompt_chars": 467,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 7e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8269,
+          "prompt_tokens": 1488,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 866,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2891,
+          "prompt_tokens": 1523,
+          "completion_tokens": 142,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1041,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000292,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "STUCK_TIMEOUT",
+          "latency_sec": 0.8081,
+          "prompt_tokens": 1612,
+          "completion_tokens": 145,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1232,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 9.1e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9258,
+          "prompt_tokens": 1651,
+          "completion_tokens": 145,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1372,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.3739,
+          "prompt_tokens": 1650,
+          "completion_tokens": 143,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1381,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000299,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 1.5542,
+          "prompt_tokens": 1657,
+          "completion_tokens": 161,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1402,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00028,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8848,
+          "prompt_tokens": 1702,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1545,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.5e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8339,
+          "prompt_tokens": 1702,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1545,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.5e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0837,
+          "prompt_tokens": 1704,
+          "completion_tokens": 149,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1546,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000244,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0044,
+          "prompt_tokens": 1699,
+          "completion_tokens": 151,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1548,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000244,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2563,
+          "prompt_tokens": 1678,
+          "completion_tokens": 152,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1554,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000241,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8608,
+          "prompt_tokens": 1697,
+          "completion_tokens": 148,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1546,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000242,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 0.883,
+          "prompt_tokens": 1714,
+          "completion_tokens": 149,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1585,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000245,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1281,
+          "prompt_tokens": 1749,
+          "completion_tokens": 157,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1716,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 9.9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0487,
+          "prompt_tokens": 1488,
+          "completion_tokens": 150,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1650,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000217,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8794,
+          "prompt_tokens": 1284,
+          "completion_tokens": 141,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1609,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 8e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.1777,
+          "prompt_tokens": 1285,
+          "completion_tokens": 142,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1630,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000251,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 3.772,
+      "min_dist_to_goal_m": 2.257,
+      "oracle_success": true,
+      "stopped_by_s2": false,
+      "preempted_calls": 0,
+      "alphas": [
+        0.718
+      ],
+      "duty_cycle_pct": 64.22,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.029,
+      "trajectory_2d": [
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.225,
+          4.604
+        ],
+        [
+          0.255,
+          4.499
+        ],
+        [
+          0.287,
+          4.393
+        ],
+        [
+          0.322,
+          4.289
+        ],
+        [
+          0.358,
+          4.185
+        ],
+        [
+          0.393,
+          4.081
+        ],
+        [
+          0.423,
+          3.985
+        ],
+        [
+          0.45,
+          3.899
+        ],
+        [
+          0.472,
+          3.82
+        ],
+        [
+          0.492,
+          3.747
+        ],
+        [
+          0.509,
+          3.68
+        ],
+        [
+          0.525,
+          3.617
+        ],
+        [
+          0.538,
+          3.559
+        ],
+        [
+          0.55,
+          3.505
+        ],
+        [
+          0.561,
+          3.455
+        ],
+        [
+          0.57,
+          3.408
+        ],
+        [
+          0.579,
+          3.364
+        ],
+        [
+          0.586,
+          3.323
+        ],
+        [
+          0.593,
+          3.285
+        ],
+        [
+          0.599,
+          3.249
+        ],
+        [
+          0.605,
+          3.216
+        ],
+        [
+          0.61,
+          3.184
+        ],
+        [
+          0.615,
+          3.155
+        ],
+        [
+          0.619,
+          3.127
+        ],
+        [
+          0.623,
+          3.1
+        ],
+        [
+          0.627,
+          3.073
+        ],
+        [
+          0.631,
+          3.046
+        ],
+        [
+          0.635,
+          3.019
+        ],
+        [
+          0.639,
+          2.991
+        ],
+        [
+          0.642,
+          2.964
+        ],
+        [
+          0.644,
+          2.95
+        ],
+        [
+          0.644,
+          2.95
+        ],
+        [
+          0.644,
+          2.95
+        ],
+        [
+          0.644,
+          2.95
+        ],
+        [
+          0.644,
+          2.95
+        ],
+        [
+          0.636,
+          3.01
+        ],
+        [
+          0.629,
+          3.069
+        ],
+        [
+          0.621,
+          3.129
+        ],
+        [
+          0.613,
+          3.188
+        ],
+        [
+          0.605,
+          3.248
+        ],
+        [
+          0.597,
+          3.307
+        ],
+        [
+          0.589,
+          3.367
+        ],
+        [
+          0.582,
+          3.426
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.578,
+          3.456
+        ],
+        [
+          0.564,
+          3.419
+        ],
+        [
+          0.539,
+          3.358
+        ],
+        [
+          0.519,
+          3.313
+        ],
+        [
+          0.502,
+          3.278
+        ],
+        [
+          0.489,
+          3.251
+        ],
+        [
+          0.476,
+          3.226
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.47,
+          3.214
+        ],
+        [
+          0.473,
+          3.187
+        ],
+        [
+          0.485,
+          3.077
+        ],
+        [
+          0.497,
+          2.968
+        ],
+        [
+          0.509,
+          2.859
+        ],
+        [
+          0.518,
+          2.777
+        ],
+        [
+          0.518,
+          2.777
+        ],
+        [
+          0.518,
+          2.777
+        ],
+        [
+          0.518,
+          2.777
+        ],
+        [
+          0.518,
+          2.777
+        ],
+        [
+          0.523,
+          2.722
+        ],
+        [
+          0.533,
+          2.612
+        ],
+        [
+          0.542,
+          2.503
+        ],
+        [
+          0.551,
+          2.393
+        ],
+        [
+          0.56,
+          2.283
+        ],
+        [
+          0.568,
+          2.174
+        ],
+        [
+          0.574,
+          2.097
+        ],
+        [
+          0.577,
+          2.053
+        ],
+        [
+          0.58,
+          2.009
+        ],
+        [
+          0.582,
+          1.965
+        ],
+        [
+          0.585,
+          1.921
+        ],
+        [
+          0.587,
+          1.877
+        ],
+        [
+          0.591,
+          1.801
+        ],
+        [
+          0.596,
+          1.691
+        ],
+        [
+          0.599,
+          1.581
+        ],
+        [
+          0.602,
+          1.471
+        ],
+        [
+          0.603,
+          1.361
+        ],
+        [
+          0.604,
+          1.251
+        ],
+        [
+          0.605,
+          1.141
+        ],
+        [
+          0.605,
+          1.031
+        ],
+        [
+          0.606,
+          0.921
+        ],
+        [
+          0.606,
+          0.811
+        ],
+        [
+          0.606,
+          0.756
+        ],
+        [
+          0.606,
+          0.701
+        ],
+        [
+          0.606,
+          0.591
+        ],
+        [
+          0.605,
+          0.481
+        ],
+        [
+          0.605,
+          0.371
+        ],
+        [
+          0.605,
+          0.261
+        ],
+        [
+          0.605,
+          0.151
+        ],
+        [
+          0.604,
+          0.041
+        ],
+        [
+          0.604,
+          -0.069
+        ],
+        [
+          0.604,
+          -0.179
+        ],
+        [
+          0.604,
+          -0.289
+        ],
+        [
+          0.603,
+          -0.399
+        ],
+        [
+          0.603,
+          -0.509
+        ],
+        [
+          0.603,
+          -0.619
+        ],
+        [
+          0.603,
+          -0.729
+        ],
+        [
+          0.602,
+          -0.839
+        ],
+        [
+          0.602,
+          -0.883
+        ],
+        [
+          0.602,
+          -0.927
+        ],
+        [
+          0.602,
+          -0.971
+        ],
+        [
+          0.602,
+          -1.015
+        ],
+        [
+          0.602,
+          -1.092
+        ],
+        [
+          0.602,
+          -1.202
+        ],
+        [
+          0.601,
+          -1.301
+        ],
+        [
+          0.601,
+          -1.377
+        ],
+        [
+          0.601,
+          -1.437
+        ],
+        [
+          0.601,
+          -1.483
+        ],
+        [
+          0.601,
+          -1.519
+        ],
+        [
+          0.601,
+          -1.547
+        ],
+        [
+          0.601,
+          -1.575
+        ],
+        [
+          0.601,
+          -1.602
+        ],
+        [
+          0.601,
+          -1.63
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ],
+        [
+          0.601,
+          -1.65
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_4538",
+      "instruction": "Walk out of the bedroom and into the living room, then walk straight until you get to the dining area and wait.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 5.016,
+      "geodesic_optimal_m": 5.96,
+      "path_length_m": 6.97,
+      "total_wall_time_sec": 40.843,
+      "total_sim_time_sec": 36.9,
+      "moving_time_sec": 24.75,
+      "idle_wait_time_sec": 12.15,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 24456,
+      "total_completion_tokens": 2610,
+      "total_vision_tokens_est": 800,
+      "total_tokens": 27066,
+      "peak_prompt_tokens": 1894,
+      "collisions": 0,
+      "emergency_stops": 6,
+      "emergency_reaction_ms": [
+        0.74,
+        9.07,
+        6.35,
+        0.61,
+        4.7,
+        0.75
+      ],
+      "recovery_attempts": 6,
+      "recovery_successes": 6,
+      "total_cost_usd": 0.002432,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 0.9045,
+          "prompt_tokens": 1388,
+          "completion_tokens": 151,
+          "vision_tokens_est": 144,
+          "prompt_chars": 645,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000185,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9161,
+          "prompt_tokens": 1031,
+          "completion_tokens": 136,
+          "vision_tokens_est": 16,
+          "prompt_chars": 832,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.0001,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.9396,
+          "prompt_tokens": 1105,
+          "completion_tokens": 140,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1012,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000161,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8042,
+          "prompt_tokens": 1193,
+          "completion_tokens": 162,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1314,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 8.4e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8258,
+          "prompt_tokens": 1202,
+          "completion_tokens": 143,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1324,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 7.9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.7652,
+          "prompt_tokens": 1219,
+          "completion_tokens": 142,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1376,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 7.9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8745,
+          "prompt_tokens": 1253,
+          "completion_tokens": 142,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1502,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 8e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.7305,
+          "prompt_tokens": 1251,
+          "completion_tokens": 143,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1509,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000181,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.7759,
+          "prompt_tokens": 1262,
+          "completion_tokens": 142,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1539,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000248,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.807,
+          "prompt_tokens": 1296,
+          "completion_tokens": 142,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1665,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000187,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9314,
+          "prompt_tokens": 1301,
+          "completion_tokens": 146,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1674,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 8.2e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.1086,
+          "prompt_tokens": 1288,
+          "completion_tokens": 141,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1705,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000169,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.791,
+          "prompt_tokens": 1318,
+          "completion_tokens": 149,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1832,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000177,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.879,
+          "prompt_tokens": 1356,
+          "completion_tokens": 140,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1869,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 8.2e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9245,
+          "prompt_tokens": 1384,
+          "completion_tokens": 148,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1990,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 8.6e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8584,
+          "prompt_tokens": 1863,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 2106,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000101,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.121,
+          "prompt_tokens": 1852,
+          "completion_tokens": 151,
+          "vision_tokens_est": 144,
+          "prompt_chars": 2110,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000253,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.0041,
+          "prompt_tokens": 1894,
+          "completion_tokens": 139,
+          "vision_tokens_est": 144,
+          "prompt_chars": 2145,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 9.8e-05,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 5.016,
+      "min_dist_to_goal_m": 5.006,
+      "oracle_success": false,
+      "stopped_by_s2": false,
+      "preempted_calls": 3,
+      "alphas": [
+        0.668
+      ],
+      "duty_cycle_pct": 67.07,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 0.887,
+      "trajectory_2d": [
+        [
+          -7.246,
+          2.591
+        ],
+        [
+          -7.246,
+          2.591
+        ],
+        [
+          -7.246,
+          2.591
+        ],
+        [
+          -7.246,
+          2.591
+        ],
+        [
+          -7.246,
+          2.591
+        ],
+        [
+          -7.246,
+          2.536
+        ],
+        [
+          -7.243,
+          2.426
+        ],
+        [
+          -7.24,
+          2.316
+        ],
+        [
+          -7.237,
+          2.206
+        ],
+        [
+          -7.235,
+          2.096
+        ],
+        [
+          -7.233,
+          1.986
+        ],
+        [
+          -7.231,
+          1.876
+        ],
+        [
+          -7.23,
+          1.766
+        ],
+        [
+          -7.229,
+          1.656
+        ],
+        [
+          -7.228,
+          1.563
+        ],
+        [
+          -7.228,
+          1.503
+        ],
+        [
+          -7.227,
+          1.41
+        ],
+        [
+          -7.227,
+          1.338
+        ],
+        [
+          -7.227,
+          1.282
+        ],
+        [
+          -7.226,
+          1.239
+        ],
+        [
+          -7.226,
+          1.205
+        ],
+        [
+          -7.226,
+          1.177
+        ],
+        [
+          -7.226,
+          1.15
+        ],
+        [
+          -7.226,
+          1.122
+        ],
+        [
+          -7.226,
+          1.095
+        ],
+        [
+          -7.226,
+          1.081
+        ],
+        [
+          -7.226,
+          1.081
+        ],
+        [
+          -7.226,
+          1.081
+        ],
+        [
+          -7.226,
+          1.081
+        ],
+        [
+          -7.226,
+          1.081
+        ],
+        [
+          -7.226,
+          1.111
+        ],
+        [
+          -7.226,
+          1.171
+        ],
+        [
+          -7.227,
+          1.231
+        ],
+        [
+          -7.227,
+          1.291
+        ],
+        [
+          -7.227,
+          1.351
+        ],
+        [
+          -7.227,
+          1.411
+        ],
+        [
+          -7.228,
+          1.471
+        ],
+        [
+          -7.228,
+          1.531
+        ],
+        [
+          -7.228,
+          1.591
+        ],
+        [
+          -7.228,
+          1.591
+        ],
+        [
+          -7.228,
+          1.591
+        ],
+        [
+          -7.228,
+          1.591
+        ],
+        [
+          -7.228,
+          1.591
+        ],
+        [
+          -7.228,
+          1.509
+        ],
+        [
+          -7.227,
+          1.415
+        ],
+        [
+          -7.227,
+          1.342
+        ],
+        [
+          -7.227,
+          1.285
+        ],
+        [
+          -7.227,
+          1.241
+        ],
+        [
+          -7.226,
+          1.207
+        ],
+        [
+          -7.226,
+          1.179
+        ],
+        [
+          -7.226,
+          1.151
+        ],
+        [
+          -7.226,
+          1.124
+        ],
+        [
+          -7.226,
+          1.096
+        ],
+        [
+          -7.226,
+          1.083
+        ],
+        [
+          -7.226,
+          1.083
+        ],
+        [
+          -7.226,
+          1.083
+        ],
+        [
+          -7.226,
+          1.083
+        ],
+        [
+          -7.226,
+          1.098
+        ],
+        [
+          -7.226,
+          1.158
+        ],
+        [
+          -7.227,
+          1.218
+        ],
+        [
+          -7.227,
+          1.278
+        ],
+        [
+          -7.228,
+          1.338
+        ],
+        [
+          -7.228,
+          1.398
+        ],
+        [
+          -7.228,
+          1.458
+        ],
+        [
+          -7.229,
+          1.518
+        ],
+        [
+          -7.229,
+          1.578
+        ],
+        [
+          -7.229,
+          1.593
+        ],
+        [
+          -7.229,
+          1.593
+        ],
+        [
+          -7.229,
+          1.593
+        ],
+        [
+          -7.229,
+          1.593
+        ],
+        [
+          -7.229,
+          1.593
+        ],
+        [
+          -7.229,
+          1.484
+        ],
+        [
+          -7.228,
+          1.396
+        ],
+        [
+          -7.227,
+          1.327
+        ],
+        [
+          -7.227,
+          1.274
+        ],
+        [
+          -7.227,
+          1.232
+        ],
+        [
+          -7.226,
+          1.2
+        ],
+        [
+          -7.226,
+          1.172
+        ],
+        [
+          -7.226,
+          1.145
+        ],
+        [
+          -7.226,
+          1.117
+        ],
+        [
+          -7.226,
+          1.09
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.226,
+          1.113
+        ],
+        [
+          -7.226,
+          1.173
+        ],
+        [
+          -7.227,
+          1.233
+        ],
+        [
+          -7.228,
+          1.293
+        ],
+        [
+          -7.228,
+          1.353
+        ],
+        [
+          -7.229,
+          1.413
+        ],
+        [
+          -7.229,
+          1.473
+        ],
+        [
+          -7.23,
+          1.533
+        ],
+        [
+          -7.231,
+          1.593
+        ],
+        [
+          -7.231,
+          1.593
+        ],
+        [
+          -7.231,
+          1.593
+        ],
+        [
+          -7.231,
+          1.593
+        ],
+        [
+          -7.231,
+          1.593
+        ],
+        [
+          -7.23,
+          1.511
+        ],
+        [
+          -7.229,
+          1.416
+        ],
+        [
+          -7.228,
+          1.343
+        ],
+        [
+          -7.227,
+          1.286
+        ],
+        [
+          -7.227,
+          1.242
+        ],
+        [
+          -7.227,
+          1.207
+        ],
+        [
+          -7.226,
+          1.179
+        ],
+        [
+          -7.226,
+          1.152
+        ],
+        [
+          -7.226,
+          1.124
+        ],
+        [
+          -7.225,
+          1.097
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.226,
+          1.128
+        ],
+        [
+          -7.227,
+          1.188
+        ],
+        [
+          -7.227,
+          1.248
+        ],
+        [
+          -7.228,
+          1.308
+        ],
+        [
+          -7.229,
+          1.368
+        ],
+        [
+          -7.23,
+          1.428
+        ],
+        [
+          -7.231,
+          1.488
+        ],
+        [
+          -7.232,
+          1.548
+        ],
+        [
+          -7.232,
+          1.593
+        ],
+        [
+          -7.232,
+          1.593
+        ],
+        [
+          -7.232,
+          1.593
+        ],
+        [
+          -7.232,
+          1.593
+        ],
+        [
+          -7.232,
+          1.593
+        ],
+        [
+          -7.231,
+          1.485
+        ],
+        [
+          -7.229,
+          1.396
+        ],
+        [
+          -7.228,
+          1.327
+        ],
+        [
+          -7.228,
+          1.274
+        ],
+        [
+          -7.227,
+          1.233
+        ],
+        [
+          -7.227,
+          1.2
+        ],
+        [
+          -7.226,
+          1.173
+        ],
+        [
+          -7.226,
+          1.145
+        ],
+        [
+          -7.225,
+          1.118
+        ],
+        [
+          -7.225,
+          1.09
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.225,
+          1.083
+        ],
+        [
+          -7.226,
+          1.143
+        ],
+        [
+          -7.227,
+          1.203
+        ],
+        [
+          -7.228,
+          1.263
+        ],
+        [
+          -7.229,
+          1.323
+        ],
+        [
+          -7.23,
+          1.383
+        ],
+        [
+          -7.231,
+          1.443
+        ],
+        [
+          -7.232,
+          1.503
+        ],
+        [
+          -7.234,
+          1.563
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.234,
+          1.593
+        ],
+        [
+          -7.217,
+          1.572
+        ],
+        [
+          -7.147,
+          1.487
+        ],
+        [
+          -7.074,
+          1.404
+        ],
+        [
+          -7.002,
+          1.326
+        ],
+        [
+          -6.941,
+          1.262
+        ],
+        [
+          -6.891,
+          1.21
+        ],
+        [
+          -6.849,
+          1.168
+        ],
+        [
+          -6.815,
+          1.135
+        ],
+        [
+          -6.788,
+          1.107
+        ],
+        [
+          -6.765,
+          1.085
+        ],
+        [
+          -6.745,
+          1.066
+        ],
+        [
+          -6.724,
+          1.047
+        ],
+        [
+          -6.704,
+          1.029
+        ],
+        [
+          -6.684,
+          1.01
+        ],
+        [
+          -6.663,
+          0.992
+        ],
+        [
+          -6.643,
+          0.974
+        ],
+        [
+          -6.643,
+          0.974
+        ],
+        [
+          -6.643,
+          0.974
+        ],
+        [
+          -6.643,
+          0.974
+        ],
+        [
+          -6.643,
+          0.974
+        ],
+        [
+          -6.643,
+          0.974
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_5150",
+      "instruction": "Walk past the large picture and chair. Walk past the dining room table turn right into the hallway and stop.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 3.404,
+      "geodesic_optimal_m": 5.941,
+      "path_length_m": 8.329,
+      "total_wall_time_sec": 51.109,
+      "total_sim_time_sec": 46.9,
+      "moving_time_sec": 31.7,
+      "idle_wait_time_sec": 15.2,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 29251,
+      "total_completion_tokens": 2803,
+      "total_vision_tokens_est": 2336,
+      "total_tokens": 32054,
+      "peak_prompt_tokens": 1788,
+      "collisions": 0,
+      "emergency_stops": 2,
+      "emergency_reaction_ms": [
+        0.78,
+        9.19
+      ],
+      "recovery_attempts": 2,
+      "recovery_successes": 2,
+      "total_cost_usd": 0.003854,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 1.0575,
+          "prompt_tokens": 1145,
+          "completion_tokens": 176,
+          "vision_tokens_est": 80,
+          "prompt_chars": 576,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000175,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0837,
+          "prompt_tokens": 1506,
+          "completion_tokens": 160,
+          "vision_tokens_est": 144,
+          "prompt_chars": 929,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 9.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 1.128,
+          "prompt_tokens": 1580,
+          "completion_tokens": 155,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1149,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000231,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.889,
+          "prompt_tokens": 1666,
+          "completion_tokens": 139,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1440,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 9.1e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9151,
+          "prompt_tokens": 1647,
+          "completion_tokens": 149,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1452,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.00021,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.7714,
+          "prompt_tokens": 1664,
+          "completion_tokens": 149,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1466,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000212,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8943,
+          "prompt_tokens": 1678,
+          "completion_tokens": 161,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1461,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 9.8e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.2843,
+          "prompt_tokens": 1431,
+          "completion_tokens": 160,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1434,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000195,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1905,
+          "prompt_tokens": 1461,
+          "completion_tokens": 167,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1555,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000202,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9338,
+          "prompt_tokens": 1696,
+          "completion_tokens": 155,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1614,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000219,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.6261,
+          "prompt_tokens": 1715,
+          "completion_tokens": 155,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1607,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000249,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9505,
+          "prompt_tokens": 1701,
+          "completion_tokens": 158,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1619,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000221,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.397,
+          "prompt_tokens": 1498,
+          "completion_tokens": 161,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1595,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000257,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.915,
+          "prompt_tokens": 1766,
+          "completion_tokens": 168,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1781,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000103,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.002,
+          "prompt_tokens": 1766,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1784,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000397,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0265,
+          "prompt_tokens": 1762,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1771,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 9.7e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.148,
+          "prompt_tokens": 1788,
+          "completion_tokens": 146,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1799,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000401,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.925,
+          "prompt_tokens": 1781,
+          "completion_tokens": 150,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1804,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000403,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 3.404,
+      "min_dist_to_goal_m": 3.397,
+      "oracle_success": false,
+      "stopped_by_s2": false,
+      "preempted_calls": 2,
+      "alphas": [
+        0.762,
+        0.624
+      ],
+      "duty_cycle_pct": 67.59,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.063,
+      "trajectory_2d": [
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.489,
+          1.448
+        ],
+        [
+          -5.591,
+          1.489
+        ],
+        [
+          -5.695,
+          1.526
+        ],
+        [
+          -5.799,
+          1.56
+        ],
+        [
+          -5.905,
+          1.592
+        ],
+        [
+          -6.011,
+          1.622
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.117,
+          1.649
+        ],
+        [
+          -6.064,
+          1.665
+        ],
+        [
+          -5.959,
+          1.696
+        ],
+        [
+          -5.853,
+          1.727
+        ],
+        [
+          -5.748,
+          1.758
+        ],
+        [
+          -5.642,
+          1.788
+        ],
+        [
+          -5.536,
+          1.819
+        ],
+        [
+          -5.431,
+          1.85
+        ],
+        [
+          -5.325,
+          1.881
+        ],
+        [
+          -5.22,
+          1.912
+        ],
+        [
+          -5.114,
+          1.943
+        ],
+        [
+          -5.009,
+          1.974
+        ],
+        [
+          -4.903,
+          2.005
+        ],
+        [
+          -4.797,
+          2.036
+        ],
+        [
+          -4.692,
+          2.067
+        ],
+        [
+          -4.586,
+          2.098
+        ],
+        [
+          -4.481,
+          2.129
+        ],
+        [
+          -4.375,
+          2.16
+        ],
+        [
+          -4.27,
+          2.19
+        ],
+        [
+          -4.228,
+          2.203
+        ],
+        [
+          -4.186,
+          2.217
+        ],
+        [
+          -4.144,
+          2.231
+        ],
+        [
+          -4.103,
+          2.246
+        ],
+        [
+          -4.016,
+          2.28
+        ],
+        [
+          -3.914,
+          2.323
+        ],
+        [
+          -3.814,
+          2.369
+        ],
+        [
+          -3.716,
+          2.417
+        ],
+        [
+          -3.618,
+          2.468
+        ],
+        [
+          -3.522,
+          2.521
+        ],
+        [
+          -3.427,
+          2.576
+        ],
+        [
+          -3.332,
+          2.633
+        ],
+        [
+          -3.28,
+          2.664
+        ],
+        [
+          -3.243,
+          2.687
+        ],
+        [
+          -3.158,
+          2.74
+        ],
+        [
+          -3.09,
+          2.783
+        ],
+        [
+          -3.037,
+          2.814
+        ],
+        [
+          -2.995,
+          2.839
+        ],
+        [
+          -2.961,
+          2.859
+        ],
+        [
+          -2.934,
+          2.875
+        ],
+        [
+          -2.911,
+          2.89
+        ],
+        [
+          -2.888,
+          2.905
+        ],
+        [
+          -2.865,
+          2.92
+        ],
+        [
+          -2.842,
+          2.935
+        ],
+        [
+          -2.819,
+          2.951
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.814,
+          2.955
+        ],
+        [
+          -2.863,
+          2.92
+        ],
+        [
+          -2.911,
+          2.885
+        ],
+        [
+          -2.96,
+          2.85
+        ],
+        [
+          -3.009,
+          2.815
+        ],
+        [
+          -3.058,
+          2.78
+        ],
+        [
+          -3.106,
+          2.745
+        ],
+        [
+          -3.155,
+          2.71
+        ],
+        [
+          -3.204,
+          2.675
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.228,
+          2.658
+        ],
+        [
+          -3.258,
+          2.659
+        ],
+        [
+          -3.318,
+          2.66
+        ],
+        [
+          -3.378,
+          2.662
+        ],
+        [
+          -3.438,
+          2.664
+        ],
+        [
+          -3.498,
+          2.666
+        ],
+        [
+          -3.558,
+          2.668
+        ],
+        [
+          -3.618,
+          2.669
+        ],
+        [
+          -3.678,
+          2.671
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.738,
+          2.673
+        ],
+        [
+          -3.683,
+          2.671
+        ],
+        [
+          -3.58,
+          2.669
+        ],
+        [
+          -3.497,
+          2.669
+        ],
+        [
+          -3.43,
+          2.669
+        ],
+        [
+          -3.373,
+          2.67
+        ],
+        [
+          -3.324,
+          2.671
+        ],
+        [
+          -3.284,
+          2.672
+        ],
+        [
+          -3.25,
+          2.673
+        ],
+        [
+          -3.218,
+          2.674
+        ],
+        [
+          -3.189,
+          2.675
+        ],
+        [
+          -3.162,
+          2.677
+        ],
+        [
+          -3.134,
+          2.68
+        ],
+        [
+          -3.107,
+          2.684
+        ],
+        [
+          -3.066,
+          2.691
+        ],
+        [
+          -3.02,
+          2.699
+        ],
+        [
+          -2.984,
+          2.707
+        ],
+        [
+          -2.956,
+          2.714
+        ],
+        [
+          -2.929,
+          2.721
+        ],
+        [
+          -2.903,
+          2.728
+        ],
+        [
+          -2.876,
+          2.735
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.85,
+          2.743
+        ],
+        [
+          -2.893,
+          2.73
+        ],
+        [
+          -2.95,
+          2.713
+        ],
+        [
+          -3.008,
+          2.696
+        ],
+        [
+          -3.065,
+          2.679
+        ],
+        [
+          -3.123,
+          2.661
+        ],
+        [
+          -3.18,
+          2.644
+        ],
+        [
+          -3.238,
+          2.627
+        ],
+        [
+          -3.295,
+          2.61
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.338,
+          2.597
+        ],
+        [
+          -3.336,
+          2.515
+        ],
+        [
+          -3.332,
+          2.405
+        ],
+        [
+          -3.326,
+          2.295
+        ],
+        [
+          -3.32,
+          2.185
+        ],
+        [
+          -3.312,
+          2.075
+        ],
+        [
+          -3.304,
+          1.966
+        ],
+        [
+          -3.295,
+          1.856
+        ],
+        [
+          -3.285,
+          1.746
+        ],
+        [
+          -3.275,
+          1.637
+        ],
+        [
+          -3.271,
+          1.593
+        ],
+        [
+          -3.267,
+          1.549
+        ],
+        [
+          -3.258,
+          1.463
+        ],
+        [
+          -3.25,
+          1.382
+        ],
+        [
+          -3.244,
+          1.32
+        ],
+        [
+          -3.239,
+          1.271
+        ],
+        [
+          -3.235,
+          1.233
+        ],
+        [
+          -3.232,
+          1.203
+        ],
+        [
+          -3.228,
+          1.176
+        ],
+        [
+          -3.224,
+          1.149
+        ],
+        [
+          -3.22,
+          1.121
+        ],
+        [
+          -3.216,
+          1.094
+        ],
+        [
+          -3.211,
+          1.067
+        ],
+        [
+          -3.201,
+          1.02
+        ],
+        [
+          -3.188,
+          0.964
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_5573",
+      "instruction": "Walk into the bedroom, around the bed, and stop right next to the open doorway.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 3.956,
+      "geodesic_optimal_m": 5.863,
+      "path_length_m": 9.843,
+      "total_wall_time_sec": 52.548,
+      "total_sim_time_sec": 49.4,
+      "moving_time_sec": 31.15,
+      "idle_wait_time_sec": 18.25,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 30057,
+      "total_completion_tokens": 2838,
+      "total_vision_tokens_est": 2208,
+      "total_tokens": 32895,
+      "peak_prompt_tokens": 1894,
+      "collisions": 0,
+      "emergency_stops": 4,
+      "emergency_reaction_ms": [
+        3.29,
+        0.71,
+        3.26,
+        0.68
+      ],
+      "recovery_attempts": 4,
+      "recovery_successes": 4,
+      "total_cost_usd": 0.004397,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 0.9954,
+          "prompt_tokens": 1164,
+          "completion_tokens": 147,
+          "vision_tokens_est": 80,
+          "prompt_chars": 550,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000269,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0283,
+          "prompt_tokens": 1481,
+          "completion_tokens": 160,
+          "vision_tokens_est": 144,
+          "prompt_chars": 900,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 0.0002,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.036,
+          "prompt_tokens": 1584,
+          "completion_tokens": 145,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1115,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 9.1e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.7351,
+          "prompt_tokens": 1649,
+          "completion_tokens": 155,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1417,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000345,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.181,
+          "prompt_tokens": 1680,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1427,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000379,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0171,
+          "prompt_tokens": 1663,
+          "completion_tokens": 154,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1439,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000141,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 1.038,
+          "prompt_tokens": 1669,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1461,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000328,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "STUCK_TIMEOUT",
+          "latency_sec": 1.5092,
+          "prompt_tokens": 1474,
+          "completion_tokens": 164,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1540,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000206,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8519,
+          "prompt_tokens": 1782,
+          "completion_tokens": 160,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1751,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000261,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "TOPOLOGY_CHANGE",
+          "latency_sec": 1.1731,
+          "prompt_tokens": 1798,
+          "completion_tokens": 162,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1786,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000302,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2208,
+          "prompt_tokens": 1842,
+          "completion_tokens": 153,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1919,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000264,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.9571,
+          "prompt_tokens": 1854,
+          "completion_tokens": 163,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1952,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000104,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1844,
+          "prompt_tokens": 1870,
+          "completion_tokens": 163,
+          "vision_tokens_est": 144,
+          "prompt_chars": 2078,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000271,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8854,
+          "prompt_tokens": 1894,
+          "completion_tokens": 158,
+          "vision_tokens_est": 144,
+          "prompt_chars": 2076,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000339,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9243,
+          "prompt_tokens": 1659,
+          "completion_tokens": 150,
+          "vision_tokens_est": 80,
+          "prompt_chars": 2021,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 9.4e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0368,
+          "prompt_tokens": 1654,
+          "completion_tokens": 154,
+          "vision_tokens_est": 80,
+          "prompt_chars": 2036,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000214,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.0492,
+          "prompt_tokens": 1651,
+          "completion_tokens": 164,
+          "vision_tokens_est": 80,
+          "prompt_chars": 2052,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000352,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.997,
+          "prompt_tokens": 1689,
+          "completion_tokens": 186,
+          "vision_tokens_est": 80,
+          "prompt_chars": 2180,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000237,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 3.956,
+      "min_dist_to_goal_m": 2.993,
+      "oracle_success": true,
+      "stopped_by_s2": false,
+      "preempted_calls": 2,
+      "alphas": [
+        0.717,
+        0.65
+      ],
+      "duty_cycle_pct": 63.06,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.046,
+      "trajectory_2d": [
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.208,
+          4.432
+        ],
+        [
+          -10.222,
+          4.408
+        ],
+        [
+          -10.283,
+          4.316
+        ],
+        [
+          -10.337,
+          4.237
+        ],
+        [
+          -10.377,
+          4.179
+        ],
+        [
+          -10.411,
+          4.13
+        ],
+        [
+          -10.44,
+          4.086
+        ],
+        [
+          -10.463,
+          4.051
+        ],
+        [
+          -10.482,
+          4.023
+        ],
+        [
+          -10.497,
+          4.0
+        ],
+        [
+          -10.513,
+          3.977
+        ],
+        [
+          -10.528,
+          3.954
+        ],
+        [
+          -10.543,
+          3.931
+        ],
+        [
+          -10.558,
+          3.908
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.569,
+          3.891
+        ],
+        [
+          -10.545,
+          3.929
+        ],
+        [
+          -10.513,
+          3.98
+        ],
+        [
+          -10.482,
+          4.031
+        ],
+        [
+          -10.45,
+          4.082
+        ],
+        [
+          -10.418,
+          4.133
+        ],
+        [
+          -10.386,
+          4.183
+        ],
+        [
+          -10.355,
+          4.234
+        ],
+        [
+          -10.323,
+          4.285
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.299,
+          4.324
+        ],
+        [
+          -10.297,
+          4.296
+        ],
+        [
+          -10.286,
+          4.187
+        ],
+        [
+          -10.276,
+          4.077
+        ],
+        [
+          -10.265,
+          3.968
+        ],
+        [
+          -10.255,
+          3.858
+        ],
+        [
+          -10.245,
+          3.749
+        ],
+        [
+          -10.234,
+          3.639
+        ],
+        [
+          -10.224,
+          3.53
+        ],
+        [
+          -10.214,
+          3.42
+        ],
+        [
+          -10.204,
+          3.311
+        ],
+        [
+          -10.193,
+          3.201
+        ],
+        [
+          -10.183,
+          3.091
+        ],
+        [
+          -10.173,
+          2.982
+        ],
+        [
+          -10.162,
+          2.872
+        ],
+        [
+          -10.154,
+          2.779
+        ],
+        [
+          -10.148,
+          2.719
+        ],
+        [
+          -10.138,
+          2.61
+        ],
+        [
+          -10.127,
+          2.5
+        ],
+        [
+          -10.117,
+          2.391
+        ],
+        [
+          -10.106,
+          2.281
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.099,
+          2.199
+        ],
+        [
+          -10.091,
+          2.117
+        ],
+        [
+          -10.08,
+          2.007
+        ],
+        [
+          -10.07,
+          1.898
+        ],
+        [
+          -10.06,
+          1.788
+        ],
+        [
+          -10.049,
+          1.679
+        ],
+        [
+          -10.039,
+          1.569
+        ],
+        [
+          -10.028,
+          1.46
+        ],
+        [
+          -10.018,
+          1.35
+        ],
+        [
+          -10.006,
+          1.241
+        ],
+        [
+          -9.992,
+          1.132
+        ],
+        [
+          -9.978,
+          1.023
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.971,
+          0.968
+        ],
+        [
+          -9.952,
+          0.949
+        ],
+        [
+          -9.875,
+          0.87
+        ],
+        [
+          -9.797,
+          0.792
+        ],
+        [
+          -9.72,
+          0.714
+        ],
+        [
+          -9.643,
+          0.636
+        ],
+        [
+          -9.565,
+          0.557
+        ],
+        [
+          -9.488,
+          0.479
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.45,
+          0.44
+        ],
+        [
+          -9.43,
+          0.42
+        ],
+        [
+          -9.356,
+          0.339
+        ],
+        [
+          -9.287,
+          0.254
+        ],
+        [
+          -9.221,
+          0.165
+        ],
+        [
+          -9.158,
+          0.075
+        ],
+        [
+          -9.098,
+          -0.017
+        ],
+        [
+          -9.038,
+          -0.109
+        ],
+        [
+          -8.98,
+          -0.203
+        ],
+        [
+          -8.923,
+          -0.297
+        ],
+        [
+          -8.869,
+          -0.387
+        ],
+        [
+          -8.825,
+          -0.462
+        ],
+        [
+          -8.788,
+          -0.525
+        ],
+        [
+          -8.758,
+          -0.576
+        ],
+        [
+          -8.733,
+          -0.62
+        ],
+        [
+          -8.712,
+          -0.657
+        ],
+        [
+          -8.695,
+          -0.689
+        ],
+        [
+          -8.68,
+          -0.716
+        ],
+        [
+          -8.667,
+          -0.741
+        ],
+        [
+          -8.655,
+          -0.766
+        ],
+        [
+          -8.642,
+          -0.791
+        ],
+        [
+          -8.63,
+          -0.815
+        ],
+        [
+          -8.619,
+          -0.84
+        ],
+        [
+          -8.607,
+          -0.865
+        ],
+        [
+          -8.596,
+          -0.89
+        ],
+        [
+          -8.584,
+          -0.915
+        ],
+        [
+          -8.582,
+          -0.922
+        ],
+        [
+          -8.582,
+          -0.922
+        ],
+        [
+          -8.582,
+          -0.922
+        ],
+        [
+          -8.582,
+          -0.922
+        ],
+        [
+          -8.582,
+          -0.922
+        ],
+        [
+          -8.6,
+          -0.88
+        ],
+        [
+          -8.624,
+          -0.826
+        ],
+        [
+          -8.648,
+          -0.771
+        ],
+        [
+          -8.672,
+          -0.716
+        ],
+        [
+          -8.696,
+          -0.661
+        ],
+        [
+          -8.72,
+          -0.606
+        ],
+        [
+          -8.745,
+          -0.551
+        ],
+        [
+          -8.769,
+          -0.496
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.787,
+          -0.455
+        ],
+        [
+          -8.785,
+          -0.482
+        ],
+        [
+          -8.778,
+          -0.592
+        ],
+        [
+          -8.771,
+          -0.702
+        ],
+        [
+          -8.764,
+          -0.812
+        ],
+        [
+          -8.758,
+          -0.921
+        ],
+        [
+          -8.751,
+          -1.031
+        ],
+        [
+          -8.744,
+          -1.141
+        ],
+        [
+          -8.737,
+          -1.251
+        ],
+        [
+          -8.73,
+          -1.36
+        ],
+        [
+          -8.723,
+          -1.47
+        ],
+        [
+          -8.716,
+          -1.58
+        ],
+        [
+          -8.711,
+          -1.657
+        ],
+        [
+          -8.709,
+          -1.701
+        ],
+        [
+          -8.706,
+          -1.745
+        ],
+        [
+          -8.703,
+          -1.789
+        ],
+        [
+          -8.7,
+          -1.833
+        ],
+        [
+          -8.698,
+          -1.876
+        ],
+        [
+          -8.694,
+          -1.984
+        ],
+        [
+          -8.695,
+          -2.07
+        ],
+        [
+          -8.699,
+          -2.127
+        ],
+        [
+          -8.703,
+          -2.169
+        ],
+        [
+          -8.707,
+          -2.201
+        ],
+        [
+          -8.71,
+          -2.228
+        ],
+        [
+          -8.714,
+          -2.256
+        ],
+        [
+          -8.717,
+          -2.283
+        ],
+        [
+          -8.721,
+          -2.31
+        ],
+        [
+          -8.724,
+          -2.337
+        ],
+        [
+          -8.727,
+          -2.365
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.729,
+          -2.378
+        ],
+        [
+          -8.722,
+          -2.319
+        ],
+        [
+          -8.716,
+          -2.259
+        ],
+        [
+          -8.71,
+          -2.199
+        ],
+        [
+          -8.704,
+          -2.14
+        ],
+        [
+          -8.698,
+          -2.08
+        ],
+        [
+          -8.691,
+          -2.02
+        ],
+        [
+          -8.685,
+          -1.961
+        ],
+        [
+          -8.679,
+          -1.901
+        ],
+        [
+          -8.676,
+          -1.871
+        ],
+        [
+          -8.676,
+          -1.871
+        ],
+        [
+          -8.676,
+          -1.871
+        ],
+        [
+          -8.676,
+          -1.871
+        ],
+        [
+          -8.676,
+          -1.871
+        ],
+        [
+          -8.676,
+          -1.871
+        ]
+      ]
+    },
+    {
+      "method_name": "deepseek-v4.1-flash [Ours Adaptive \u03b1*]",
+      "scene_name": "mp3d_17DRP5sb8fy",
+      "episode_id": "r2rce_17DRP5sb8fy_train_5795",
+      "instruction": "Walk straight, and when you reach the end of the table turn right.  Wait by the brass chairs.",
+      "success": false,
+      "spl": 0.0,
+      "distance_to_goal_m": 4.082,
+      "geodesic_optimal_m": 5.519,
+      "path_length_m": 4.403,
+      "total_wall_time_sec": 51.13,
+      "total_sim_time_sec": 47.35,
+      "moving_time_sec": 27.8,
+      "idle_wait_time_sec": 19.55,
+      "s2_api_calls": 18,
+      "total_prompt_tokens": 27149,
+      "total_completion_tokens": 2717,
+      "total_vision_tokens_est": 1568,
+      "total_tokens": 29866,
+      "peak_prompt_tokens": 1774,
+      "collisions": 32,
+      "emergency_stops": 5,
+      "emergency_reaction_ms": [
+        0.9,
+        17.83,
+        10.43,
+        1.26,
+        6.71
+      ],
+      "recovery_attempts": 5,
+      "recovery_successes": 5,
+      "total_cost_usd": 0.004335,
+      "call_logs": [
+        {
+          "call_index": 1,
+          "wakeup_reason": "INITIAL_BOOT",
+          "latency_sec": 1.0597,
+          "prompt_tokens": 932,
+          "completion_tokens": 153,
+          "vision_tokens_est": 16,
+          "prompt_chars": 511,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 7.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 2,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.4427,
+          "prompt_tokens": 1044,
+          "completion_tokens": 153,
+          "vision_tokens_est": 16,
+          "prompt_chars": 831,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000184,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 3,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8127,
+          "prompt_tokens": 1371,
+          "completion_tokens": 146,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1184,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "FOLLOW_CORRIDOR",
+          "json_parse_fallback": false,
+          "cost_usd": 8.5e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 4,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.0728,
+          "prompt_tokens": 1208,
+          "completion_tokens": 144,
+          "vision_tokens_est": 16,
+          "prompt_chars": 1351,
+          "num_images": 1,
+          "total_image_pixels": 12544,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 7.9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 5,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.1744,
+          "prompt_tokens": 1453,
+          "completion_tokens": 141,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1523,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000278,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 6,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.6501,
+          "prompt_tokens": 1701,
+          "completion_tokens": 147,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1597,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000156,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 7,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0756,
+          "prompt_tokens": 1721,
+          "completion_tokens": 148,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1595,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000388,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 8,
+          "wakeup_reason": "STUCK_TIMEOUT",
+          "latency_sec": 1.0528,
+          "prompt_tokens": 1736,
+          "completion_tokens": 166,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1610,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000407,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 9,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.2548,
+          "prompt_tokens": 1774,
+          "completion_tokens": 155,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1751,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000257,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 10,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.0949,
+          "prompt_tokens": 1772,
+          "completion_tokens": 162,
+          "vision_tokens_est": 144,
+          "prompt_chars": 1748,
+          "num_images": 3,
+          "total_image_pixels": 112896,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000298,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 11,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8341,
+          "prompt_tokens": 1537,
+          "completion_tokens": 152,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1690,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000224,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 12,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.88,
+          "prompt_tokens": 1533,
+          "completion_tokens": 147,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1690,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 9e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 13,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.8503,
+          "prompt_tokens": 1541,
+          "completion_tokens": 145,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1701,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000636,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 14,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.9707,
+          "prompt_tokens": 1533,
+          "completion_tokens": 146,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1694,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000253,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 15,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 1.2065,
+          "prompt_tokens": 1549,
+          "completion_tokens": 155,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1731,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 9.3e-05,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 16,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 1.116,
+          "prompt_tokens": 1586,
+          "completion_tokens": 158,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1854,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "TURN_TO_ANGLE",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000368,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 17,
+          "wakeup_reason": "SKILL_COMPLETED",
+          "latency_sec": 0.963,
+          "prompt_tokens": 1583,
+          "completion_tokens": 144,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1856,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "APPROACH_ROI",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000259,
+          "reasoning_tokens": 0
+        },
+        {
+          "call_index": 18,
+          "wakeup_reason": "PREDICTION_ERROR",
+          "latency_sec": 0.962,
+          "prompt_tokens": 1575,
+          "completion_tokens": 155,
+          "vision_tokens_est": 80,
+          "prompt_chars": 1888,
+          "num_images": 2,
+          "total_image_pixels": 62720,
+          "skill_type": "BACKTRACK",
+          "json_parse_fallback": false,
+          "cost_usd": 0.000207,
+          "reasoning_tokens": 0
+        }
+      ],
+      "benchmark": "r2rce",
+      "model_short_id": "deepseek-v4.1-flash",
+      "openrouter_id": "deepseek/deepseek-v4.1-flash",
+      "model_family": "DeepSeek (CN Open)",
+      "mode": "ours",
+      "source_split": "train",
+      "goal_radius_m": 3.0,
+      "navigation_error_m": 4.082,
+      "min_dist_to_goal_m": 3.626,
+      "oracle_success": false,
+      "stopped_by_s2": false,
+      "preempted_calls": 1,
+      "alphas": [],
+      "duty_cycle_pct": 58.71,
+      "fallback_calls": 0,
+      "mean_s2_latency_sec": 1.082,
+      "trajectory_2d": [
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.21,
+          4.657
+        ],
+        [
+          0.243,
+          4.657
+        ],
+        [
+          0.277,
+          4.657
+        ],
+        [
+          0.305,
+          4.657
+        ],
+        [
+          0.332,
+          4.657
+        ],
+        [
+          0.36,
+          4.657
+        ],
+        [
+          0.387,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.401,
+          4.657
+        ],
+        [
+          0.341,
+          4.657
+        ],
+        [
+          0.281,
+          4.657
+        ],
+        [
+          0.221,
+          4.657
+        ],
+        [
+          0.161,
+          4.657
+        ],
+        [
+          0.101,
+          4.657
+        ],
+        [
+          0.041,
+          4.657
+        ],
+        [
+          -0.019,
+          4.657
+        ],
+        [
+          -0.079,
+          4.657
+        ],
+        [
+          -0.109,
+          4.657
+        ],
+        [
+          -0.109,
+          4.657
+        ],
+        [
+          -0.109,
+          4.657
+        ],
+        [
+          -0.109,
+          4.657
+        ],
+        [
+          -0.082,
+          4.657
+        ],
+        [
+          0.024,
+          4.657
+        ],
+        [
+          0.107,
+          4.657
+        ],
+        [
+          0.171,
+          4.656
+        ],
+        [
+          0.221,
+          4.656
+        ],
+        [
+          0.26,
+          4.656
+        ],
+        [
+          0.291,
+          4.656
+        ],
+        [
+          0.318,
+          4.656
+        ],
+        [
+          0.346,
+          4.656
+        ],
+        [
+          0.373,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.401,
+          4.656
+        ],
+        [
+          0.386,
+          4.656
+        ],
+        [
+          0.326,
+          4.656
+        ],
+        [
+          0.266,
+          4.656
+        ],
+        [
+          0.206,
+          4.656
+        ],
+        [
+          0.146,
+          4.656
+        ],
+        [
+          0.086,
+          4.656
+        ],
+        [
+          0.026,
+          4.656
+        ],
+        [
+          -0.034,
+          4.656
+        ],
+        [
+          -0.094,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.109,
+          4.656
+        ],
+        [
+          -0.144,
+          4.636
+        ],
+        [
+          -0.202,
+          4.603
+        ],
+        [
+          -0.246,
+          4.576
+        ],
+        [
+          -0.282,
+          4.556
+        ],
+        [
+          -0.311,
+          4.539
+        ],
+        [
+          -0.341,
+          4.521
+        ],
+        [
+          -0.366,
+          4.507
+        ],
+        [
+          -0.39,
+          4.493
+        ],
+        [
+          -0.414,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.42,
+          4.479
+        ],
+        [
+          -0.363,
+          4.458
+        ],
+        [
+          -0.307,
+          4.438
+        ],
+        [
+          -0.251,
+          4.417
+        ],
+        [
+          -0.194,
+          4.397
+        ],
+        [
+          -0.138,
+          4.376
+        ],
+        [
+          -0.082,
+          4.355
+        ],
+        [
+          -0.025,
+          4.335
+        ],
+        [
+          0.031,
+          4.314
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.059,
+          4.304
+        ],
+        [
+          0.067,
+          4.4
+        ],
+        [
+          0.074,
+          4.474
+        ],
+        [
+          0.078,
+          4.531
+        ],
+        [
+          0.082,
+          4.575
+        ],
+        [
+          0.085,
+          4.609
+        ],
+        [
+          0.087,
+          4.636
+        ],
+        [
+          0.089,
+          4.664
+        ],
+        [
+          0.092,
+          4.691
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.093,
+          4.712
+        ],
+        [
+          0.133,
+          4.733
+        ],
+        [
+          0.177,
+          4.756
+        ],
+        [
+          0.226,
+          4.781
+        ],
+        [
+          0.264,
+          4.802
+        ],
+        [
+          0.294,
+          4.818
+        ],
+        [
+          0.319,
+          4.831
+        ],
+        [
+          0.344,
+          4.843
+        ],
+        [
+          0.368,
+          4.856
+        ],
+        [
+          0.393,
+          4.868
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.418,
+          4.88
+        ],
+        [
+          0.377,
+          4.86
+        ],
+        [
+          0.323,
+          4.834
+        ],
+        [
+          0.269,
+          4.808
+        ],
+        [
+          0.215,
+          4.781
+        ],
+        [
+          0.161,
+          4.755
+        ],
+        [
+          0.107,
+          4.729
+        ],
+        [
+          0.053,
+          4.703
+        ],
+        [
+          -0.001,
+          4.676
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.041,
+          4.657
+        ],
+        [
+          -0.016,
+          4.645
+        ],
+        [
+          0.074,
+          4.6
+        ],
+        [
+          0.146,
+          4.565
+        ],
+        [
+          0.203,
+          4.537
+        ],
+        [
+          0.247,
+          4.515
+        ],
+        [
+          0.283,
+          4.498
+        ],
+        [
+          0.31,
+          4.484
+        ],
+        [
+          0.335,
+          4.472
+        ],
+        [
+          0.36,
+          4.46
+        ],
+        [
+          0.384,
+          4.448
+        ],
+        [
+          0.409,
+          4.436
+        ],
+        [
+          0.421,
+          4.43
+        ],
+        [
+          0.421,
+          4.43
+        ],
+        [
+          0.421,
+          4.43
+        ],
+        [
+          0.421,
+          4.43
+        ],
+        [
+          0.421,
+          4.43
+        ]
+      ]
+    }
+  ]
+}

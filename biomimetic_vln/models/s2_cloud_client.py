@@ -74,6 +74,30 @@ Guidelines:
 - Otherwise -> MOVE_FORWARD (0.55m)."""
 
 
+BIOMIMETIC_VLNCE_SYSTEM_PROMPT = """You are System-2 (S2), a zero-shot Vision-and-Language Navigation (VLN-CE) planner for a continuous 3D indoor robot.
+You receive ONLY: (a) a low-res peripheral view and up to 2 high-res foveal ROI crops, (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory of your prior visual landmarks and motions, and (d) a human-written natural-language navigation instruction (NO GPS, NO compass, NO goal coordinates).
+Follow the instruction step by step using visual room/doorway/furniture cues and issue ONE high-level predictive skill primitive.
+Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
+{"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"progress_summary":"<concise room/landmark progress against instruction>","is_task_complete":<bool>}
+Navigation & stopping rules:
+- Track which clause of the instruction you have completed in progress_summary.
+- Output STOP with is_task_complete=true as soon as you visually reach the final target landmark/room specified by the instruction (within ~2m). Do NOT stop before executing the instruction.
+- If front_m < 0.55m, use BACKTRACK (target_displacement_m=0.55, speed=0.3).
+- To align with a doorway, hallway, or turn described in the instruction, use TURN_TO_ANGLE with signed relative target_yaw_deg (+left, -right, 30..120 deg) and is_relative=1.
+- When facing the desired open floor/doorway/corridor, use FOLLOW_CORRIDOR or APPROACH_ROI with speed=0.55, optional small heading_bias_deg (-15..+15), and target_displacement_m between 1.2 and min(3.2, front_m - 0.45)."""
+
+
+BASELINE_VLNCE_SYSTEM_PROMPT = """You are a step-by-step Vision-and-Language Navigation (VLN-CE) agent in a continuous 3D indoor home.
+You receive ONLY camera history frames, 3-sector depth clearances (front_m, left_m, right_m), and a human-written natural-language navigation instruction (NO GPS, NO compass, NO goal coordinates).
+Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
+{"action":"<MOVE_FORWARD|TURN_LEFT|TURN_RIGHT|BACKTRACK|STOP>","progress_summary":"<concise room/landmark progress>","is_task_complete":<bool>}
+Rules:
+- Output STOP with is_task_complete=true once you visually reach the final landmark/room described in the instruction.
+- If front_m < 0.55m -> BACKTRACK.
+- To turn toward a doorway/room/direction in the instruction or avoid a wall -> TURN_LEFT (+45 deg) or TURN_RIGHT (-45 deg).
+- Otherwise -> MOVE_FORWARD (0.55m)."""
+
+
 @dataclass
 class S2InferenceOutput:
     """Complete result + real telemetry from an S2 VLM call."""
@@ -114,6 +138,7 @@ class S2CloudClient:
         reasoning_effort: Optional[str] = None,
         extra_headers: Optional[Dict[str, str]] = None,
         vision_only_mode: bool = False,
+        vlnce_language_only: bool = False,
         use_json_response_format: bool = True,
         input_price_per_m: float = 0.0,
         output_price_per_m: float = 0.0,
@@ -132,6 +157,7 @@ class S2CloudClient:
         self.reasoning_effort = reasoning_effort
         self.extra_headers = extra_headers or {}
         self.vision_only_mode = vision_only_mode
+        self.vlnce_language_only = vlnce_language_only
         self.use_json_response_format = use_json_response_format
         self.input_price_per_m = input_price_per_m
         self.output_price_per_m = output_price_per_m
@@ -152,7 +178,12 @@ class S2CloudClient:
         self._call_counter += 1
         t0 = time.monotonic()
 
-        sys_prompt = BIOMIMETIC_VISUAL_SYSTEM_PROMPT if self.vision_only_mode else BIOMIMETIC_SYSTEM_PROMPT
+        if self.vlnce_language_only:
+            sys_prompt = BIOMIMETIC_VLNCE_SYSTEM_PROMPT
+        elif self.vision_only_mode:
+            sys_prompt = BIOMIMETIC_VISUAL_SYSTEM_PROMPT
+        else:
+            sys_prompt = BIOMIMETIC_SYSTEM_PROMPT
         full_text_prompt = prompt_context
         if goal_hint:
             full_text_prompt += f"\nSPATIAL GUIDANCE: {goal_hint}"
@@ -245,7 +276,12 @@ class S2CloudClient:
         self._call_counter += 1
         t0 = time.monotonic()
 
-        sys_prompt = BASELINE_VISUAL_SYSTEM_PROMPT if self.vision_only_mode else BASELINE_SYSTEM_PROMPT
+        if self.vlnce_language_only:
+            sys_prompt = BASELINE_VLNCE_SYSTEM_PROMPT
+        elif self.vision_only_mode:
+            sys_prompt = BASELINE_VISUAL_SYSTEM_PROMPT
+        else:
+            sys_prompt = BASELINE_SYSTEM_PROMPT
         full_text = prompt_text
         if goal_hint:
             full_text += f"\nSPATIAL GUIDANCE: {goal_hint}"
