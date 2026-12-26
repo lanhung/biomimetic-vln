@@ -153,7 +153,48 @@ def main() -> None:
         },
     }
 
-    summary = {"r2rce_mp3d": r2r_summary, "hm3d_unseen": hm3d_summary}
+    # 3. Official 11-Scene R2R-CE v1.3 Val-Unseen (55 exact paired unique-trajectory eps = 110 runs, DeepSeek-V4.1-Flash)
+    import glob as _glob
+    from collections import defaultdict as _dd
+    vu_meta = json.load(open("results/r2rce_val_unseen_episodes.json"))["episodes"][:55]
+    vu_order = [e["episode_id"] for e in vu_meta]
+    vu_scene = {e["episode_id"]: e["scene_name"] for e in vu_meta}
+    vu_o_map: Dict[str, Dict[str, Any]] = {}
+    vu_b_map: Dict[str, Dict[str, Any]] = {}
+    for p in sorted(_glob.glob("results/r2rce_vu_*.json")):
+        for r in json.load(open(p))["records"]:
+            if r["model_short_id"] != "deepseek-v4.1-flash" or r["episode_id"] not in vu_scene:
+                continue
+            (vu_o_map if r["mode"] == "ours" else vu_b_map)[r["episode_id"]] = r
+    vu_common = [e for e in vu_order if e in vu_o_map and e in vu_b_map]
+    vu_o = [vu_o_map[e] for e in vu_common]
+    vu_b = [vu_b_map[e] for e in vu_common]
+    vu_by_house_ids: Dict[str, List[str]] = _dd(list)
+    for e in vu_common:
+        vu_by_house_ids[vu_scene[e]].append(e)
+    vu_by_house = {
+        s: {
+            "ours": summarize_group([vu_o_map[e] for e in ids], sr_radius=3.0, use_end_sr=True),
+            "baseline": summarize_group([vu_b_map[e] for e in ids], sr_radius=3.0, use_end_sr=True),
+        }
+        for s, ids in sorted(vu_by_house_ids.items())
+    }
+    vu_summary = {
+        "n_scenes": len(vu_by_house),
+        "by_house": vu_by_house,
+        "pooled": {
+            "ours": summarize_group(vu_o, sr_radius=3.0, use_end_sr=True),
+            "baseline": summarize_group(vu_b, sr_radius=3.0, use_end_sr=True),
+            "p_osr": round(paired_perm_p([float(r["oracle_success"]) for r in vu_o], [float(r["oracle_success"]) for r in vu_b]), 4),
+            "p_sr3m": round(paired_perm_p([float(r["navigation_error_m"] <= 3.0) for r in vu_o], [float(r["navigation_error_m"] <= 3.0) for r in vu_b]), 4),
+            "p_min_dist": round(paired_perm_p([float(r["min_dist_to_goal_m"]) for r in vu_o], [float(r["min_dist_to_goal_m"]) for r in vu_b]), 4),
+            "p_ne": round(paired_perm_p([float(r["navigation_error_m"]) for r in vu_o], [float(r["navigation_error_m"]) for r in vu_b]), 4),
+            "p_duty": round(paired_perm_p([float(r["duty_cycle_pct"]) for r in vu_o], [float(r["duty_cycle_pct"]) for r in vu_b]), 4),
+            "p_coll": round(paired_perm_p([float(r["collisions"]) for r in vu_o], [float(r["collisions"]) for r in vu_b]), 4),
+        },
+    }
+
+    summary = {"r2rce_mp3d": r2r_summary, "r2rce_val_unseen_11scenes": vu_summary, "hm3d_unseen": hm3d_summary}
     with open("results/vlnce_hm3d_summary.json", "w", encoding="utf-8") as f:
         json.dump(summary, f, indent=2)
 
@@ -167,6 +208,14 @@ def main() -> None:
           f"MinD {rp['baseline']['min_dist_m']:.2f}m -> {rp['ours']['min_dist_m']:.2f}m (p={rp['p_min_dist']}) | "
           f"Duty {rp['baseline']['duty_pct']:.1f}% -> {rp['ours']['duty_pct']:.1f}% (p={rp['p_duty']})")
 
+    vp = vu_summary["pooled"]
+    print(f"\n=== OFFICIAL 11-SCENE R2R-CE VAL-UNSEEN (n={len(vu_common)} paired = {2*len(vu_common)} runs, DeepSeek-V4.1-Flash) ===")
+    print(f"  POOLED (n=55, 11 houses): OSR {vp['baseline']['osr_pct']:.1f}% -> {vp['ours']['osr_pct']:.1f}% (p={vp['p_osr']}) | "
+          f"SR@3m {vp['baseline']['sr_pct']:.1f}% -> {vp['ours']['sr_pct']:.1f}% (p={vp['p_sr3m']}) | "
+          f"Duty {vp['baseline']['duty_pct']:.1f}% -> {vp['ours']['duty_pct']:.1f}% (p={vp['p_duty']}) | "
+          f"Coll {vp['baseline']['collisions']:.1f} -> {vp['ours']['collisions']:.1f} (p={vp['p_coll']}) | "
+          f"Spend=${vp['baseline']['total_cost_usd']+vp['ours']['total_cost_usd']:.4f}")
+
     print("\n=== UNSEEN 3-HOUSE HM3D v0.2 (DeepSeek-V4.1-Flash, n=30 paired = 60 runs) ===")
     for h, d in hm3d_by_house.items():
         print(f"  {h:28s}: Base SR={d['baseline']['sr_pct']:5.1f}% SPL={d['baseline']['spl']:.3f} NE={d['baseline']['ne_m']:.2f}m Duty={d['baseline']['duty_pct']:5.1f}% | "
@@ -177,28 +226,18 @@ def main() -> None:
           f"NE {hp['baseline']['ne_m']:.2f}m -> {hp['ours']['ne_m']:.2f}m (p={hp['p_ne']}) | "
           f"Duty {hp['baseline']['duty_pct']:.1f}% -> {hp['ours']['duty_pct']:.1f}% (p={hp['p_duty']})")
 
-    # --- Plot Publication Figure 5: R2R-CE Pure Language + Unseen 3-House HM3D Generalization ---
-    plt.rcParams.update({"font.size": 9.5, "axes.edgecolor": "#475569", "axes.linewidth": 0.8})
-    fig, axes = plt.subplots(1, 3, figsize=(12.2, 3.65), dpi=300)
+    # --- Plot Publication Figure 5: R2R-CE (17DRP5sb8fy + 11-Scene Val-Unseen) + Unseen 3-House HM3D ---
+    plt.rcParams.update({"font.size": 9.3, "axes.edgecolor": "#475569", "axes.linewidth": 0.8})
+    fig, axes = plt.subplots(1, 3, figsize=(12.6, 3.7), dpi=300)
     c_base = "#D95F59"
     c_ours = "#0F766E"
     c_ours2 = "#2563EB"
 
-    # Panel A: Official R2R-CE Pure Natural Language (n=48 paired = 96 runs)
+    # Panel A: Official R2R-CE Pure Natural Language (17DRP5sb8fy n=96 + 11-Scene Val-Unseen n=110)
     ax = axes[0]
-    cats = ["DeepSeek\nOSR (%)", "GLM-5.3\nOSR (%)", "Pooled\nOSR (%)", "Pooled\nSR@3m (%)"]
-    base_v = [
-        r2r_summary["by_model"]["DeepSeek-V4.1-Flash"]["baseline"]["osr_pct"],
-        r2r_summary["by_model"]["GLM-5.3-Flash"]["baseline"]["osr_pct"],
-        rp["baseline"]["osr_pct"],
-        rp["baseline"]["sr_pct"],
-    ]
-    ours_v = [
-        r2r_summary["by_model"]["DeepSeek-V4.1-Flash"]["ours"]["osr_pct"],
-        r2r_summary["by_model"]["GLM-5.3-Flash"]["ours"]["osr_pct"],
-        rp["ours"]["osr_pct"],
-        rp["ours"]["sr_pct"],
-    ]
+    cats = ["17DRP5\nOSR (%)", "17DRP5\nSR@3m", "11-House VU\nOSR (%)", "11-House VU\nSR@3m"]
+    base_v = [rp["baseline"]["osr_pct"], rp["baseline"]["sr_pct"], vp["baseline"]["osr_pct"], vp["baseline"]["sr_pct"]]
+    ours_v = [rp["ours"]["osr_pct"], rp["ours"]["sr_pct"], vp["ours"]["osr_pct"], vp["ours"]["sr_pct"]]
     x = np.arange(len(cats))
     w = 0.35
     b1 = ax.bar(x - w / 2, base_v, w, label="Sync Baseline", color=c_base, edgecolor="white", linewidth=0.6)
@@ -206,18 +245,18 @@ def main() -> None:
     for bars in (b1, b2):
         for bar in bars:
             h_v = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h_v + 1.2, f"{h_v:.1f}", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax.text(bar.get_x() + bar.get_width() / 2, h_v + 1.1, f"{h_v:.1f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
     ax.set_xticks(x)
-    ax.set_xticklabels(cats, fontsize=8.3)
-    ax.set_ylim(0, 70)
+    ax.set_xticklabels(cats, fontsize=8.0)
+    ax.set_ylim(0, 66)
     ax.set_ylabel("Navigation Rate (%)")
-    ax.set_title("(a) Official R2R-CE Pure Language\n(MP3D 17DRP5sb8fy, Zero Compass, $n$=96)", fontsize=9.2, fontweight="bold")
+    ax.set_title("(a) Official R2R-CE Pure Language\n(17DRP5 $n$=96 & 11-House Val-Unseen $n$=110)", fontsize=9.0, fontweight="bold")
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=False, fontsize=8.0, loc="upper right")
+    ax.legend(frameon=False, fontsize=7.8, loc="upper right")
 
-    # Panel B: Unseen 3-House HM3D Generalization (SR & Duty Cycle)
+    # Panel B: Unseen 3-House HM3D Generalization
     ax = axes[1]
     h_keys = list(hm3d_by_house.keys())
     h_short = ["00337\n(186 m²)", "00770\n(299 m²)", "00861\n(126 m²)", "Pooled\n(n=30)"]
@@ -229,39 +268,39 @@ def main() -> None:
     for bars in (b1, b2):
         for bar in bars:
             h_v = bar.get_height()
-            ax.text(bar.get_x() + bar.get_width() / 2, h_v + 1.0, f"{h_v:.0f}%", ha="center", va="bottom", fontsize=7.8, fontweight="bold")
+            ax.text(bar.get_x() + bar.get_width() / 2, h_v + 1.0, f"{h_v:.0f}%", ha="center", va="bottom", fontsize=7.6, fontweight="bold")
     ax.set_xticks(x)
-    ax.set_xticklabels(h_short, fontsize=8.3)
+    ax.set_xticklabels(h_short, fontsize=8.0)
     ax.set_ylim(0, 52)
     ax.set_ylabel("Pure-Visual PointNav SR (%)")
-    ax.set_title("(b) Unseen Multi-House HM3D v0.2\n(3 Homes 126–299 m², DeepSeek, $n$=60)", fontsize=9.2, fontweight="bold")
+    ax.set_title("(b) Unseen Multi-House HM3D v0.2\n(3 Homes 126–299 m², DeepSeek, $n$=60)", fontsize=9.0, fontweight="bold")
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=False, fontsize=8.0, loc="upper right")
+    ax.legend(frameon=False, fontsize=7.8, loc="upper right")
 
-    # Panel C: Active Locomotion Duty Cycle Across All 3 Benchmarks (396 total runs)
+    # Panel C: Active Locomotion Duty Cycle Across All 4 Real-3D Benchmarks (18 Distinct Buildings, 466 Paired Runs)
     ax = axes[2]
-    benches = ["10-Model\nPointNav\n(n=200)", "Official\nR2R-CE\n(n=96)", "Unseen 3-House\nHM3D v0.2\n(n=60)"]
-    b_duty = [36.6, rp["baseline"]["duty_pct"], hp["baseline"]["duty_pct"]]
-    o_duty = [48.4, rp["ours"]["duty_pct"], hp["ours"]["duty_pct"]]
+    benches = ["10-Model\nPointNav\n(n=200)", "R2R-CE\n17DRP5\n(n=96)", "R2R-CE\n11-House VU\n(n=110)", "Unseen\nHM3D v0.2\n(n=60)"]
+    b_duty = [36.6, rp["baseline"]["duty_pct"], vp["baseline"]["duty_pct"], hp["baseline"]["duty_pct"]]
+    o_duty = [48.4, rp["ours"]["duty_pct"], vp["ours"]["duty_pct"], hp["ours"]["duty_pct"]]
     x = np.arange(len(benches))
     b1 = ax.bar(x - w / 2, b_duty, w, label="Sync Baseline", color=c_base, edgecolor="white", linewidth=0.6)
     b2 = ax.bar(x + w / 2, o_duty, w, label="Ours (Adaptive $\\alpha^*$)", color=c_ours, edgecolor="white", linewidth=0.6)
     for i, (bv, ov) in enumerate(zip(b_duty, o_duty)):
-        ax.text(x[i] - w / 2, bv + 1.2, f"{bv:.1f}%", ha="center", va="bottom", fontsize=7.8)
-        ax.text(x[i] + w / 2, ov + 1.2, f"{ov:.1f}%\n(+{ov-bv:.1f})", ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=c_ours)
+        ax.text(x[i] - w / 2, bv + 1.2, f"{bv:.1f}", ha="center", va="bottom", fontsize=7.2)
+        ax.text(x[i] + w / 2, ov + 1.2, f"{ov:.1f}\n(+{ov-bv:.1f})", ha="center", va="bottom", fontsize=7.0, fontweight="bold", color=c_ours)
     ax.set_xticks(x)
-    ax.set_xticklabels(benches, fontsize=8.3)
-    ax.set_ylim(0, 82)
+    ax.set_xticklabels(benches, fontsize=7.6)
+    ax.set_ylim(0, 84)
     ax.set_ylabel("Active Locomotion Duty Cycle (%)")
-    ax.set_title("(c) Consistent Duty-Cycle Gains\nAcross All 6 Real 3D Scenes ($n$=356 Paired)", fontsize=9.2, fontweight="bold")
+    ax.set_title("(c) Duty-Cycle Gains Across All 4 Suites\n(18 Real 3D Buildings, $n$=466 Paired)", fontsize=9.0, fontweight="bold")
     ax.grid(axis="y", linestyle="--", alpha=0.35)
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
-    ax.legend(frameon=False, fontsize=8.0, loc="upper left")
+    ax.legend(frameon=False, fontsize=7.8, loc="upper left")
 
-    plt.tight_layout(w_pad=1.6)
+    plt.tight_layout(w_pad=1.5)
     os.makedirs("figures", exist_ok=True)
     fig.savefig("figures/fig5_r2rce_hm3d_generalization.pdf", bbox_inches="tight")
     fig.savefig("figures/fig5_r2rce_hm3d_generalization.png", dpi=240, bbox_inches="tight")

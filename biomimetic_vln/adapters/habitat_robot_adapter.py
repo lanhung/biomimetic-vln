@@ -55,6 +55,15 @@ class Shared3DRendererPool:
 
     def load_scene(self, glb_path: str) -> o3d.t.geometry.TriangleMesh:
         if glb_path not in self._model_cache:
+            # Keep only the active scene in RAM to avoid OOM across multi-house benchmarks
+            if self._model_cache:
+                import gc
+                self.renderer.scene.clear_geometry()
+                self._dynamic_names.clear()
+                self._model_cache.clear()
+                self._ray_mesh_cache.clear()
+                self.loaded_glb = None
+                gc.collect()
             model = o3d.io.read_triangle_model(glb_path)
             legacy_combined = o3d.geometry.TriangleMesh()
             for m in model.meshes:

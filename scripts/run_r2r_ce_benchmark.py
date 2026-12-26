@@ -300,6 +300,7 @@ async def main() -> None:
     parser.add_argument("--scenes-dir", default=None, help="Directory containing licensed MP3D <scene>/<scene>.glb")
     parser.add_argument("--models", default="deepseek-v4.1-flash,glm-5.3-flash")
     parser.add_argument("--modes", default="ours,baseline")
+    parser.add_argument("--scenes", default=None, help="Optional comma-separated scene_name filter")
     parser.add_argument("--start-index", type=int, default=0)
     parser.add_argument("--max-episodes", type=int, default=50)
     parser.add_argument("--max-s2-calls", type=int, default=22)
@@ -336,6 +337,12 @@ async def main() -> None:
                 floor_by_scene[e["scene_name"]] = raw["floor_samples_2d"]
         elif "floor_samples_by_scene" in raw:
             floor_by_scene = raw["floor_samples_by_scene"]
+
+    if args.scenes:
+        allowed_scenes = {s.strip() for s in args.scenes.split(",") if s.strip()}
+        episodes = [e for e in episodes if e["scene_name"] in allowed_scenes]
+    # Group by scene so each 3D mesh is loaded once per worker process
+    episodes = sorted(episodes, key=lambda e: (e["scene_name"], e["episode_id"]))
 
     model_ids = [m.strip() for m in args.models.split(",") if m.strip()]
     modes = [m.strip() for m in args.modes.split(",") if m.strip()]
@@ -378,9 +385,9 @@ async def main() -> None:
                 indent=2,
             )
 
-    for mid in model_ids:
-        spec = MODEL_REGISTRY[mid]
-        for ep in episodes:
+    for ep in episodes:
+        for mid in model_ids:
+            spec = MODEL_REGISTRY[mid]
             for mode in modes:
                 key = (mid, mode, ep["episode_id"])
                 if key in done_keys:
