@@ -22,7 +22,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
 import httpx
 
-from biomimetic_vln.core.foveated_vision import estimate_vit_tokens
+from biomimetic_vln.core.foveated_vision import build_foveated_mosaic, estimate_vit_tokens
 from biomimetic_vln.core.schemas import (
     ExpectedOutcome,
     FoveatedObservation,
@@ -42,7 +42,7 @@ Decision rules (follow strictly):
 
 
 BIOMIMETIC_VISUAL_SYSTEM_PROMPT = """You are System-2 (S2), an embodied visual-navigation planner for a real 3D indoor robot.
-You receive: (a) a low-res peripheral view and up to 2 high-res foveal ROI crops, (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory, and (d) a natural-language instruction plus a coarse straight-line goal compass (which ignores walls/furniture).
+You receive: (a) a foveated retinal view (low-res peripheral layout + up to 2 high-res foveal ROI saccades), (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory, and (d) a natural-language instruction plus a coarse straight-line goal compass (which ignores walls/furniture).
 Inspect the RGB images carefully to identify open doorways, hallways, furniture, and free navigable space, and choose ONE high-level predictive skill primitive.
 Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
 {"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"progress_summary":"<brief visual observation of doorways/furniture & chosen skill>","is_task_complete":<bool>}
@@ -75,7 +75,7 @@ Guidelines:
 
 
 BIOMIMETIC_VLNCE_SYSTEM_PROMPT = """You are System-2 (S2), a zero-shot Vision-and-Language Navigation (VLN-CE) planner for a continuous 3D indoor robot.
-You receive ONLY: (a) a low-res peripheral view and up to 2 high-res foveal ROI crops, (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory of your prior visual landmarks and motions, and (d) a human-written natural-language navigation instruction (NO GPS, NO compass, NO goal coordinates).
+You receive ONLY: (a) a foveated retinal view (low-res peripheral view + up to 2 high-res foveal ROI crops), (b) 3-sector depth clearances (front_m, left_m, right_m), (c) bounded episodic memory of your prior visual landmarks and motions, and (d) a human-written natural-language navigation instruction (NO GPS, NO compass, NO goal coordinates).
 Follow the instruction step by step using visual room/doorway/furniture cues and issue ONE high-level predictive skill primitive.
 Output ONLY ONE valid single-line JSON object (no markdown, no explanation):
 {"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"progress_summary":"<concise room/landmark progress against instruction>","is_task_complete":<bool>}
@@ -85,6 +85,19 @@ Navigation & stopping rules:
 - If front_m < 0.55m, use BACKTRACK (target_displacement_m=0.55, speed=0.3).
 - To align with a doorway, hallway, or turn described in the instruction, use TURN_TO_ANGLE with signed relative target_yaw_deg (+left, -right, 30..120 deg) and is_relative=1.
 - When facing the desired open floor/doorway/corridor, use FOLLOW_CORRIDOR or APPROACH_ROI with speed=0.55, optional small heading_bias_deg (-15..+15), and target_displacement_m between 1.2 and min(3.2, front_m - 0.45)."""
+
+
+BIOMIMETIC_VLNCE_EPISODIC_STOP_PROMPT = """You are System-2 (S2), a biomimetic zero-shot VLN-CE planner with foveated vision and episodic memory.
+You receive ONLY: (a) a single foveated retinal image (left: peripheral view with cyan/amber saccade boxes; right: high-res foveal crops), (b) 3-sector depth clearances (front_m, left_m, right_m), (c) PATH_TRAVELED (meters walked so far) plus bounded working & episodic landmark memory, and (d) a human-written route instruction (NO GPS, NO compass).
+Typical indoor routes are 5m to 12m long. You MUST actively check your episodic landmark checklist and STOP as soon as you arrive within ~2.5m of the final destination (overshooting causes failure!).
+Output ONLY ONE valid single-line JSON object (no markdown):
+{"skill_id":"<str>","skill_type":"<FOLLOW_CORRIDOR|TURN_TO_ANGLE|APPROACH_ROI|BACKTRACK|STOP>","params":{"speed":<float>,"target_yaw_deg":<float>,"heading_bias_deg":<float>,"is_relative":1},"expected_outcome":{"target_displacement_m":<float>,"expected_front_clearance_m":<float>,"trigger_condition":"<DISTANCE_REACHED|ANGLE_REACHED|DOOR_DETECTED|CLEARANCE_RESTORED>","timeout_sec":<float>},"clauses_done":"<completed clauses>","remaining_goal":"<remaining clause or NONE>","arrival_confidence":<float 0..1>,"progress_summary":"<short landmark & clause state>","is_task_complete":<bool>}
+Rules:
+1. Check EPISODIC MEMORY + PATH_TRAVELED + current view against the FINAL clause of TASK INSTRUCTION. If you have walked >=3.0m and reached/see the final destination room or landmark (within ~2.5m), set remaining_goal="NONE", arrival_confidence>=0.85, skill_type="STOP", is_task_complete=true.
+2. If STEP >= 8 and PATH_TRAVELED >= 6.0m and you are in the target room/area described at the end of the instruction, STOP now rather than wandering past it.
+3. If front_m < 0.55m -> BACKTRACK (0.55m, speed=0.3).
+4. To align with a doorway/hallway/turn -> TURN_TO_ANGLE (signed relative target_yaw_deg +left/-right, 30..110 deg, is_relative=1).
+5. Otherwise -> FOLLOW_CORRIDOR or APPROACH_ROI (speed=0.55, target_displacement_m 1.0..min(2.6, front_m-0.45))."""
 
 
 BASELINE_VLNCE_SYSTEM_PROMPT = """You are a step-by-step Vision-and-Language Navigation (VLN-CE) agent in a continuous 3D indoor home.
@@ -139,6 +152,8 @@ class S2CloudClient:
         extra_headers: Optional[Dict[str, str]] = None,
         vision_only_mode: bool = False,
         vlnce_language_only: bool = False,
+        use_foveated_mosaic: bool = False,
+        enable_episodic_stop_gate: bool = False,
         use_json_response_format: bool = True,
         input_price_per_m: float = 0.0,
         output_price_per_m: float = 0.0,
@@ -158,6 +173,8 @@ class S2CloudClient:
         self.extra_headers = extra_headers or {}
         self.vision_only_mode = vision_only_mode
         self.vlnce_language_only = vlnce_language_only
+        self.use_foveated_mosaic = use_foveated_mosaic
+        self.enable_episodic_stop_gate = enable_episodic_stop_gate
         self.use_json_response_format = use_json_response_format
         self.input_price_per_m = input_price_per_m
         self.output_price_per_m = output_price_per_m
@@ -179,7 +196,11 @@ class S2CloudClient:
         t0 = time.monotonic()
 
         if self.vlnce_language_only:
-            sys_prompt = BIOMIMETIC_VLNCE_SYSTEM_PROMPT
+            sys_prompt = (
+                BIOMIMETIC_VLNCE_EPISODIC_STOP_PROMPT
+                if self.enable_episodic_stop_gate
+                else BIOMIMETIC_VLNCE_SYSTEM_PROMPT
+            )
         elif self.vision_only_mode:
             sys_prompt = BIOMIMETIC_VISUAL_SYSTEM_PROMPT
         else:
@@ -191,11 +212,15 @@ class S2CloudClient:
         # Assemble image list: [(b64, w, h, label)]
         images: List[Tuple[str, int, int, str]] = []
         if use_foveated_images:
-            pw, ph = obs.peripheral_resolution or [112, 112]
-            images.append((obs.peripheral_b64, pw, ph, "peripheral_view"))
-            fw, fh = obs.fovea_resolution or [224, 224]
-            for idx, crop in enumerate(obs.fovea_crops):
-                images.append((crop.image_b64, fw, fh, f"fovea_roi_{idx+1}_{crop.label}"))
+            if self.use_foveated_mosaic:
+                mb64, mw, mh = build_foveated_mosaic(obs)
+                images.append((mb64, mw, mh, "foveated_retinal_mosaic"))
+            else:
+                pw, ph = obs.peripheral_resolution or [112, 112]
+                images.append((obs.peripheral_b64, pw, ph, "peripheral_view"))
+                fw, fh = obs.fovea_resolution or [224, 224]
+                for idx, crop in enumerate(obs.fovea_crops):
+                    images.append((crop.image_b64, fw, fh, f"fovea_roi_{idx+1}_{crop.label}"))
         if extra_images_b64:
             for idx, (b64, w, h) in enumerate(extra_images_b64):
                 images.append((b64, w, h, f"frame_{idx+1}"))
@@ -478,6 +503,27 @@ class S2CloudClient:
                     target_disp = 0.0
                     trig = "ANGLE_REACHED"
 
+                is_done = bool(data.get("is_task_complete", False))
+                if self.enable_episodic_stop_gate:
+                    rem_goal = str(data.get("remaining_goal", "")).strip().upper()
+                    try:
+                        arr_conf = float(data.get("arrival_confidence", 0.0))
+                    except (TypeError, ValueError):
+                        arr_conf = 0.0
+                    # Trigger STOP when S2's episodic checklist confirms goal arrival (after >=2 calls)
+                    if self._call_counter >= 3 and (
+                        rem_goal in {"NONE", "DONE", "COMPLETE", "COMPLETED", "ARRIVED"}
+                        or arr_conf >= 0.78
+                    ):
+                        skill_type = "STOP"
+                        is_done = True
+                    clauses_done = str(data.get("clauses_done", "")).strip()
+                    raw_summary = str(data.get("progress_summary") or f"{skill_type}").strip()
+                    if clauses_done:
+                        raw_summary = f"[done:{clauses_done[:45]}|rem:{rem_goal[:30]}] {raw_summary}"
+                else:
+                    raw_summary = str(data.get("progress_summary") or f"Executing {skill_type} after {event.reason}")
+
                 cmd = PredictiveSkillCommand(
                     skill_id=str(data.get("skill_id") or f"sk_{uuid.uuid4().hex[:6]}"),
                     skill_type=skill_type,
@@ -488,8 +534,8 @@ class S2CloudClient:
                         trigger_condition=trig,
                         timeout_sec=round(timeout_s, 1),
                     ),
-                    progress_summary=str(data.get("progress_summary") or f"Executing {skill_type} after {event.reason}")[:140],
-                    is_task_complete=bool(data.get("is_task_complete", False)),
+                    progress_summary=raw_summary[:140],
+                    is_task_complete=is_done or (skill_type == "STOP"),
                 )
                 return cmd, False
             except Exception:  # noqa: BLE001

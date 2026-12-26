@@ -91,3 +91,55 @@ def test_memory_bounds_over_50_steps() -> None:
     )
     # Confirm low-surprise routine events were actually forgotten
     assert mem.stats["forgotten_events"] >= 25
+
+
+def test_surprise_forgetting_vs_fifo_landmark_recall() -> None:
+    """Surprise-driven active forgetting must retain early landmarks & origin unlike FIFO."""
+    mem_surp = BiomimeticMemoryManager(
+        working_memory_capacity=3,
+        episodic_max_nodes=8,
+        episodic_surprise_threshold=0.6,
+        forgetting_policy="surprise",
+    )
+    mem_fifo = BiomimeticMemoryManager(
+        working_memory_capacity=3,
+        episodic_max_nodes=8,
+        episodic_surprise_threshold=0.6,
+        forgetting_policy="fifo",
+    )
+    key_steps = {1, 5, 12, 20, 31}
+    for step in range(1, 41):
+        obs = _dummy_obs(step)
+        is_key = step in key_steps
+        evt = WakeupEvent(
+            reason="TOPOLOGY_CHANGE" if is_key else "SKILL_COMPLETED",
+            surprise_score=0.90 if is_key else 0.20,
+            error_details=f"Step {step}",
+            actual_displacement_m=1.0,
+            timestamp=float(step),
+            pose=obs.pose,
+        )
+        cmd = PredictiveSkillCommand(
+            skill_id=f"sk_{step}",
+            skill_type="FOLLOW_CORRIDOR",
+            params={"speed": 0.5},
+            expected_outcome=ExpectedOutcome(
+                target_displacement_m=1.0,
+                expected_front_clearance_m=1.5,
+                trigger_condition="DISTANCE_REACHED",
+                timeout_sec=5.0,
+            ),
+            progress_summary=f"Landmark {step}" if is_key else f"Corridor {step}",
+            is_task_complete=False,
+        )
+        mem_surp.record_transition(evt, cmd, obs.pose)
+        mem_fifo.record_transition(evt, cmd, obs.pose)
+
+    surp_steps = {n.step for n in mem_surp.episodic_nodes}
+    fifo_steps = {n.step for n in mem_fifo.episodic_nodes}
+
+    assert key_steps.issubset(surp_steps), f"Surprise policy missed key landmarks: {key_steps - surp_steps}"
+    assert 1 in surp_steps and 1 not in fifo_steps
+    assert len(key_steps & surp_steps) > len(key_steps & fifo_steps)
+    assert mem_surp.stats["forgotten_events"] == 40 - len(key_steps)
+

@@ -8,7 +8,11 @@ import numpy as np
 from PIL import Image
 
 from biomimetic_vln.adapters.mock_sim_robot import MockSimRobot
-from biomimetic_vln.core.foveated_vision import FoveatedVisionProcessor
+from biomimetic_vln.core.foveated_vision import (
+    FoveatedVisionProcessor,
+    build_foveated_mosaic,
+    estimate_vit_tokens,
+)
 
 
 def test_foveated_vision_720p_and_1080p_compression() -> None:
@@ -74,3 +78,25 @@ def test_doorway_and_target_roi_detection() -> None:
     assert len(obs.fovea_crops) >= 1
     assert len(obs.fovea_crops) <= 2
     assert set(obs.local_obstacle_map.keys()) == {"front_m", "left_m", "right_m"}
+
+
+def test_unified_foveated_retinal_mosaic() -> None:
+    """Unified single-canvas Foveated Retinal Mosaic must emit one 336x224 image (96 ViT tokens)."""
+    processor = FoveatedVisionProcessor()
+    sim = MockSimRobot(width=640, height=480)
+    sim.reset(x=7.5, y=-0.4, yaw=-1.57)
+    rgb, depth = sim.get_rgbd()
+    obs = processor.process(rgb=rgb, depth=depth, pose=sim.get_pose(), timestamp=4.0)
+
+    mosaic_b64, w, h = build_foveated_mosaic(obs, canvas_size=(336, 224))
+    assert (w, h) == (336, 224)
+    mosaic_img = Image.open(io.BytesIO(base64.b64decode(mosaic_b64)))
+    assert mosaic_img.size == (336, 224)
+
+    mosaic_tokens = estimate_vit_tokens(336, 224)
+    vga_tokens = estimate_vit_tokens(640, 480)
+    hd_tokens = estimate_vit_tokens(1280, 720)
+    assert mosaic_tokens == 96
+    assert 1.0 - mosaic_tokens / vga_tokens >= 0.76
+    assert 1.0 - mosaic_tokens / hd_tokens >= 0.91
+

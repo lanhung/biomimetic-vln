@@ -155,7 +155,10 @@ class AsyncBiomimeticOrchestrator:
             last_obs_ref[0] = obs
 
             if self.use_bounded_memory:
-                ctx = self.memory.build_prompt_context(instruction, current_event=evt, current_obs=obs)
+                traveled = getattr(self.robot, "get_path_length", lambda: 0.0)()
+                ctx = self.memory.build_prompt_context(
+                    instruction, current_event=evt, current_obs=obs, path_length_m=float(traveled)
+                )
             else:
                 unbounded_text_log.append(
                     f"[Step {len(unbounded_text_log)+1}] pose=({pose['x']:.2f},{pose['y']:.2f},{pose['yaw']:.2f}) "

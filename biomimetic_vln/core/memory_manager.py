@@ -58,12 +58,16 @@ class BiomimeticMemoryManager:
         episodic_surprise_threshold: float = 0.6,
         max_prompt_chars: int = 2800,
         max_summary_chars: int = 120,
+        forgetting_policy: str = "surprise",
+        uniform_stride: int = 4,
     ) -> None:
         self.working_memory_capacity = working_memory_capacity
         self.episodic_max_nodes = episodic_max_nodes
         self.episodic_surprise_threshold = episodic_surprise_threshold
         self.max_prompt_chars = max_prompt_chars
         self.max_summary_chars = max_summary_chars
+        self.forgetting_policy = forgetting_policy  # "surprise" | "fifo" | "uniform" | "unbounded"
+        self.uniform_stride = max(1, uniform_stride)
 
         # Tier 1: Ephemeral sensory slot (strictly <= 1 active observation frame)
         self._current_observation: Optional[FoveatedObservation] = None
@@ -98,7 +102,7 @@ class BiomimeticMemoryManager:
     ) -> bool:
         """Record an S1->S2 wakeup and S2 response into Working Memory and selectively into Episodic Memory.
 
-        Returns True if the event crossed the surprise/topology gate and was committed to Episodic Memory.
+        Returns True if the event crossed the active forgetting gate and was committed to Episodic Memory.
         """
         self._step_counter += 1
         self._total_events_seen += 1
@@ -124,11 +128,19 @@ class BiomimeticMemoryManager:
             )
         )
 
-        # Tier 3: Surprise-driven gating for Episodic Memory
-        should_commit = (
-            event.surprise_score > self.episodic_surprise_threshold
-            or event.reason == "TOPOLOGY_CHANGE"
-        )
+        # Tier 3: Active forgetting / selective consolidation gate
+        if self.forgetting_policy == "fifo":
+            should_commit = True
+        elif self.forgetting_policy == "uniform":
+            should_commit = (self._step_counter == 1) or (self._step_counter % self.uniform_stride == 0)
+        elif self.forgetting_policy == "unbounded":
+            should_commit = True
+        else:  # "surprise" (biomimetic default)
+            should_commit = (
+                event.surprise_score > self.episodic_surprise_threshold
+                or event.reason == "TOPOLOGY_CHANGE"
+            )
+
         if not should_commit:
             self._forgotten_events += 1
             return False
@@ -146,16 +158,19 @@ class BiomimeticMemoryManager:
         )
         self._episodic_nodes.append(node)
 
-        # Bounded forgetting: if episodic capacity exceeded, evict the lowest-surprise non-initial node
-        if len(self._episodic_nodes) > self.episodic_max_nodes:
-            # Preserve node 0 (origin anchor) and newest node; evict minimum-surprise intermediate node
-            evict_idx = 1
-            min_s = float("inf")
-            for i in range(1, len(self._episodic_nodes) - 1):
-                if self._episodic_nodes[i].surprise_score < min_s:
-                    min_s = self._episodic_nodes[i].surprise_score
-                    evict_idx = i
-            self._episodic_nodes.pop(evict_idx)
+        # Bounded forgetting on capacity overflow
+        if self.forgetting_policy != "unbounded" and len(self._episodic_nodes) > self.episodic_max_nodes:
+            if self.forgetting_policy in ("fifo", "uniform"):
+                self._episodic_nodes.pop(0)
+            else:
+                # Biomimetic: preserve origin anchor (0) and newest node; evict min-surprise intermediate
+                evict_idx = 1
+                min_s = float("inf")
+                for i in range(1, len(self._episodic_nodes) - 1):
+                    if self._episodic_nodes[i].surprise_score < min_s:
+                        min_s = self._episodic_nodes[i].surprise_score
+                        evict_idx = i
+                self._episodic_nodes.pop(evict_idx)
             self._forgotten_events += 1
 
         return True
@@ -165,13 +180,17 @@ class BiomimeticMemoryManager:
         instruction: str,
         current_event: Optional[WakeupEvent] = None,
         current_obs: Optional[FoveatedObservation] = None,
+        path_length_m: Optional[float] = None,
     ) -> str:
         """Build strictly O(1)-bounded text prompt context for S2 VLM."""
         obs = current_obs or self._current_observation
 
+        step_line = f"STEP: {self._step_counter} | EPISODIC_NODES: {len(self._episodic_nodes)}/{self.episodic_max_nodes}"
+        if path_length_m is not None:
+            step_line += f" | PATH_TRAVELED: {path_length_m:.1f}m"
         lines: List[str] = [
             f"TASK INSTRUCTION: {self._truncate(instruction, 240)}",
-            f"STEP: {self._step_counter} | EPISODIC_NODES: {len(self._episodic_nodes)}/{self.episodic_max_nodes}",
+            step_line,
         ]
 
         if obs is not None:

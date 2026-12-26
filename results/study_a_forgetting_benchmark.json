@@ -1,0 +1,102 @@
+{
+  "n_trials": 200,
+  "horizon": 50,
+  "n_landmarks": 8,
+  "policies": {
+    "Unbounded (No Forgetting)": {
+      "landmark_recall_pct": 100.0,
+      "landmark_recall_std": 0.0,
+      "top_surprise_recall_pct": 100.0,
+      "origin_retained_pct": 100.0,
+      "forgetting_rate_pct": 0.0,
+      "tokens_step5": 2345.3,
+      "tokens_step50": 21851.6,
+      "growth_50_over_5": 9.32,
+      "episodic_nodes_step50": 50.0
+    },
+    "Naive FIFO Forgetting": {
+      "landmark_recall_pct": 18.88,
+      "landmark_recall_std": 12.56,
+      "top_surprise_recall_pct": 18.88,
+      "origin_retained_pct": 0.0,
+      "forgetting_rate_pct": 76.0,
+      "tokens_step5": 371.9,
+      "tokens_step50": 509.5,
+      "growth_50_over_5": 1.37,
+      "episodic_nodes_step50": 12.0
+    },
+    "Uniform Subsampling (k=4)": {
+      "landmark_recall_pct": 23.12,
+      "landmark_recall_std": 13.1,
+      "top_surprise_recall_pct": 23.12,
+      "origin_retained_pct": 0.0,
+      "forgetting_rate_pct": 76.0,
+      "tokens_step5": 315.9,
+      "tokens_step50": 507.8,
+      "growth_50_over_5": 1.61,
+      "episodic_nodes_step50": 12.0
+    },
+    "Surprise-Driven Forgetting (Ours)": {
+      "landmark_recall_pct": 100.0,
+      "landmark_recall_std": 0.0,
+      "top_surprise_recall_pct": 100.0,
+      "origin_retained_pct": 100.0,
+      "forgetting_rate_pct": 84.0,
+      "tokens_step5": 308.9,
+      "tokens_step50": 453.1,
+      "growth_50_over_5": 1.47,
+      "episodic_nodes_step50": 8.0
+    }
+  },
+  "overflow_16_landmarks": {
+    "n_trials": 200,
+    "horizon": 50,
+    "n_landmarks": 16,
+    "policies": {
+      "Unbounded (No Forgetting)": {
+        "landmark_recall_pct": 100.0,
+        "landmark_recall_std": 0.0,
+        "top_surprise_recall_pct": 100.0,
+        "origin_retained_pct": 100.0,
+        "forgetting_rate_pct": 0.0,
+        "tokens_step5": 2349.5,
+        "tokens_step50": 21881.2,
+        "growth_50_over_5": 9.31,
+        "episodic_nodes_step50": 50.0
+      },
+      "Naive FIFO Forgetting": {
+        "landmark_recall_pct": 21.03,
+        "landmark_recall_std": 8.22,
+        "top_surprise_recall_pct": 19.29,
+        "origin_retained_pct": 0.0,
+        "forgetting_rate_pct": 76.0,
+        "tokens_step5": 375.1,
+        "tokens_step50": 516.9,
+        "growth_50_over_5": 1.38,
+        "episodic_nodes_step50": 12.0
+      },
+      "Uniform Subsampling (k=4)": {
+        "landmark_recall_pct": 23.81,
+        "landmark_recall_std": 8.74,
+        "top_surprise_recall_pct": 23.08,
+        "origin_retained_pct": 0.0,
+        "forgetting_rate_pct": 76.0,
+        "tokens_step5": 318.4,
+        "tokens_step50": 515.5,
+        "growth_50_over_5": 1.62,
+        "episodic_nodes_step50": 12.0
+      },
+      "Surprise-Driven Forgetting (Ours)": {
+        "landmark_recall_pct": 75.0,
+        "landmark_recall_std": 0.0,
+        "top_surprise_recall_pct": 97.08,
+        "origin_retained_pct": 100.0,
+        "forgetting_rate_pct": 76.0,
+        "tokens_step5": 319.7,
+        "tokens_step50": 544.8,
+        "growth_50_over_5": 1.7,
+        "episodic_nodes_step50": 12.0
+      }
+    }
+  }
+}

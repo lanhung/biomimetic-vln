@@ -1,0 +1,90 @@
+{
+  "DeepSeek-V4.1-Flash": {
+    "text_only": {
+      "prompt_tokens": 7,
+      "vision_tokens": 0
+    },
+    "mosaic_336x224": {
+      "prompt_tokens": 196,
+      "vision_tokens": 189
+    },
+    "vga_640x480": {
+      "prompt_tokens": 213,
+      "vision_tokens": 206
+    },
+    "hd_720p": {
+      "prompt_tokens": 585,
+      "vision_tokens": 578
+    },
+    "fovea_3img": {
+      "prompt_tokens": 562,
+      "vision_tokens": 555
+    }
+  },
+  "GLM-5.3-Flash": {
+    "text_only": {
+      "prompt_tokens": 15,
+      "vision_tokens": 0
+    },
+    "mosaic_336x224": {
+      "prompt_tokens": 113,
+      "vision_tokens": 98
+    },
+    "vga_640x480": {
+      "prompt_tokens": 431,
+      "vision_tokens": 416
+    },
+    "hd_720p": {
+      "prompt_tokens": 1213,
+      "vision_tokens": 1198
+    },
+    "fovea_3img": {
+      "prompt_tokens": 165,
+      "vision_tokens": 150
+    }
+  },
+  "Qwen3-VL-8B": {
+    "text_only": {
+      "prompt_tokens": 11,
+      "vision_tokens": 0
+    },
+    "mosaic_336x224": {
+      "prompt_tokens": 83,
+      "vision_tokens": 72
+    },
+    "vga_640x480": {
+      "prompt_tokens": 313,
+      "vision_tokens": 302
+    },
+    "hd_720p": {
+      "prompt_tokens": 893,
+      "vision_tokens": 882
+    },
+    "fovea_3img": {
+      "prompt_tokens": 209,
+      "vision_tokens": 198
+    }
+  },
+  "Claude-Sonnet-5.6": {
+    "text_only": {
+      "prompt_tokens": 13,
+      "vision_tokens": 0
+    },
+    "mosaic_336x224": {
+      "prompt_tokens": 112,
+      "vision_tokens": 99
+    },
+    "vga_640x480": {
+      "prompt_tokens": 430,
+      "vision_tokens": 417
+    },
+    "hd_720p": {
+      "prompt_tokens": 1212,
+      "vision_tokens": 1199
+    },
+    "fovea_3img": {
+      "prompt_tokens": 166,
+      "vision_tokens": 153
+    }
+  }
+}

@@ -56,6 +56,60 @@ def estimate_vit_tokens(width: int, height: int, patch_size: int = 14, merge_fac
     return grid_w * grid_h
 
 
+def build_foveated_mosaic(
+    obs: FoveatedObservation,
+    canvas_size: Tuple[int, int] = (336, 224),
+    quality: int = 82,
+) -> Tuple[str, int, int]:
+    """Composite peripheral panorama + Top-2 foveal saccade crops into ONE unified retinal canvas.
+
+    Eliminates per-image cloud API tile overhead (1 image instead of 3) while drawing matching
+    color-coded saccade boxes on the peripheral view so S2 preserves exact spatial correspondence.
+    Default 336x224 = 75,264 px (96 dynamic-ViT tokens: -76.8% vs VGA, -92.0% vs 720p).
+    """
+    from PIL import ImageDraw
+
+    cw, ch = canvas_size
+    left_w = cw // 2
+    right_w = cw - left_w
+    canvas = Image.new("RGB", (cw, ch), (18, 20, 24))
+    draw = ImageDraw.Draw(canvas)
+
+    # Decode and place peripheral global view on the left half
+    periph = Image.open(io.BytesIO(base64.b64decode(obs.peripheral_b64))).convert("RGB")
+    periph_resized = periph.resize((left_w, ch), Image.Resampling.BILINEAR)
+    canvas.paste(periph_resized, (0, 0))
+
+    colors = [(0, 220, 255), (255, 190, 0)]  # ROI-1 cyan, ROI-2 amber
+    crops = obs.fovea_crops[:2]
+    n_crops = len(crops)
+
+    for idx, crop in enumerate(crops):
+        col = colors[idx % len(colors)]
+        # Draw saccade box on peripheral view (left half)
+        x1 = int(round(crop.bbox_norm[0] * left_w))
+        y1 = int(round(crop.bbox_norm[1] * ch))
+        x2 = int(round(crop.bbox_norm[2] * left_w))
+        y2 = int(round(crop.bbox_norm[3] * ch))
+        draw.rectangle([x1, y1, max(x1 + 2, x2), max(y1 + 2, y2)], outline=col, width=2)
+
+        # Decode and paste high-res foveal saccade crop on the right half
+        slot_h = ch // max(1, n_crops)
+        y_off = idx * slot_h
+        h_box = slot_h if idx < n_crops - 1 else (ch - y_off)
+        crop_img = Image.open(io.BytesIO(base64.b64decode(crop.image_b64))).convert("RGB")
+        crop_resized = crop_img.resize((right_w, h_box), Image.Resampling.BILINEAR)
+        canvas.paste(crop_resized, (left_w, y_off))
+        draw.rectangle([left_w, y_off, cw - 1, y_off + h_box - 1], outline=col, width=2)
+
+    # Thin divider between peripheral field and foveal saccades
+    draw.line([(left_w, 0), (left_w, ch)], fill=(230, 230, 230), width=1)
+
+    buf = io.BytesIO()
+    canvas.save(buf, format="JPEG", quality=quality)
+    return base64.b64encode(buf.getvalue()).decode("ascii"), cw, ch
+
+
 class FoveatedVisionProcessor:
     """Compresses raw high-res RGB-D into a FoveatedObservation packet for S2."""
 
