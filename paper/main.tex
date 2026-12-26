@@ -4,6 +4,7 @@
 \usepackage{times}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{graphicx}
+\graphicspath{{figures/}{../figures/}}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
@@ -271,7 +272,7 @@ No Lookahead ($\alpha{=}1.0$) & 9.09 & 9.16 & \textbf{9.12} & 9.12 & 0.0\% \\
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{../figures/fig2_stochastic_scheduler.pdf}
+\includegraphics[width=0.98\textwidth]{fig2_stochastic_scheduler.pdf}
 \caption{\textbf{Empirical Verification of Theorems~\ref{thm:newsvendor} and~\ref{thm:regret} (50--80 Seeds, Shaded 95\% CIs).} (a)~Excess risk $\mathcal{J}-\mathcal{J}^*$ vs.\ mean cloud latency at moderate clutter ($\mu{=}0.12$): aggressive fixed thresholds blow up at fast cloud latencies due to staleness and preemption, whereas \textsc{Adaptive $\alpha^*$} stays uniformly near zero. (b)~Across all 15 $(L, \mu)$ regimes, \textsc{Adaptive $\alpha^*$} automatically shifts from aggressive ($\bar{\alpha}{=}0.31$ at $\mu{=}0.02$) to conservative ($\bar{\alpha}{=}0.97$ at $\mu{=}0.35$), matching the Hindsight Oracle. (c)~Under abrupt non-stationary shifts ($2\,\text{s} \to 12\,\text{s} \to 5\,\text{s}$), \textsc{Adaptive $\alpha^*$} achieves $2.4$--$2.5\times$ lower average excess regret ($0.39\,\text{s}$ vs.\ $0.94$--$0.99\,\text{s}$) and vanishes to $0.057\,\text{s}$ under stationary latency.}
 \label{fig:scheduler}
 \end{figure*}
@@ -315,7 +316,7 @@ Table~\ref{tab:multimodel} and Figure~\ref{fig:pareto} report the full paired co
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.99\textwidth]{../figures/fig3_multimodel_pareto_scaling.pdf}
+\includegraphics[width=0.99\textwidth]{fig3_multimodel_pareto_scaling.pdf}
 \caption{\textbf{10-Model Real-3D Embodied Scaling and Cost--SPL Pareto Frontier ($n{=}100$ Paired Episodes, Pure Visual Compass).} (a)~Arrows show the paired Baseline $\to$ Ours shift: \textsc{S2--S1--S0} moves every model up and left (higher SPL, lower cost), while fast Chinese open-weight models (\textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}) occupy the Pareto-optimal frontier at $\$0.0016$--$\$0.0019$/ep. (b)~All 10/10 models achieve higher SR under \textsc{S2--S1--S0} ($28.0\% \to 59.0\%$, $p{=}0.0001$). (c)~Simultaneous locomotion duty cycle increases and $13\%$--$47\%$ token reductions across open-weight and frontier models.}
 \label{fig:pareto}
 \end{figure*}
@@ -357,7 +358,7 @@ w/o Foveated Vision$^*$ & 70.0 & 0.700 & 7.8 & \textbf{11,169}$^*$ & 23.0 & 64.8
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{../figures/fig4_sixway_ablations.pdf}
+\includegraphics[width=0.98\textwidth]{fig4_sixway_ablations.pdf}
 \caption{\textbf{6-Way Controlled Component Ablation on \textsc{DeepSeek-V4.1-Flash} ($n{=}10$ Real 3D Habitat Scans, 60 Runs).} Removing Bounded Memory bloats tokens by $+35.3\%$ (peak prompt $+42.4\%$); disabling Async Execution drops duty cycle by $-10.3$\,pts; replacing Adaptive $\alpha^*$ with Fixed $\alpha{=}0.45$ degrades SPL ($0.700 \to 0.668$), increases calls ($7.6 \to 8.7$), and slows completion ($21.5\,\text{s} \to 24.0\,\text{s}$).}
 \label{fig:ablation6}
 \end{figure*}
@@ -410,7 +411,7 @@ Pooled ($n{=}30$) & Base$\to$Ours & 16.7$\to$\textbf{23.3} & .167$\to$\textbf{.2
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{../figures/fig5_r2rce_hm3d_generalization.pdf}
+\includegraphics[width=0.98\textwidth]{fig5_r2rce_hm3d_generalization.pdf}
 \caption{\textbf{Generalization across 15 additional Matterport3D and HM3D buildings (266 runs).} Left: official R2R-CE v1.3 language-only navigation on \texttt{17DRP5sb8fy} ($n{=}96$) and all 11 licensed \texttt{val\_unseen} houses ($n{=}110$). Middle: three unseen HM3D v0.2 houses ($n{=}60$). Right: active locomotion duty cycle across all 4 suites (18 real 3D buildings, $n{=}466$ paired runs).}
 \label{fig:vlnce}
 \end{figure*}
@@ -449,7 +450,7 @@ Table~\ref{tab:scaling} and Figure~\ref{fig:scaling} confirm our edge scaling gu
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{../figures/fig2_vlm_scaling_memory.pdf}
+\includegraphics[width=0.98\textwidth]{fig2_vlm_scaling_memory.pdf}
 \caption{\textbf{Dynamic-ViT Scaling and 50-Step $O(1)$ Memory Verification.} (a)~Foveated encoding cuts live 720p prefill latency by $2.88\times$ (\textsc{Qwen2.5-VL-3B}) and $2.23\times$ (\textsc{Qwen3-VL-2B}). (b)~Appending $H{=}1\dots 8$ frames inflates prompt tokens linearly ($+246\,\text{tok/frame}$). (c)~Over 50 steps, surprise-gated memory plateaus strictly at $<800\,\text{tokens}$ ($O(1)$, $\le 1$ image frame) vs.\ $>61{,}000$ tokens for unbounded history.}
 \label{fig:scaling}
 \end{figure*}
@@ -491,14 +492,14 @@ Figures~\ref{fig:fovea_qual} and~\ref{fig:topdown} illustrate live edge foveated
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{../figures/fig1_foveated_examples.pdf}
+\includegraphics[width=0.95\textwidth]{fig1_foveated_examples.pdf}
 \caption{\textbf{Live Edge Foveated Visual Encoding on Real 3D Photogrammetry Scans.} Top: \texttt{apartment\_1} doorway; Bottom: \texttt{skokloster-castle} hall. Edge depth-discontinuity and saliency proposals extract Top-2 openings/landmarks at $224{\times}224$ while preserving global layout at $112{\times}112$.}
 \label{fig:fovea_qual}
 \end{figure*}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.94\textwidth]{../figures/fig6_trajectories_topdown.pdf}
+\includegraphics[width=0.94\textwidth]{fig6_trajectories_topdown.pdf}
 \caption{\textbf{Top-Down Habitat NavMesh Trajectories Under Pure Visual Compass Navigation (No Waypoint Oracle).} Left: \texttt{apartment\_1\_ep01} (\textsc{GLM-5.3-Flash}, $\$0.0015$); Right: \texttt{skokloster-castle\_ep03} (\textsc{Claude Opus 5.6}, $\$0.174$). Synchronous baselines fail $3.0$--$3.3\,\text{m}$ short, while \textsc{S2--S1--S0 + Adaptive $\alpha^*$} reaches both goals cleanly ($\text{SPL}=1.00$) with sparse surprise-gated episodic anchors (yellow diamonds).}
 \label{fig:topdown}
 \end{figure*}

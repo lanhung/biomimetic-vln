@@ -5,7 +5,7 @@
 [![Paper](https://img.shields.io/badge/paper-ICML--Ready%20PDF%20(14%20pages)-red)](paper/main.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Official implementation, reproducible real-3D photogrammetry benchmark suite (**506 live cloud episodes across 18 scanned buildings**: Habitat, official R2R-CE v1.3 including all 11 licensed Matterport3D `val_unseen` houses, and unseen HM3D v0.2), ROS 2 physical-robot deployment kit, supplementary HUD video ([`media/biomimetic_vln_supp_demo.mp4`](media/biomimetic_vln_supp_demo.mp4)), and conference manuscript ([`paper/main.pdf`](paper/main.pdf)) for **Biomimetic S2–S1–S0 with Risk-Aware Adaptive Lookahead Scheduling ($\alpha^*$)**.
+Official implementation, reproducible real-3D photogrammetry benchmark suite (**506 live cloud episodes across 18 scanned buildings**: Habitat, official R2R-CE v1.3 including all 11 licensed Matterport3D `val_unseen` houses, and unseen HM3D v0.2), ROS 2 physical-robot deployment kit, supplementary HUD video ([`media/biomimetic_vln_supp_demo.mp4`](media/biomimetic_vln_supp_demo.mp4)), compiled manuscript ([`paper/main.pdf`](paper/main.pdf)), and **one-click Overleaf LaTeX package** ([`paper/overleaf_biomimetic_vln.zip`](paper/overleaf_biomimetic_vln.zip)) for **Biomimetic S2–S1–S0 with Risk-Aware Adaptive Lookahead Scheduling ($\alpha^*$)**.
 
 ---
 
