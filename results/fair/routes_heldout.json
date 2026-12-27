@@ -1,0 +1,2004 @@
+{
+ "episodes": [
+  {
+   "episode_id": "castle_test146",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2034,
+   "start_pose": {
+    "x": 4.0406,
+    "y": -16.1864,
+    "yaw": -1.1462
+   },
+   "goal_xy": [
+    -4.088,
+    -11.0057
+   ],
+   "geodesic_distance_m": 10.755,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test87",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.3065,
+   "start_pose": {
+    "x": -6.7492,
+    "y": -4.6953,
+    "yaw": -1.7349
+   },
+   "goal_xy": [
+    2.4596,
+    -7.0183
+   ],
+   "geodesic_distance_m": 11.663,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test60",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -7.2223,
+    "y": -16.6271,
+    "yaw": 2.5461
+   },
+   "goal_xy": [
+    2.3295,
+    -20.4571
+   ],
+   "geodesic_distance_m": 11.662,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test70",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.039,
+   "start_pose": {
+    "x": -7.4549,
+    "y": -14.4799,
+    "yaw": -2.1188
+   },
+   "goal_xy": [
+    -5.0415,
+    -19.3267
+   ],
+   "geodesic_distance_m": 5.961,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test47",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1992,
+   "start_pose": {
+    "x": 0.3311,
+    "y": -17.6045,
+    "yaw": 2.7381
+   },
+   "goal_xy": [
+    -2.8244,
+    -9.5883
+   ],
+   "geodesic_distance_m": 8.994,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test139",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2046,
+   "start_pose": {
+    "x": -0.6804,
+    "y": -24.2301,
+    "yaw": -1.7747
+   },
+   "goal_xy": [
+    -5.0223,
+    -6.9454
+   ],
+   "geodesic_distance_m": 19.8,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test18",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2224,
+   "start_pose": {
+    "x": -1.9541,
+    "y": -16.4335,
+    "yaw": 3.0292
+   },
+   "goal_xy": [
+    2.215,
+    -8.4125
+   ],
+   "geodesic_distance_m": 9.854,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test99",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0235,
+   "start_pose": {
+    "x": 6.335,
+    "y": -22.8199,
+    "yaw": 0.755
+   },
+   "goal_xy": [
+    -4.3609,
+    -21.2119
+   ],
+   "geodesic_distance_m": 12.204,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test78",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.124,
+   "start_pose": {
+    "x": 0.1312,
+    "y": -9.8959,
+    "yaw": 1.4819
+   },
+   "goal_xy": [
+    -1.7704,
+    -18.9524
+   ],
+   "geodesic_distance_m": 9.934,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test79",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1311,
+   "start_pose": {
+    "x": -1.2157,
+    "y": -18.2189,
+    "yaw": -2.2865
+   },
+   "goal_xy": [
+    2.6891,
+    -9.3722
+   ],
+   "geodesic_distance_m": 9.743,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test62",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1145,
+   "start_pose": {
+    "x": -5.1827,
+    "y": -20.3833,
+    "yaw": -1.4617
+   },
+   "goal_xy": [
+    -2.8018,
+    -6.279
+   ],
+   "geodesic_distance_m": 14.304,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test68",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": 4.6298,
+    "y": -3.8138,
+    "yaw": -0.7255
+   },
+   "goal_xy": [
+    -6.2897,
+    -6.4779
+   ],
+   "geodesic_distance_m": 12.977,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test137",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 0.5866,
+    "y": -5.1031,
+    "yaw": 2.0934
+   },
+   "goal_xy": [
+    -4.1697,
+    -14.0522
+   ],
+   "geodesic_distance_m": 11.698,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test106",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": 7.0681,
+    "y": -7.9436,
+    "yaw": -1.6602
+   },
+   "goal_xy": [
+    -1.7264,
+    -15.324
+   ],
+   "geodesic_distance_m": 12.724,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test31",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1965,
+   "start_pose": {
+    "x": 0.2867,
+    "y": -17.192,
+    "yaw": -0.4834
+   },
+   "goal_xy": [
+    -3.6024,
+    -6.635
+   ],
+   "geodesic_distance_m": 11.714,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test126",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1983,
+   "start_pose": {
+    "x": -1.6465,
+    "y": -12.572,
+    "yaw": 2.5659
+   },
+   "goal_xy": [
+    0.4593,
+    -16.462
+   ],
+   "geodesic_distance_m": 6.002,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test10",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": 1.0329,
+    "y": -13.6501,
+    "yaw": 0.952
+   },
+   "goal_xy": [
+    -4.3085,
+    -14.1588
+   ],
+   "geodesic_distance_m": 6.125,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test77",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -3.1472,
+    "y": -14.6709,
+    "yaw": 2.2398
+   },
+   "goal_xy": [
+    3.253,
+    -13.3595
+   ],
+   "geodesic_distance_m": 7.311,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test100",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 6.0282,
+    "y": -22.7919,
+    "yaw": 2.7079
+   },
+   "goal_xy": [
+    -4.9842,
+    -18.2116
+   ],
+   "geodesic_distance_m": 13.353,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test48",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0228,
+   "start_pose": {
+    "x": 1.4712,
+    "y": -6.0296,
+    "yaw": 0.8787
+   },
+   "goal_xy": [
+    1.7541,
+    -15.8973
+   ],
+   "geodesic_distance_m": 9.873,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test14",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -6.6215,
+    "y": -17.7334,
+    "yaw": -0.1202
+   },
+   "goal_xy": [
+    5.5466,
+    -7.1552
+   ],
+   "geodesic_distance_m": 18.362,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test90",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2038,
+   "start_pose": {
+    "x": -0.0633,
+    "y": -16.5187,
+    "yaw": 1.808
+   },
+   "goal_xy": [
+    -2.1188,
+    -12.0905
+   ],
+   "geodesic_distance_m": 5.409,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test12",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1706,
+   "start_pose": {
+    "x": -2.2745,
+    "y": -11.8401,
+    "yaw": 2.1243
+   },
+   "goal_xy": [
+    2.6687,
+    -21.8065
+   ],
+   "geodesic_distance_m": 11.444,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test112",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -1.9315,
+    "y": -5.0097,
+    "yaw": 1.1001
+   },
+   "goal_xy": [
+    -6.4525,
+    -4.2404
+   ],
+   "geodesic_distance_m": 5.799,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test17",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2014,
+   "start_pose": {
+    "x": 0.1163,
+    "y": -16.9835,
+    "yaw": -2.2626
+   },
+   "goal_xy": [
+    -4.1249,
+    -6.3247
+   ],
+   "geodesic_distance_m": 11.861,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test19",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -6.9311,
+    "y": -11.487,
+    "yaw": -1.7576
+   },
+   "goal_xy": [
+    -2.1217,
+    -17.2378
+   ],
+   "geodesic_distance_m": 8.609,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test114",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -6.877,
+    "y": -11.4374,
+    "yaw": 1.0656
+   },
+   "goal_xy": [
+    -3.8217,
+    -21.5645
+   ],
+   "geodesic_distance_m": 11.668,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test148",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 0.2547,
+    "y": -5.2952,
+    "yaw": -2.5982
+   },
+   "goal_xy": [
+    -5.329,
+    -7.1349
+   ],
+   "geodesic_distance_m": 6.625,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test71",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -5.3721,
+    "y": -24.4268,
+    "yaw": 1.9208
+   },
+   "goal_xy": [
+    -5.6708,
+    -9.4288
+   ],
+   "geodesic_distance_m": 15.986,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test16",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1427,
+   "start_pose": {
+    "x": -5.9136,
+    "y": -18.8557,
+    "yaw": 1.0666
+   },
+   "goal_xy": [
+    4.2213,
+    -9.7877
+   ],
+   "geodesic_distance_m": 13.971,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test9",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.159,
+   "start_pose": {
+    "x": 2.875,
+    "y": -11.1677,
+    "yaw": 3.0653
+   },
+   "goal_xy": [
+    -2.1872,
+    -15.187
+   ],
+   "geodesic_distance_m": 7.283,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test97",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1644,
+   "start_pose": {
+    "x": 4.1492,
+    "y": -7.5133,
+    "yaw": -2.5418
+   },
+   "goal_xy": [
+    5.8295,
+    -20.8887
+   ],
+   "geodesic_distance_m": 13.552,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test125",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -0.359,
+    "y": -4.6069,
+    "yaw": 0.7093
+   },
+   "goal_xy": [
+    6.395,
+    -23.0762
+   ],
+   "geodesic_distance_m": 19.884,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test122",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": 0.5593,
+    "y": -15.3412,
+    "yaw": 2.548
+   },
+   "goal_xy": [
+    -2.593,
+    -11.5815
+   ],
+   "geodesic_distance_m": 6.098,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test124",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 4.0801,
+    "y": -23.8569,
+    "yaw": 1.4996
+   },
+   "goal_xy": [
+    -2.6823,
+    -19.3233
+   ],
+   "geodesic_distance_m": 9.261,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test38",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -7.4372,
+    "y": -11.0232,
+    "yaw": -0.0946
+   },
+   "goal_xy": [
+    -5.0054,
+    -13.9891
+   ],
+   "geodesic_distance_m": 4.324,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test5",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0123,
+   "start_pose": {
+    "x": -1.1806,
+    "y": -22.6494,
+    "yaw": 0.9852
+   },
+   "goal_xy": [
+    -5.3965,
+    -8.1133
+   ],
+   "geodesic_distance_m": 15.135,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test128",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -4.4736,
+    "y": -22.588,
+    "yaw": 0.9241
+   },
+   "goal_xy": [
+    4.522,
+    -23.3269
+   ],
+   "geodesic_distance_m": 9.637,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test104",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -4.8632,
+    "y": -24.2001,
+    "yaw": 0.1673
+   },
+   "goal_xy": [
+    -7.905,
+    -9.385
+   ],
+   "geodesic_distance_m": 16.053,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test51",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1907,
+   "start_pose": {
+    "x": -1.6734,
+    "y": -12.33,
+    "yaw": -0.1805
+   },
+   "goal_xy": [
+    1.8255,
+    -17.9237
+   ],
+   "geodesic_distance_m": 7.562,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test127",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": 6.2464,
+    "y": -12.1616,
+    "yaw": 0.1212
+   },
+   "goal_xy": [
+    5.8573,
+    -20.1798
+   ],
+   "geodesic_distance_m": 9.283,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test50",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1198,
+   "start_pose": {
+    "x": 2.1983,
+    "y": -17.6278,
+    "yaw": -0.1357
+   },
+   "goal_xy": [
+    4.9077,
+    -21.8129
+   ],
+   "geodesic_distance_m": 4.987,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test44",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.187,
+   "start_pose": {
+    "x": -1.1919,
+    "y": -16.2313,
+    "yaw": 1.4497
+   },
+   "goal_xy": [
+    0.1745,
+    -10.4397
+   ],
+   "geodesic_distance_m": 7.014,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test85",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2012,
+   "start_pose": {
+    "x": 4.9111,
+    "y": -11.6289,
+    "yaw": -2.494
+   },
+   "goal_xy": [
+    1.5386,
+    -17.2913
+   ],
+   "geodesic_distance_m": 6.591,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test94",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -5.7743,
+    "y": -24.2432,
+    "yaw": 2.1193
+   },
+   "goal_xy": [
+    -5.3862,
+    -19.6909
+   ],
+   "geodesic_distance_m": 6.257,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test86",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2058,
+   "start_pose": {
+    "x": 5.2694,
+    "y": -6.709,
+    "yaw": -1.7549
+   },
+   "goal_xy": [
+    -1.8486,
+    -15.9987
+   ],
+   "geodesic_distance_m": 12.548,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test129",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1738,
+   "start_pose": {
+    "x": 0.0445,
+    "y": -11.5308,
+    "yaw": -2.9392
+   },
+   "goal_xy": [
+    -2.0933,
+    -20.2076
+   ],
+   "geodesic_distance_m": 9.638,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test144",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 0.2477,
+    "y": -5.6826,
+    "yaw": -2.9597
+   },
+   "goal_xy": [
+    -2.3955,
+    -17.9021
+   ],
+   "geodesic_distance_m": 15.523,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test25",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0923,
+   "start_pose": {
+    "x": 6.5463,
+    "y": -22.9383,
+    "yaw": 1.4298
+   },
+   "goal_xy": [
+    -0.0781,
+    -18.9856
+   ],
+   "geodesic_distance_m": 8.357,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test108",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -2.2133,
+    "y": -13.6199,
+    "yaw": 1.1304
+   },
+   "goal_xy": [
+    2.3222,
+    -14.4105
+   ],
+   "geodesic_distance_m": 5.508,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test95",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 5.9384,
+    "y": -22.519,
+    "yaw": 1.7855
+   },
+   "goal_xy": [
+    -0.2269,
+    -9.4322
+   ],
+   "geodesic_distance_m": 15.232,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test35",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2089,
+   "start_pose": {
+    "x": -0.5341,
+    "y": -12.691,
+    "yaw": -1.9342
+   },
+   "goal_xy": [
+    -0.3312,
+    -21.73
+   ],
+   "geodesic_distance_m": 10.203,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test133",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1812,
+   "start_pose": {
+    "x": -7.231,
+    "y": -18.2345,
+    "yaw": -0.0929
+   },
+   "goal_xy": [
+    3.5431,
+    -11.4761
+   ],
+   "geodesic_distance_m": 14.818,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test33",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -7.2137,
+    "y": -11.2979,
+    "yaw": 1.8094
+   },
+   "goal_xy": [
+    -2.8336,
+    -12.8079
+   ],
+   "geodesic_distance_m": 5.717,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test134",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2099,
+   "start_pose": {
+    "x": -4.3634,
+    "y": -15.0911,
+    "yaw": 2.8494
+   },
+   "goal_xy": [
+    1.942,
+    -13.4412
+   ],
+   "geodesic_distance_m": 7.22,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test109",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0655,
+   "start_pose": {
+    "x": -7.1872,
+    "y": -15.625,
+    "yaw": -1.1256
+   },
+   "goal_xy": [
+    0.3304,
+    -5.4496
+   ],
+   "geodesic_distance_m": 14.819,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test29",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": 0.2683,
+    "y": -4.9642,
+    "yaw": 2.6666
+   },
+   "goal_xy": [
+    -4.6387,
+    -13.9544
+   ],
+   "geodesic_distance_m": 11.4,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test135",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.1277,
+   "start_pose": {
+    "x": 3.1201,
+    "y": -7.4008,
+    "yaw": 1.103
+   },
+   "goal_xy": [
+    -3.7273,
+    -19.5078
+   ],
+   "geodesic_distance_m": 14.341,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test8",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.0099,
+   "start_pose": {
+    "x": -1.6764,
+    "y": -5.4648,
+    "yaw": -2.6644
+   },
+   "goal_xy": [
+    4.5801,
+    -8.5279
+   ],
+   "geodesic_distance_m": 8.041,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "castle_test3",
+   "scene_name": "skokloster-castle",
+   "glb_path": "skokloster-castle.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": 0.2349,
+   "start_pose": {
+    "x": -3.5598,
+    "y": -19.477,
+    "yaw": 2.2168
+   },
+   "goal_xy": [
+    -0.6211,
+    -11.5301
+   ],
+   "geodesic_distance_m": 8.626,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "pointnav-test"
+  },
+  {
+   "episode_id": "apt_s00",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.663,
+    "y": 0.672,
+    "yaw": 0.8064
+   },
+   "goal_xy": [
+    3.64,
+    -4.162
+   ],
+   "geodesic_distance_m": 6.626,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s01",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.494,
+    "y": -6.358,
+    "yaw": 1.0593
+   },
+   "goal_xy": [
+    3.377,
+    -5.528
+   ],
+   "geodesic_distance_m": 5.957,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s02",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 4.306,
+    "y": 2.09,
+    "yaw": -1.3824
+   },
+   "goal_xy": [
+    -0.47,
+    -1.444
+   ],
+   "geodesic_distance_m": 6.918,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s03",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.832,
+    "y": 2.14,
+    "yaw": 0.3441
+   },
+   "goal_xy": [
+    4.715,
+    2.147
+   ],
+   "geodesic_distance_m": 3.891,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s04",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 2.486,
+    "y": -4.781,
+    "yaw": 0.101
+   },
+   "goal_xy": [
+    5.718,
+    -3.235
+   ],
+   "geodesic_distance_m": 4.175,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s05",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 2.568,
+    "y": -2.387,
+    "yaw": -0.9107
+   },
+   "goal_xy": [
+    5.512,
+    -5.82
+   ],
+   "geodesic_distance_m": 5.671,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s06",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.998,
+    "y": -2.814,
+    "yaw": -1.1708
+   },
+   "goal_xy": [
+    4.438,
+    -1.824
+   ],
+   "geodesic_distance_m": 5.088,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s07",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 1.336,
+    "y": 0.447,
+    "yaw": 2.0084
+   },
+   "goal_xy": [
+    0.78,
+    -4.736
+   ],
+   "geodesic_distance_m": 5.363,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s08",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 5.559,
+    "y": 0.683,
+    "yaw": 0.3663
+   },
+   "goal_xy": [
+    2.494,
+    -5.558
+   ],
+   "geodesic_distance_m": 10.517,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s09",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 2.201,
+    "y": -3.689,
+    "yaw": 2.4473
+   },
+   "goal_xy": [
+    3.611,
+    -0.7
+   ],
+   "geodesic_distance_m": 5.737,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s10",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.917,
+    "y": 1.724,
+    "yaw": 1.3659
+   },
+   "goal_xy": [
+    5.457,
+    -0.248
+   ],
+   "geodesic_distance_m": 6.515,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s11",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 2.001,
+    "y": -5.594,
+    "yaw": 0.656
+   },
+   "goal_xy": [
+    5.959,
+    -7.523
+   ],
+   "geodesic_distance_m": 7.608,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s12",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.07,
+    "y": -3.286,
+    "yaw": -2.5027
+   },
+   "goal_xy": [
+    1.35,
+    -0.545
+   ],
+   "geodesic_distance_m": 3.063,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s13",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 5.975,
+    "y": -4.511,
+    "yaw": -1.4627
+   },
+   "goal_xy": [
+    1.857,
+    -1.421
+   ],
+   "geodesic_distance_m": 7.708,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s14",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 1.298,
+    "y": -5.927,
+    "yaw": 0.5397
+   },
+   "goal_xy": [
+    0.27,
+    -1.902
+   ],
+   "geodesic_distance_m": 4.275,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s15",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 5.24,
+    "y": 0.396,
+    "yaw": 1.8209
+   },
+   "goal_xy": [
+    5.892,
+    -3.928
+   ],
+   "geodesic_distance_m": 12.007,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s16",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 3.675,
+    "y": -6.931,
+    "yaw": -1.9876
+   },
+   "goal_xy": [
+    5.789,
+    0.024
+   ],
+   "geodesic_distance_m": 12.433,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s17",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.854,
+    "y": -4.424,
+    "yaw": -1.6297
+   },
+   "goal_xy": [
+    0.639,
+    -0.352
+   ],
+   "geodesic_distance_m": 4.121,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s18",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 5.246,
+    "y": -7.265,
+    "yaw": 2.924
+   },
+   "goal_xy": [
+    1.348,
+    -7.856
+   ],
+   "geodesic_distance_m": 9.227,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s19",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.286,
+    "y": -4.044,
+    "yaw": -0.2148
+   },
+   "goal_xy": [
+    3.769,
+    0.287
+   ],
+   "geodesic_distance_m": 10.551,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s20",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.131,
+    "y": -5.368,
+    "yaw": -1.0359
+   },
+   "goal_xy": [
+    3.773,
+    -3.474
+   ],
+   "geodesic_distance_m": 3.538,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s21",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.04,
+    "y": 0.295,
+    "yaw": -2.6773
+   },
+   "goal_xy": [
+    0.763,
+    -1.585
+   ],
+   "geodesic_distance_m": 5.99,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s22",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 4.854,
+    "y": -3.064,
+    "yaw": 1.9568
+   },
+   "goal_xy": [
+    0.575,
+    -1.6
+   ],
+   "geodesic_distance_m": 5.058,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s23",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.387,
+    "y": 0.986,
+    "yaw": 1.3687
+   },
+   "goal_xy": [
+    2.021,
+    -3.244
+   ],
+   "geodesic_distance_m": 9.054,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s24",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.135,
+    "y": 0.965,
+    "yaw": 3.0136
+   },
+   "goal_xy": [
+    6.011,
+    -1.786
+   ],
+   "geodesic_distance_m": 6.687,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s25",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 3.992,
+    "y": -7.441,
+    "yaw": -2.6413
+   },
+   "goal_xy": [
+    1.769,
+    0.255
+   ],
+   "geodesic_distance_m": 9.678,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s26",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 5.136,
+    "y": -1.442,
+    "yaw": -1.1215
+   },
+   "goal_xy": [
+    6.212,
+    -5.758
+   ],
+   "geodesic_distance_m": 12.247,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s27",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 1.554,
+    "y": -0.569,
+    "yaw": -1.3271
+   },
+   "goal_xy": [
+    1.127,
+    -6.586
+   ],
+   "geodesic_distance_m": 6.37,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s28",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 4.671,
+    "y": -2.3,
+    "yaw": -1.8446
+   },
+   "goal_xy": [
+    3.591,
+    -5.686
+   ],
+   "geodesic_distance_m": 3.593,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s29",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": -0.667,
+    "y": -0.112,
+    "yaw": 1.7061
+   },
+   "goal_xy": [
+    4.676,
+    -1.416
+   ],
+   "geodesic_distance_m": 5.525,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s30",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": -0.298,
+    "y": -6.158,
+    "yaw": -1.8087
+   },
+   "goal_xy": [
+    1.08,
+    -1.211
+   ],
+   "geodesic_distance_m": 5.215,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s31",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.951,
+    "y": -5.679,
+    "yaw": 2.384
+   },
+   "goal_xy": [
+    0.517,
+    -1.399
+   ],
+   "geodesic_distance_m": 4.322,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s32",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 0.236,
+    "y": -0.858,
+    "yaw": -0.526
+   },
+   "goal_xy": [
+    3.533,
+    -7.059
+   ],
+   "geodesic_distance_m": 7.845,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s33",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 3.438,
+    "y": -1.184,
+    "yaw": 2.6335
+   },
+   "goal_xy": [
+    0.316,
+    -4.372
+   ],
+   "geodesic_distance_m": 5.369,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s34",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 1.497,
+    "y": -7.484,
+    "yaw": -0.4551
+   },
+   "goal_xy": [
+    2.486,
+    -4.193
+   ],
+   "geodesic_distance_m": 3.447,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s35",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 1.773,
+    "y": -6.362,
+    "yaw": 0.8631
+   },
+   "goal_xy": [
+    6.58,
+    -5.925
+   ],
+   "geodesic_distance_m": 8.155,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s36",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.369,
+    "y": -5.542,
+    "yaw": -1.1888
+   },
+   "goal_xy": [
+    6.231,
+    0.454
+   ],
+   "geodesic_distance_m": 13.903,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s37",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 6.452,
+    "y": -5.151,
+    "yaw": 2.9897
+   },
+   "goal_xy": [
+    3.036,
+    2.096
+   ],
+   "geodesic_distance_m": 13.08,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s38",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": 3.364,
+    "y": -3.608,
+    "yaw": 0.4365
+   },
+   "goal_xy": [
+    5.571,
+    -0.15
+   ],
+   "geodesic_distance_m": 9.005,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": false,
+   "source": "sampled"
+  },
+  {
+   "episode_id": "apt_s39",
+   "scene_name": "apartment_1",
+   "glb_path": "apartment_1.glb",
+   "instruction": "Go to the goal point indicated by the compass and stop there.",
+   "floor_y": -1.6003,
+   "start_pose": {
+    "x": -0.495,
+    "y": 0.532,
+    "yaw": -0.8243
+   },
+   "goal_xy": [
+    6.421,
+    0.194
+   ],
+   "geodesic_distance_m": 7.723,
+   "waypoints_2d": [],
+   "inject_dynamic_obstacle": true,
+   "source": "sampled"
+  }
+ ]
+}

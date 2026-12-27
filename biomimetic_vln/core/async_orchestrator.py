@@ -37,6 +37,38 @@ from biomimetic_vln.models.s1_edge_controller import S1EdgeController
 from biomimetic_vln.models.s2_cloud_client import S2CloudClient, S2InferenceOutput
 
 
+class SimClockCall:
+    """An S2 call whose measured latency is replayed on the simulation clock.
+
+    The request is awaited in full while the simulator is paused, then its result is withheld until
+    `ready_at` simulated seconds. The robot therefore experiences exactly the measured API latency,
+    but host-side rendering speed and parallel runs cannot change the outcome.
+    """
+
+    def __init__(self, out: S2InferenceOutput, ready_at: float, clock: Callable[[], float]) -> None:
+        self._out = out
+        self._ready_at = float(ready_at)
+        self._clock = clock
+        self._cancelled = False
+
+    def done(self) -> bool:
+        return self._cancelled or self._clock() >= self._ready_at - 1e-9
+
+    def cancel(self) -> None:
+        self._cancelled = True
+
+    def result(self) -> S2InferenceOutput:
+        if self._cancelled:
+            raise asyncio.CancelledError
+        return self._out
+
+    def __await__(self):
+        async def _get() -> S2InferenceOutput:
+            return self.result()
+
+        return _get().__await__()
+
+
 class AsyncBiomimeticOrchestrator:
     """Non-blocking S2-S1-S0 event-driven navigation orchestrator."""
 
@@ -60,7 +92,20 @@ class AsyncBiomimeticOrchestrator:
         lookahead_mode: str = "adaptive",
         fixed_lookahead_alpha: float = 0.45,
         scheduler: Optional[AdaptiveLookaheadScheduler] = None,
+        latency_clock: str = "wall",
+        count_cancelled_calls: bool = False,
+        history_includes_skills: bool = False,
     ) -> None:
+        # True adds each executed skill to the full-text history; bounded memory already records it
+        self.history_includes_skills = history_includes_skills
+        # True charges cancelled speculative calls to max_s2_calls, as the API provider does
+        self.count_cancelled_calls = count_cancelled_calls
+        if latency_clock not in ("wall", "sim"):
+            raise ValueError("latency_clock must be 'wall' or 'sim'")
+        self.latency_clock = latency_clock
+        # Every launched call, including cancelled speculative ones (complete only with the sim clock)
+        self.last_episode_launched: List[S2InferenceOutput] = []
+        self.last_episode_termination: str = ""
         self.robot = robot
         self.s2_client = s2_client
         self.vision = vision or FoveatedVisionProcessor()
@@ -102,6 +147,8 @@ class AsyncBiomimeticOrchestrator:
     ) -> EpisodeMetrics:
         """Run a full navigation episode and return comprehensive quantitative metrics."""
         self.memory.reset()
+        self.last_episode_launched = []
+        self.last_episode_termination = ""
         self.last_episode_preempted_calls = 0
         self.last_episode_alphas = []
         init_d = self.robot.get_distance_to_goal()
@@ -140,7 +187,7 @@ class AsyncBiomimeticOrchestrator:
             pose=self.robot.get_pose(),
         )
 
-        def launch_s2(evt: WakeupEvent) -> asyncio.Task:
+        async def launch_s2(evt: WakeupEvent):
             rgb, depth = self.robot.get_rgbd()
             pose = self.robot.get_pose()
             sectors = self.robot.get_obstacle_sectors(depth)
@@ -164,6 +211,12 @@ class AsyncBiomimeticOrchestrator:
                     f"[Step {len(unbounded_text_log)+1}] pose=({pose['x']:.2f},{pose['y']:.2f},{pose['yaw']:.2f}) "
                     f"clear={sectors} event={evt.reason}:{evt.error_details}"
                 )
+                if self.history_includes_skills and active_command is not None:
+                    unbounded_text_log[-1] += (
+                        f" after {active_command.skill_type}"
+                        f"(d={active_command.expected_outcome.target_displacement_m:.1f}m): "
+                        f"{active_command.progress_summary}"
+                    )
                 ctx = f"TASK INSTRUCTION: {instruction}\nFULL HISTORY:\n" + "\n".join(unbounded_text_log)
 
             extra_imgs: Optional[List[Tuple[str, int, int]]] = None
@@ -187,7 +240,7 @@ class AsyncBiomimeticOrchestrator:
                 extra_imgs = list(unbounded_image_history)[:-1]
 
             hint = goal_hint_fn(pose) if goal_hint_fn is not None else None
-            return asyncio.create_task(
+            task = asyncio.create_task(
                 self.s2_client.plan_predictive_skill(
                     obs=obs,
                     prompt_context=ctx,
@@ -197,9 +250,14 @@ class AsyncBiomimeticOrchestrator:
                     goal_hint=hint,
                 )
             )
+            if self.latency_clock == "wall":
+                return task
+            out = await task
+            self.last_episode_launched.append(out)
+            return SimClockCall(out, sim_elapsed + out.latency_sec, lambda: sim_elapsed)
 
         pending_event = init_event
-        s2_task = launch_s2(init_event)
+        s2_task = await launch_s2(init_event)
 
         # Wait synchronously for the very first command only (robot hasn't started moving yet)
         if not self.use_async_execution:
@@ -220,7 +278,10 @@ class AsyncBiomimeticOrchestrator:
         skill_finished_awaiting_s2 = False
         lookahead_fired_for_skill = False
 
-        while sim_elapsed < max_sim_time_sec and len(call_logs) < max_s2_calls:
+        def calls_used() -> int:
+            return len(call_logs) + (self.last_episode_preempted_calls if self.count_cancelled_calls else 0)
+
+        while sim_elapsed < max_sim_time_sec and calls_used() < max_s2_calls:
             tick_wall_start = time.monotonic()
             pose = self.robot.get_pose()
 
@@ -285,7 +346,7 @@ class AsyncBiomimeticOrchestrator:
                 and not s0_halted
                 and not lookahead_fired_for_skill
                 and ver.event is None
-                and len(call_logs) < max_s2_calls
+                and calls_used() < max_s2_calls
                 and active_command.expected_outcome.target_displacement_m >= 1.2
             ):
                 if self.lookahead_mode == "adaptive":
@@ -312,7 +373,7 @@ class AsyncBiomimeticOrchestrator:
                         timestamp=self.robot.get_timestamp(),
                         pose=dict(pose),
                     )
-                    s2_task = launch_s2(pending_event)
+                    s2_task = await launch_s2(pending_event)
 
             # 3. Handle S0 Emergency Reflex & High-Risk Preemption
             if ver.should_emergency_stop and not s0_halted:
@@ -336,9 +397,9 @@ class AsyncBiomimeticOrchestrator:
                         pass
                     s2_task = None
 
-                if ver.event is not None and len(call_logs) < max_s2_calls:
+                if ver.event is not None and calls_used() < max_s2_calls:
                     pending_event = ver.event
-                    s2_task = launch_s2(ver.event)
+                    s2_task = await launch_s2(ver.event)
                     if not self.use_async_execution:
                         out = await s2_task
                         s2_task = None
@@ -354,6 +415,10 @@ class AsyncBiomimeticOrchestrator:
                         self.memory.record_transition(pending_event, active_command, pose)
                         self._log_call(call_logs, pending_event.reason, out)
                         pending_event = None
+                        if active_command.is_task_complete or active_command.skill_type == "STOP":
+                            self.robot.emergency_stop()
+                            done_by_s2 = True
+                            break
 
             elif ver.event is not None:
                 if ver.event.reason in ("SKILL_COMPLETED", "TOPOLOGY_CHANGE", "STUCK_TIMEOUT"):
@@ -365,9 +430,9 @@ class AsyncBiomimeticOrchestrator:
                     elif ver.actual_displacement_m >= active_command.expected_outcome.target_displacement_m + 0.35:
                         skill_finished_awaiting_s2 = True
 
-                if s2_task is None and len(call_logs) < max_s2_calls:
+                if s2_task is None and calls_used() < max_s2_calls:
                     pending_event = ver.event
-                    s2_task = launch_s2(ver.event)
+                    s2_task = await launch_s2(ver.event)
                     if not self.use_async_execution:
                         # Synchronous ablation: halt while waiting for S2
                         self.robot.send_vel(0.0, 0.0)
@@ -432,9 +497,14 @@ class AsyncBiomimeticOrchestrator:
                 rem = self.dt - (time.monotonic() - tick_wall_start)
                 if rem > 0:
                     await asyncio.sleep(rem)
-            else:
+            elif self.latency_clock == "wall":
                 # Yield to asyncio event loop so background S2 task runs concurrently
                 await asyncio.sleep(0.002)
+
+        self.last_episode_termination = (
+            "goal_radius" if done_by_goal else "s2_stop" if done_by_s2
+            else "time_budget" if sim_elapsed >= max_sim_time_sec else "call_budget"
+        )
 
         # Clean up any inflight S2 task
         if s2_task is not None and not s2_task.done():
@@ -526,7 +596,16 @@ class SyncBaselineOrchestrator:
         goal_success_radius_m: float = 1.2,
         auto_stop_on_goal: bool = True,
         method_name: str = "Baseline (Full-Img + 8-Frame + Sync)",
+        matched_safety: bool = False,
+        emergency_stop_distance_m: float = 0.48,
     ) -> None:
+        # matched_safety=False reproduces the submitted paper's baseline: S0 off, steps that end
+        # 0.15 m early, and no time budget. True applies the same S0 reflex as the proposed method,
+        # and makes a commanded step cover its stated distance.
+        self.matched_safety = matched_safety
+        self.emergency_stop_distance_m = emergency_stop_distance_m
+        self.last_episode_launched: List[S2InferenceOutput] = []
+        self.last_episode_termination: str = ""
         self.robot = robot
         self.s2_client = s2_client
         self.controller = controller or S1EdgeController()
@@ -546,6 +625,7 @@ class SyncBaselineOrchestrator:
         scene_name: str = "mock_corridor",
         episode_id: str = "ep_001",
         max_steps: int = 40,
+        max_sim_time_sec: float = float("inf"),
         geodesic_optimal_m: float = 10.0,
         goal_hint_fn: Optional[Callable[[Dict[str, float]], str]] = None,
         tick_hook: Optional[Callable[[float, Dict[str, float], BaseRobot], None]] = None,
@@ -567,7 +647,13 @@ class SyncBaselineOrchestrator:
         done_by_goal = False
         done_by_s2 = False
 
+        emergency_stops = 0
+        self.last_episode_launched = []
+        self.last_episode_termination = ""
+
         for step_idx in range(1, max_steps + 1):
+            if sim_elapsed >= max_sim_time_sec:
+                break
             pose = self.robot.get_pose()
             if tick_hook is not None:
                 tick_hook(sim_elapsed, pose, self.robot)
@@ -610,6 +696,9 @@ class SyncBaselineOrchestrator:
                 obstacle_map=sectors,
                 goal_hint=hint,
             )
+            self.last_episode_launched.append(out)
+            if self.matched_safety:  # every matched method is told what it chose before
+                text_history[-1] += f" -> {out.command.skill_type}: {out.command.progress_summary}"
             idle_wait_time += out.latency_sec
             sim_elapsed += out.latency_sec
 
@@ -667,13 +756,24 @@ class SyncBaselineOrchestrator:
                 done_by_s2 = True
                 break
 
-            # Execute single open-loop micro-step (no S0 reflex predictive check mid-step)
+            if self.matched_safety and cmd.skill_type == "FOLLOW_CORRIDOR":
+                cmd.params["speed"] = self.controller.default_linear_speed  # same cruise speed as ours
+
+            # Execute one micro-step (S0 reflex active only when matched_safety=True)
             self.controller.bind_skill_start(pose)
-            verifier = PredictiveVerifier(emergency_stop_distance_m=0.05)  # no predictive S0 guard
+            if self.matched_safety:
+                verifier = PredictiveVerifier(
+                    emergency_stop_distance_m=self.emergency_stop_distance_m,
+                    distance_reached_tolerance_m=0.0,
+                )
+            else:
+                verifier = PredictiveVerifier(emergency_stop_distance_m=0.05)  # no predictive S0 guard
             verifier.start_skill(cmd, pose, self.robot.get_timestamp(), sectors)
 
             step_ticks = int(min(cmd.expected_outcome.timeout_sec, 2.5) * self.control_hz)
             for _ in range(step_ticks):
+                if sim_elapsed >= max_sim_time_sec:
+                    break
                 p_now = self.robot.get_pose()
                 if tick_hook is not None:
                     tick_hook(sim_elapsed, p_now, self.robot)
@@ -681,11 +781,18 @@ class SyncBaselineOrchestrator:
                 ver = verifier.update(p_now, sec_now, self.robot.get_timestamp())
                 if ver.event is not None and ver.event.reason == "SKILL_COMPLETED":
                     break
+                if self.matched_safety and ver.should_emergency_stop:
+                    self.robot.emergency_stop()
+                    emergency_stops += 1
+                    break
                 v, w_cmd = self.controller.compute_control(cmd, p_now, sec_now)
                 self.robot.send_vel(v, w_cmd)
                 self.robot.step(self.dt)
                 sim_elapsed += self.dt
-                moving_time += self.dt
+                if not self.matched_safety or abs(v) > 0.02 or abs(w_cmd) > 0.05:
+                    moving_time += self.dt
+                else:
+                    idle_wait_time += self.dt
                 dg = self.robot.get_distance_to_goal()
                 if dg is not None:
                     if float(dg) < self.last_episode_min_dist_m:
@@ -719,6 +826,11 @@ class SyncBaselineOrchestrator:
             self.robot.send_vel(0.0, 0.0)
             if done_by_goal:
                 break
+
+        self.last_episode_termination = (
+            "goal_radius" if done_by_goal else "s2_stop" if done_by_s2
+            else "time_budget" if sim_elapsed >= max_sim_time_sec else "call_budget"
+        )
 
         total_wall = time.monotonic() - wall_t0
         final_dist = self.robot.get_distance_to_goal()
@@ -754,7 +866,7 @@ class SyncBaselineOrchestrator:
             total_tokens=sum(c.prompt_tokens + c.completion_tokens for c in call_logs),
             peak_prompt_tokens=max((c.prompt_tokens for c in call_logs), default=0),
             collisions=self.robot.get_collision_count(),
-            emergency_stops=0,
+            emergency_stops=emergency_stops,
             emergency_reaction_ms=[],
             recovery_attempts=recovery_attempts,
             recovery_successes=recovery_successes,

@@ -111,6 +111,16 @@ Rules:
 - Otherwise -> MOVE_FORWARD (0.55m)."""
 
 
+_OBSERVATION_PHRASES = (
+    "a foveated retinal view (low-res peripheral layout + up to 2 high-res foveal ROI saccades)",
+    "a foveated retinal view (low-res peripheral view + up to 2 high-res foveal ROI crops)",
+)
+_MEMORY_PHRASES = (
+    "bounded episodic memory of your prior visual landmarks and motions",
+    "bounded episodic memory",
+)
+
+
 @dataclass
 class S2InferenceOutput:
     """Complete result + real telemetry from an S2 VLM call."""
@@ -127,6 +137,9 @@ class S2InferenceOutput:
     used_fallback: bool = False
     cost_usd: float = 0.0
     reasoning_tokens: int = 0
+
+
+_BASELINE_ACTIONS = ("MOVE_FORWARD", "TURN_LEFT", "TURN_RIGHT", "BACKTRACK", "STOP")
 
 
 class BudgetExceededError(RuntimeError):
@@ -158,7 +171,20 @@ class S2CloudClient:
         input_price_per_m: float = 0.0,
         output_price_per_m: float = 0.0,
         max_budget_usd: Optional[float] = None,
+        matched_errors: bool = False,
+        observation_desc: Optional[str] = None,
+        memory_desc: Optional[str] = None,
+        control_policy: str = "compass_rule",
+        control_latency_sec: float = 1.1,
     ) -> None:
+        # matched_errors: every method treats an API error, truncated JSON or missing action the same
+        # way (flag it, use the same geometric fallback). Off = submitted paper's behaviour, where the
+        # baseline read the word STOP anywhere in broken text as a stop command.
+        self.matched_errors = matched_errors
+        self.observation_desc = observation_desc
+        self.memory_desc = memory_desc
+        self.control_policy = control_policy
+        self.control_latency_sec = float(control_latency_sec)
         self.backend = backend
         self.api_base_url = api_base_url.rstrip("/")
         self.model_name = model_name
@@ -205,6 +231,13 @@ class S2CloudClient:
             sys_prompt = BIOMIMETIC_VISUAL_SYSTEM_PROMPT
         else:
             sys_prompt = BIOMIMETIC_SYSTEM_PROMPT
+        # Describe the input each variant really receives, keeping every rule identical
+        if self.observation_desc:
+            for default in _OBSERVATION_PHRASES:
+                sys_prompt = sys_prompt.replace(default, self.observation_desc)
+        if self.memory_desc:
+            for default in _MEMORY_PHRASES:
+                sys_prompt = sys_prompt.replace(default, self.memory_desc)
         full_text_prompt = prompt_context
         if goal_hint:
             full_text_prompt += f"\nSPATIAL GUIDANCE: {goal_hint}"
@@ -227,6 +260,19 @@ class S2CloudClient:
 
         total_pixels = sum(w * h for _, w, h, _ in images)
         vision_tokens_est = sum(estimate_vit_tokens(w, h) for _, w, h, _ in images)
+
+        if self.backend == "control":
+            cmd = self._control_skill(obs.local_obstacle_map, goal_hint)
+            return S2InferenceOutput(
+                command=cmd,
+                latency_sec=self.control_latency_sec,
+                prompt_tokens=0,
+                completion_tokens=0,
+                vision_tokens_est=0,
+                prompt_chars=0,
+                num_images=0,
+                total_image_pixels=0,
+            )
 
         if self.injected_latency_sec > 0.0:
             await asyncio.sleep(self.injected_latency_sec)
@@ -314,6 +360,19 @@ class S2CloudClient:
         images = [(b64, w, h, f"hist_frame_{i+1}") for i, (b64, w, h) in enumerate(images_b64)]
         total_pixels = sum(w * h for _, w, h, _ in images)
         vision_tokens_est = sum(estimate_vit_tokens(w, h) for _, w, h, _ in images)
+
+        if self.backend == "control":
+            cmd = self._control_microstep(obstacle_map, goal_hint)
+            return S2InferenceOutput(
+                command=cmd,
+                latency_sec=self.control_latency_sec,
+                prompt_tokens=0,
+                completion_tokens=0,
+                vision_tokens_est=0,
+                prompt_chars=0,
+                num_images=0,
+                total_image_pixels=0,
+            )
 
         if self.injected_latency_sec > 0.0:
             await asyncio.sleep(self.injected_latency_sec)
@@ -467,6 +526,8 @@ class S2CloudClient:
     ) -> Tuple[PredictiveSkillCommand, bool]:
         """Parse VLM JSON into PredictiveSkillCommand with safe geometric fallback."""
         data = self._extract_json_dict(raw_text)
+        if self.matched_errors and data is not None and "skill_type" not in data:
+            data = None
         if data is not None:
             try:
                 # Normalize slightly flexible field formats from small VLMs
@@ -552,6 +613,11 @@ class S2CloudClient:
         front_m = float(obstacle_map.get("front_m", 2.0))
         left_m = float(obstacle_map.get("left_m", 1.5))
         right_m = float(obstacle_map.get("right_m", 1.5))
+
+        if self.matched_errors and (
+            data is None or str(data.get("action", "")).upper().strip() not in _BASELINE_ACTIONS
+        ):
+            return self._geometric_fallback_from_sectors(front_m, left_m, right_m, "invalid output"), True
 
         used_fallback = False
         action = "MOVE_FORWARD"
@@ -674,6 +740,12 @@ class S2CloudClient:
         front_m = float(obs.local_obstacle_map.get("front_m", 2.0))
         left_m = float(obs.local_obstacle_map.get("left_m", 1.2))
         right_m = float(obs.local_obstacle_map.get("right_m", 1.2))
+        return self._geometric_fallback_from_sectors(front_m, left_m, right_m, event.reason)
+
+    @staticmethod
+    def _geometric_fallback_from_sectors(
+        front_m: float, left_m: float, right_m: float, reason: str
+    ) -> PredictiveSkillCommand:
         sid = f"fb_{uuid.uuid4().hex[:6]}"
 
         if front_m < 0.52:
@@ -717,9 +789,82 @@ class S2CloudClient:
                 trigger_condition="DISTANCE_REACHED",
                 timeout_sec=max(4.0, dist / 0.35 + 2.0),
             ),
-            progress_summary=f"Fallback corridor advance {dist:.1f}m after {event.reason}.",
+            progress_summary=f"Fallback corridor advance {dist:.1f}m after {reason}.",
             is_task_complete=False,
         )
+
+    # ------------------------------------------------------------------
+    # No-VLM controls: identical robot, budget and goal compass, but no image is ever looked at
+    # ------------------------------------------------------------------
+
+    @staticmethod
+    def _bearing_from_hint(goal_hint: Optional[str]) -> float:
+        """Signed bearing (deg) from the same compass text the VLM receives; 0 when 'roughly ahead'."""
+        if not goal_hint or "roughly ahead" in goal_hint:
+            return 0.0
+        if "behind you" in goal_hint:
+            return 180.0
+        m = re.search(r"~([+-]?\d+) deg", goal_hint)
+        return float(m.group(1)) if m else 0.0
+
+    def _control_decision(self, sectors: Dict[str, float], goal_hint: Optional[str]) -> Tuple[str, float]:
+        """Fixed rules taken from the repository's own (text-only) BIOMIMETIC_SYSTEM_PROMPT."""
+        front = float(sectors["front_m"])
+        if goal_hint and "ARRIVED AT GOAL" in goal_hint:
+            return "STOP", 0.0
+        if self.control_policy == "stand_still":
+            return "HOLD", 0.0
+        if self.control_policy != "compass_rule":
+            raise ValueError(f"Unknown control_policy '{self.control_policy}'")
+        bearing = self._bearing_from_hint(goal_hint)
+        if front < 0.55:
+            return "BACKTRACK", 0.0
+        if abs(bearing) > 25.0:
+            return "TURN", bearing
+        if front < 0.80:
+            return "TURN", 55.0 if sectors["left_m"] >= sectors["right_m"] else -55.0
+        return "FORWARD", bearing
+
+    @staticmethod
+    def _command(kind: str, amount: float, front_m: float, summary: str) -> PredictiveSkillCommand:
+        spec = {
+            "STOP": ("STOP", {}, 0.0, "DISTANCE_REACHED", 2.0),
+            "HOLD": ("TURN_TO_ANGLE", {"target_yaw_deg": 0.0, "is_relative": 1.0}, 0.0, "ANGLE_REACHED", 2.0),
+            "BACKTRACK": ("BACKTRACK", {"speed": 0.3}, 0.55, "CLEARANCE_RESTORED", 4.0),
+            "TURN": ("TURN_TO_ANGLE", {"target_yaw_deg": amount, "is_relative": 1.0}, 0.0, "ANGLE_REACHED", 5.0),
+            "FORWARD": ("FOLLOW_CORRIDOR", {"speed": 0.55}, amount, "DISTANCE_REACHED", max(2.5, amount / 0.35 + 1.0)),
+        }[kind]
+        return PredictiveSkillCommand(
+            skill_id=f"ct_{uuid.uuid4().hex[:6]}",
+            skill_type=spec[0],
+            params=spec[1],
+            expected_outcome=ExpectedOutcome(
+                target_displacement_m=round(spec[2], 2),
+                expected_front_clearance_m=round(max(0.5, front_m - spec[2]), 2),
+                trigger_condition=spec[3],
+                timeout_sec=spec[4],
+            ),
+            progress_summary=summary,
+            is_task_complete=(kind == "STOP"),
+        )
+
+    def _control_skill(self, sectors: Dict[str, float], goal_hint: Optional[str]) -> PredictiveSkillCommand:
+        kind, amount = self._control_decision(sectors, goal_hint)
+        front = float(sectors["front_m"])
+        if kind == "FORWARD":
+            amount = min(3.5, max(1.0, front - 0.5))
+        return self._command(kind, amount, front, f"control {self.control_policy}: {kind}")
+
+    def _control_microstep(self, sectors: Dict[str, float], goal_hint: Optional[str]) -> PredictiveSkillCommand:
+        kind, amount = self._control_decision(sectors, goal_hint)
+        action = {"TURN": "TURN_LEFT" if amount > 0 else "TURN_RIGHT", "FORWARD": "MOVE_FORWARD"}.get(kind, kind)
+        if action == "HOLD":
+            return self._command("HOLD", 0.0, float(sectors["front_m"]), "control stand_still")
+        cmd, _ = self._parse_baseline_action(
+            json.dumps({"action": action, "progress_summary": "control", "is_task_complete": action == "STOP"}),
+            sectors,
+        )
+        return cmd
 
     def _mock_predictive_policy(
         self, obs: FoveatedObservation, event: WakeupEvent
