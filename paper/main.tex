@@ -1,40 +1,76 @@
-\documentclass[10pt,twocolumn,letterpaper]{article}
+%%%%%%%% ICML 2027 SUBMISSION FILE %%%%%%%%%%%%%%%%%
 
-\usepackage[margin=0.72in,top=0.78in,bottom=0.78in]{geometry}
-\usepackage{times}
-\usepackage{amsmath,amssymb,amsthm}
+\documentclass{article}
+
+% Recommended packages for figures and typesetting
+\usepackage{microtype}
 \usepackage{graphicx}
 \graphicspath{{figures/}{../figures/}}
 \usepackage{booktabs}
 \usepackage{multirow}
 \usepackage{array}
-\usepackage{placeins}
 \usepackage{xcolor}
-\usepackage{algorithm}
-\usepackage{algorithmic}
+\usepackage{placeins}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,backgrounds}
-\usepackage{hyperref}
-\hypersetup{colorlinks=true,linkcolor=blue!60!black,citecolor=teal!70!black,urlcolor=blue!70!black}
 
-\newtheorem{proposition}{Proposition}
+% hyperref makes hyperlinks in the resulting PDF.
+\usepackage{hyperref}
+
+% Make hyperref and algorithmic work together
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+
+% Use the following line for initial blind submission (strictly anonymized):
+\usepackage{icml2027}
+
+% For preprint or camera-ready, replace the line above with:
+% \usepackage[preprint]{icml2027}
+% \usepackage[accepted]{icml2027}
+
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{amsthm}
+\usepackage[capitalize,noabbrev]{cleveref}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% THEOREMS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\theoremstyle{plain}
 \newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
 \newtheorem{lemma}{Lemma}
 \newtheorem{corollary}{Corollary}
 
-\title{\textbf{See Selectively, Forget Actively, Act Predictively: A Biomimetic Dual-System Architecture for Real-Time Embodied Navigation with Frozen VLMs}}
-
-\author{
-Lan Hung$^{1}$ \quad Biomimetic Embodied AI Research Group$^{1}$ \\
-$^{1}$Code, Telemetry \& Overleaf Source: \url{https://github.com/lanhung/biomimetic-vln}
-}
-\date{}
+\icmltitlerunning{See Selectively, Forget Actively, Act Predictively: Biomimetic Real-Time Embodied Navigation}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+\icmltitle{See Selectively, Forget Actively, Act Predictively:\\
+A Biomimetic Dual-System Architecture for Real-Time Embodied Navigation with Frozen VLMs}
+
+\icmlsetsymbol{equal}{*}
+
+\begin{icmlauthorlist}
+\icmlauthor{Lan Hung}{grp}
+\end{icmlauthorlist}
+
+\icmlaffiliation{grp}{Biomimetic Embodied AI Research Group}
+\icmlcorrespondingauthor{Lan Hung}{author@anonymous.org}
+
+\icmlkeywords{Vision-and-Language Navigation, Embodied AI, Multimodal LLMs, Foveated Vision, Active Forgetting, Online Scheduling, ICML}
+
+\vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
 
 \begin{abstract}
-Biological navigators traverse complex 3D spaces smoothly despite slow cortical deliberation by enforcing three strict cognitive bottlenecks: a \textbf{foveated retina} that allocates acuity selectively rather than transmitting raw pixels, \textbf{surprise-driven active forgetting} that discards mundane sensory streams while preserving salient topological landmarks, and \textbf{predictive-coding motor control} that executes closed-loop skills while escalating only unexpected errors. In contrast, deploying frozen Vision-Language Models (VLMs) directly in unpaused continuous time suffers a severe physical impasse---raw high-resolution streams inflate visual tokens, unbounded frame histories explode prompt context as $O(T)$, and synchronous multi-second cloud queries stall locomotion ($31\times$ real-time timeout violations on RoboDojo-Sim~\cite{epochai2026robodojo}) without millisecond collision reflexes. We introduce a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Cognitive Architecture} that equips \emph{any} frozen open-weight or frontier VLM with all three biological mechanisms: (1)~\textbf{Unified Single-Canvas Foveated Retinal Mosaic (Biomimetic Eye)}, which composites a low-resolution peripheral panorama (annotated with saccade cues) and Top-2 high-resolution depth/saliency foveal crops into a \emph{single} $336{\times}224$ canvas ($96$ dynamic-ViT tokens) in $<2\,\text{ms}$, eliminating multi-image cloud API tile overhead and cutting live billed vision tokens by \textbf{67.3\%--91.8\%} vs.\ 720p and \textbf{34.7\%--65.9\%} vs.\ 3-image foveation across 4/4 commercial and open-weight APIs while accelerating live edge prefill by $2.23$--$2.88\times$; (2)~\textbf{Surprise-Driven Active Forgetting (Biomimetic Memory)}, partitioning sensory ($\le 1$ frame), working ($N_w{=}3$), and surprise-gated episodic topological memory ($|\mathcal{E}_t| \le 12$) to achieve a proven $O(1)$ spatio-temporal bandwidth bound (Theorem~\ref{thm:bandwidth})---actively forgetting $84\%$ of mundane corridor steps while retaining \textbf{100.0\%} of key landmarks ($97.1\%$ top-surprise recall even under capacity overflow) and \textbf{100\%} of origin anchors vs.\ only $18.9\%$ recall and $0\%$ origin retention for Naive FIFO, at \textbf{48.2$\times$ fewer tokens} than unbounded history; and (3)~\textbf{Cortical Predictive Coding \& Risk-Aware Asynchronous \textsc{S2--S1--S0}}, pairing $20\,\text{Hz}$ S1 skill tracking and $<18\,\text{ms}$ S0 collision preemption with an online Newsvendor lookahead scheduler ($\alpha^*$) with exact first-order optimality (Theorem~\ref{thm:newsvendor}) and $\tilde{O}(\sqrt{N})$ DKW regret (Theorem~\ref{thm:regret}). Across \textbf{550 live real-3D Habitat/Matterport3D/HM3D episodes} spanning \textbf{18 scanned buildings} (total API spend $\$11.86$), our architecture improves \textbf{10/10 live multimodal VLMs} (doubling pooled SR $28.0\% \to 59.0\%$ and SPL $0.277 \to 0.573$, $p{=}0.0001$), outperforms Naive FIFO forgetting and single-image VGA across all efficiency and SPL metrics in an 8-way live ablation ($70\%$ SR, $0.700$ SPL, $\$0.0015$/ep, $-50.5\%$ tokens), uncovers an \textbf{Embodied Real-Time Pareto Inversion} ($78$--$140\times$ lower cost for fast open-weight VLMs vs.\ slower frontier reasoners), and generalizes across official language-only R2R-CE (including all 11 licensed Matterport3D \texttt{val\_unseen} houses and an Episodic Stop Gate study) and unseen HM3D houses.
+Deploying frozen Vision-Language Models (VLMs) in unpaused continuous 3D navigation hits a physical impasse: raw high-resolution streams inflate visual tokens, unbounded histories cause $O(T)$ context explosion, and synchronous multi-second cloud queries stall locomotion ($31\times$ timeout violations on RoboDojo-Sim) without millisecond safety reflexes.
+Inspired by primate spatial cognition, we introduce a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Architecture} unifying three mechanisms for \emph{any} frozen VLM: (1)~a \textbf{Unified Single-Canvas Foveated Retinal Mosaic} ($336{\times}224$, $96$ ViT tokens, $<2\,\text{ms}$) that eliminates multi-image cloud API tiling penalties, cutting billed vision tokens by \textbf{67.3\%--91.8\%} vs.\ 720p and \textbf{34.7\%--65.9\%} vs.\ 3-image foveation across 4/4 APIs while speeding up edge prefill by $2.23$--$2.88\times$; (2)~\textbf{Surprise-Driven Active Forgetting} with an $O(1)$ spatio-temporal bandwidth and landmark-preservation guarantee (Theorem~\ref{thm:bandwidth}), discarding $84\%$ of mundane steps while preserving \textbf{100\%} of landmarks ($97.1\%$ under overflow) and \textbf{100\%} of origin anchors at \textbf{48.2$\times$ fewer tokens} than unbounded history (vs.\ $18.9\%$ recall / $0\%$ origin for FIFO); and (3)~\textbf{Predictive Coding with Risk-Aware Asynchronous Scheduling ($\alpha^*$)}, pairing $20\,\text{Hz}$ S1 tracking and $<18\,\text{ms}$ S0 preemption with an online Newsvendor scheduler enjoying exact optimality (Theorem~\ref{thm:newsvendor}) and $\tilde{O}(\sqrt{N})$ DKW regret (Theorem~\ref{thm:regret}).
+Across \textbf{550 live real-3D Habitat, Matterport3D, and HM3D episodes} spanning \textbf{18 scanned buildings}, \textsc{S2--S1--S0} improves \textbf{10/10 live VLMs} (pooled SR $28.0\% \to 59.0\%$, SPL $0.277 \to 0.573$, $p{=}0.0001$), outperforms Naive FIFO forgetting and single-frame VGA across every metric in an 8-way live ablation ($70\%$ SR, $0.700$ SPL, $\$0.0015$/ep), and generalizes to official language-only R2R-CE (all 11 \texttt{val\_unseen} houses + Episodic Stop Gate) and unseen HM3D homes.
+Unpaused continuous-time evaluation further reveals an \textbf{Embodied Real-Time Pareto Inversion}: fast open-weight native-multimodal models (\textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}) outperform slower reasoning-heavy frontier models (\textsc{Claude Opus 5.6}, \textsc{Fable 5.2}) at $78$--$140\times$ lower API cost.
 \end{abstract}
 
 % =========================================================================
@@ -42,200 +78,164 @@ Biological navigators traverse complex 3D spaces smoothly despite slow cortical 
 \label{sec:intro}
 % =========================================================================
 
-Biological brains solve continuous 3D spatial navigation under severe metabolic, perceptual, and latency constraints. Even though human conscious visual-semantic deliberation operates on a $200$--$500\,\text{ms}$+ timescale---orders of magnitude slower than spinal motor reflexes---humans walk smoothly through cluttered rooms without freezing at every step or memorizing every blank hallway wall. Neuroscience identifies three tightly coupled mechanisms behind this capability:
-\begin{enumerate}
-    \item \textbf{Foveated Retinal Sampling (See Selectively)~\cite{itti1998model}:} The primate eye concentrates high acuity on a tiny central fovea guided by rapid saccades toward geometric openings and salient landmarks, while encoding the wide visual periphery at coarse resolution to preserve global spatial context.
-    \item \textbf{Surprise-Driven Active Forgetting (Forget Actively)~\cite{rao1999predictive,friston2010free}:} Rather than storing a verbatim video log, the brain discards routine, predictable corridor observations (``burn-after-read'' sensory buffers and short working memory) and consolidates only \emph{high-surprise} prediction errors and topological transitions into a compact episodic landmark map.
-    \item \textbf{Predictive Coding \& Layered Motor Control (Act Predictively)~\cite{rao1999predictive,brooks1986robust,kahneman2011thinking}:} High-level cortex issues goal-directed motor programs paired with \emph{expected sensory consequences}; lower-level sensorimotor loops execute continuously and escalate bottom-up wakeups only when reality violates prediction, while spinal reflexes preempt collisions in milliseconds.
-\end{enumerate}
+Biological navigators traverse cluttered 3D spaces smoothly despite slow conscious deliberation ($200$--$500\,\text{ms}$) by enforcing three coupled cognitive bottlenecks: \textbf{foveated retinal sampling} that concentrates acuity on doorways and landmarks while encoding the wide periphery coarsely~\citep{itti1998model}; \textbf{surprise-driven active forgetting} that discards mundane hallway frames while consolidating only salient topological transitions~\citep{rao1999predictive,friston2010free}; and \textbf{predictive-coding layered control} where cortex issues goal-directed motor programs with expected sensory consequences while spinal reflexes preempt hazards in milliseconds~\citep{brooks1986robust,kahneman2011thinking}.
 
-By contrast, today's embodied Multimodal Large Language Models (VLMs) invert all three biological principles. Although frozen frontier models now achieve strong spatial reasoning in \emph{paused} simulations---reaching $64.9\%$ (\textsc{Claude Fable 5.2}~\cite{anthropic2026fable52}) and $82.2\%$ (\textsc{Claude Opus 5.6}~\cite{anthropic2026opus56}) on RoboDojo-Sim~\cite{chen2026robodojo}---an independent December 2026 audit~\cite{epochai2026robodojo} exposed a stark physical impasse: when the simulator does not pause, synchronous cloud VLM queries exceed task time limits by a \textbf{median $31\times$}, inflate API costs to $\$2$--$\$32$ per episode, and risk hardware-damaging commands due to the absence of millisecond safety reflexes. Behind this impasse lie three coupled cognitive bottlenecks:
-\textbf{(i)~Spatial pixel redundancy}, where uniform HD streams emit $1{,}196$--$2{,}691$ visual tokens/frame while naive multi-crop API calls trigger hidden per-image tiling overheads;
-\textbf{(ii)~Temporal context explosion}, where appending raw multi-frame histories grows prompt tokens as $O(T)$ and self-attention as $O(T^2)$, whereas naive sliding-window (FIFO) truncation forgets early topological landmarks and starting rooms; and
-\textbf{(iii)~Stochastic inference--execution mismatch}, where cloud VLM latencies vary stochastically from $\sim 1\,\text{s}$ to $15{+}\,\text{s}$ (and $40$--$234\,\text{s}$ under max reasoning effort), causing synchronous loops to stall and naive speculative lookahead to waste API calls whenever dynamic obstacles appear.
+In stark contrast, today's embodied Multimodal Large Language Models (VLMs) violate all three biological principles. Although frozen frontier models achieve impressive scores in \emph{paused} simulations---reaching $64.9\%$ (\textsc{Claude Fable 5.2}; \citealp{anthropic2026fable52}) and $82.2\%$ (\textsc{Claude Opus 5.6}; \citealp{anthropic2026opus56}) on RoboDojo-Sim~\citep{chen2026robodojo}---an independent real-time audit~\citep{epochai2026robodojo} revealed that unpaused synchronous queries exceed task time limits by a \textbf{median $31\times$}, inflate API costs to $\$2$--$\$32$ per task, and risk hardware damage due to the lack of high-frequency safety reflexes. Three coupled bottlenecks drive this impasse:
+\textbf{(i)~Spatial pixel redundancy}, where HD streams emit $1{,}196$--$2{,}691$ visual tokens/frame while naive multi-crop API calls trigger hidden per-image tiling fees;
+\textbf{(ii)~Temporal context explosion}, where unbounded visual histories grow as $O(T)$ while naive FIFO sliding windows erase early starting-room and junction landmarks; and
+\textbf{(iii)~Stochastic inference--execution mismatch}, where cloud VLM latencies vary stochastically from $\sim 1\,\text{s}$ to $15{+}\,\text{s}$ (and $40$--$234\,\text{s}$ at max reasoning effort), stalling synchronous loops and wasting naive speculative calls whenever dynamic obstacles appear.
 
-Recent dual-system VLN and Vision-Language-Action (VLA) systems---\textsc{DualVLN}~\cite{dualvln2025}, \textsc{SEDualVLN}~\cite{sedualvln2026}, \textsc{NaVILA}~\cite{cheng2025navila}, \textsc{Fast-in-Slow}~\cite{chen2025fastinslow}, \textsc{Helix}~\cite{figure2025helix}, \textsc{Fast-RUA}~\cite{fastrua2026}, \textsc{Unified-RUA}~\cite{unifiedrua2026}, and delay-aware chunkers like \textsc{RTC}~\cite{black2025rtc}, \textsc{Leap-VLA}~\cite{leapvla2026}, and \textsc{CloudEdgeVLA}~\cite{cloudedgevla2026}---tackle latency by \emph{training or fine-tuning} custom S1/S2 neural weights on embodiment-specific robot demonstrations. While effective on trained platforms, fine-tuning forfeits instant zero-shot deployment of newly released frozen foundation models and still leaves pixel-space foveation and surprise-driven active forgetting unaddressed.
+Recent dual-system VLN and Vision-Language-Action (VLA) models---\textsc{DualVLN}~\citep{dualvln2025}, \textsc{SEDualVLN}~\citep{sedualvln2026}, \textsc{NaVILA}~\citep{cheng2025navila}, \textsc{Fast-in-Slow}~\citep{chen2025fastinslow}, \textsc{Helix}~\citep{figure2025helix}, \textsc{Fast/Unified-RUA}~\citep{fastrua2026,unifiedrua2026}, and delay-aware action chunkers such as \textsc{RTC}~\citep{black2025rtc}, \textsc{Leap-VLA}~\citep{leapvla2026}, and \textsc{CloudEdgeVLA}~\citep{cloudedgevla2026}---require \emph{training or fine-tuning} neural weights on robot demonstrations, forfeiting instant zero-shot deployment of newly released frozen foundation models and omitting pixel-space foveation and active forgetting.
 
-We present a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Cognitive Architecture} that translates all three biological bottlenecks into a unified mathematical and systems framework for \emph{any} frozen VLM:
+We introduce a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Architecture} with four main contributions:
 \begin{itemize}
-    \item \textbf{Biomimetic Eye --- Unified Single-Canvas Foveated Retinal Mosaic (Section~\ref{sec:fovea}):} Rather than sending raw full frames or multiple separate crops (which incur fixed per-image tile charges on cloud APIs), our $<2\,\text{ms}$ edge retina detects Top-2 geometric doorway/saliency saccades and composites the low-resolution peripheral view (with color-coded saccade bounding boxes) and high-resolution foveal crops into \emph{one single $336{\times}224$ canvas} ($96$ ViT tokens). Across 4 live cloud APIs (\textsc{DeepSeek-V4.1}, \textsc{GLM-5.3}, \textsc{Qwen3-VL-8B}, \textsc{Claude Sonnet 5.6}), this cuts billed vision tokens by \textbf{67.3\%--91.8\%} vs.\ 720p, \textbf{8.3\%--76.4\%} vs.\ VGA, and \textbf{34.7\%--65.9\%} vs.\ 3-image foveation, while accelerating live edge prefill by $2.23$--$2.88\times$.
-    \item \textbf{Biomimetic Active Forgetting --- Surprise-Driven 3-Tier Memory (Section~\ref{sec:memory}):} Separating burn-after-read Sensory Memory ($\le 1$ frame), fixed-ring Working Memory ($N_w{=}3$), and a Surprise-Gated Episodic Topological Graph ($|\mathcal{E}_t| \le 12$) proves an $O(1)$ spatio-temporal bandwidth bound (Theorem~\ref{thm:bandwidth}). Over 200 long-horizon 50-step trajectories (Study A), our policy actively forgets $84\%$ of mundane corridor steps while retaining \textbf{100.0\%} of key landmarks ($97.1\%$ of top-surprise landmarks even under 16-landmark overflow) and \textbf{100\%} of origin anchors---vs.\ $18.9\%$ recall and $0\%$ origin retention for Naive FIFO---at \textbf{48.2$\times$ lower token cost} than unbounded memory. On live 3D Habitat scans (Study B), replacing Surprise Forgetting with Naive FIFO degrades SPL ($0.700 \to 0.654$, collapsing to $0.544$ on the longest multi-hall route) and increases wall-clock time by $+13.1\%$.
-    \item \textbf{Cortical Predictive Coding \& Risk-Aware Asynchronous \textsc{S2--S1--S0} (Section~\ref{sec:predictive}):} S2 outputs conditional skill primitives with expected geometric outcomes $(\pi_k, \hat{o}_k)$; $20\,\text{Hz}$ S1 tracks closed-loop motion; $<18\,\text{ms}$ S0 preempts high-surprise hazards ($s_t \ge 0.85$); and our online \texttt{AdaptiveLookaheadScheduler} ($\alpha^*$) solves anticipatory S2 timing under stochastic latency $L \sim F_L$ and Poisson preemption hazard $\mu$ with exact optimality (Theorem~\ref{thm:newsvendor}) and $\tilde{O}(\sqrt{N})$ DKW online regret (Theorem~\ref{thm:regret}), achieving $8.17\,\text{s}$ mean risk across 15 stochastic regimes (within $1.5\%$ of hindsight oracle) and cutting wasted preemptions by $68.8\%$.
-    \item \textbf{550-Episode Real-3D Multi-Suite Evaluation Across 18 Buildings (Section~\ref{sec:results}):} Evaluating 10 live open-weight and frontier multimodal VLMs (240 runs, no waypoint oracles), an 8-way live ablation (80 runs), 230 official language-only R2R-CE runs (including all 11 licensed Matterport3D \texttt{val\_unseen} houses and an Episodic Stop Gate study), and 60 unseen HM3D runs (total spend $\$11.86$), \textsc{S2--S1--S0} improves \textbf{10/10 models} (pooled SR $28.0\% \to 59.0\%$, SPL $0.277 \to 0.573$, $p{=}0.0001$), achieves $70\%$ SR / $0.700$ SPL at $\$0.0015$/ep with Single-Canvas Mosaic + Surprise Forgetting, and uncovers a striking \textbf{Embodied Real-Time Pareto Inversion} where fast native-multimodal open-weight models beat slower frontier reasoners at $78$--$140\times$ lower API cost.
+    \item \textbf{Biomimetic Eye (Section~\ref{sec:fovea}):} A $<2\,\text{ms}$ \emph{Unified Single-Canvas Foveated Retinal Mosaic} ($336{\times}224$, $96$ ViT tokens) that eliminates multi-image cloud API tile overhead, cutting live billed vision tokens by \textbf{67.3\%--91.8\%} vs.\ 720p and \textbf{34.7\%--65.9\%} vs.\ 3-image foveation across 4/4 cloud APIs while speeding up live edge prefill by $2.23$--$2.88\times$.
+    \item \textbf{Biomimetic Active Forgetting (Section~\ref{sec:memory}):} A three-tier surprise-gated memory with a proven $O(1)$ spatio-temporal bandwidth and landmark-preservation guarantee (Theorem~\ref{thm:bandwidth}), retaining \textbf{100\%} of key landmarks ($97.1\%$ under capacity overflow) and \textbf{100\%} of origin anchors at $48.2\times$ fewer tokens than unbounded history (vs.\ $18.9\%$ recall / $0\%$ origin for FIFO) and outperforming FIFO on live 3D SPL ($0.700$ vs.\ $0.654$).
+    \item \textbf{Predictive Coding \& Risk-Aware Timing (Section~\ref{sec:predictive}):} $20\,\text{Hz}$ S1 closed-loop skill tracking and $<18\,\text{ms}$ S0 collision preemption coupled with an online empirical-CDF + Gamma--Poisson scheduler ($\alpha^*$) enjoying exact optimality (Theorem~\ref{thm:newsvendor}) and $\tilde{O}(\sqrt{N})$ DKW online regret (Theorem~\ref{thm:regret}), achieving $8.17\,\text{s}$ risk across 15 stochastic regimes (within $1.5\%$ of hindsight oracle) and cutting wasted preemptions by $68.8\%$.
+    \item \textbf{550-Episode Real-3D Multi-Suite Evaluation Across 18 Buildings (Section~\ref{sec:results}):} Across 10 live open-weight and frontier VLMs (240 runs, no waypoint oracles), an 8-way live ablation (80 runs), official language-only R2R-CE (230 runs across \texttt{17DRP5sb8fy}, Study C Stop Gate, and all 11 licensed Matterport3D \texttt{val\_unseen} houses), and unseen HM3D (60 runs), \textsc{S2--S1--S0} improves \textbf{10/10 models} ($28.0\% \to 59.0\%$ SR, $p{=}0.0001$) and uncovers an \textbf{Embodied Real-Time Pareto Inversion} favoring fast open-weight VLMs at $78$--$140\times$ lower cost.
 \end{itemize}
-
-% =========================================================================
-\section{Related Work and Positioning}
-\label{sec:related}
-% =========================================================================
-
-\paragraph{Zero-Shot VLM Navigation in Continuous 3D Environments.}
-Discrete graph VLN~\cite{anderson2018vision} was lifted to continuous 3D meshes by VLN-CE~\cite{krantz2020beyond,savva2019habitat,puig2024habitat3}. Zero-shot foundation-model planners such as \textsc{SayCan}~\cite{ahn2022saycan}, \textsc{LM-Nav}~\cite{shah2023lmnav}, \textsc{NavGPT}~\cite{zhou2024navgpt}, and \textsc{Open-Nav}~\cite{qiao2025opennav} prompt frozen LLMs/VLMs iteratively, but execute in synchronous ``stop-and-think'' loops where multi-second cloud latency stalls motion and accumulating visual histories inflate context linearly.
-
-\paragraph{Trained Dual-System VLN/VLAs and Action-Chunk Asynchronous Schedulers.}
-A rapidly growing line of 2025--2026 work introduces dual-system architectures for navigation and manipulation: \textsc{DualVLN}~\cite{dualvln2025} and \textsc{SEDualVLN}~\cite{sedualvln2026} pair a fine-tuned 7B VLM (S2) with a trained $30\,\text{Hz}$ Diffusion Transformer or spatially-enhanced S1 policy; \textsc{NaVILA}~\cite{cheng2025navila}, \textsc{Fast-in-Slow}~\cite{chen2025fastinslow}, \textsc{Helix}~\cite{figure2025helix}, $\pi_0$~\cite{black2024pi0}, \textsc{Fast-RUA}~\cite{fastrua2026}, and \textsc{Unified-RUA}~\cite{unifiedrua2026} train neural S1 action heads or LoRA trajectory chunkers on robot demonstrations. Complementarily, real-time asynchronous chunkers including \textsc{RTC}~\cite{black2025rtc}, \textsc{Leap-VLA}~\cite{leapvla2026}, and \textsc{CloudEdgeVLA}~\cite{cloudedgevla2026} address sub-second inference delay via action-chunk inpainting or delay-aware policy training. Crucially, all of these works \emph{train or adapt neural policy weights} for a fixed backbone/embodiment and do not address input-space retinal foveation or surprise-driven active forgetting for black-box frontier APIs.
-
-\paragraph{Foveated Vision and Active Forgetting for Embodied VLMs.}
-In visual token compression, \textsc{Foveated Compression}~\cite{han2026foveated} preserves high-resolution tokens selectively \emph{inside} an open-weight ViT's feature space after full-resolution patch encoding via a trained Merger/Selector module. Because it modifies internal ViT layers, it cannot wrap closed or black-box cloud APIs (\textsc{DeepSeek}, \textsc{GLM}, \textsc{Claude}) and omits episodic memory and real-time motor control. In contrast, our \textbf{Single-Canvas Retinal Mosaic} compresses in \emph{pixel space before transmission} in $<2\,\text{ms}$ with zero training, eliminating multi-image API tile charges across all providers, and pairs spatial compression with \textbf{surprise-driven active forgetting} grounded in cortical predictive coding~\cite{rao1999predictive,friston2010free} and non-parametric DKW online scheduling~\cite{dvoretzky1956asymptotic,massart1990tight}. Table~\ref{tab:positioning} summarizes this distinct niche.
 
 \begin{table*}[t]
 \centering
 \caption{\textbf{Conceptual Positioning Against 2024--2026 Related Work.} Unlike trained dual-system VLAs/VLNs, action-chunk stitchers, or internal ViT token pruners, our framework is the only \emph{training-free, model-agnostic biomimetic cognitive architecture} unifying input-space retinal foveation, surprise-driven active forgetting, millisecond S0 predictive preemption, and provable stochastic timing for arbitrary frozen VLMs.}
 \label{tab:positioning}
+\vskip 0.08in
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{l|cccccc}
 \toprule
 \textbf{Paradigm / Representative Systems} & \textbf{Training-Free} & \textbf{Input-Space} & \textbf{Surprise Active} & \textbf{Millisecond S0} & \textbf{Provable $\alpha^*$} & \textbf{Multi-Model} \\
  & \textbf{Frozen APIs} & \textbf{Foveal Mosaic} & \textbf{Forgetting ($O(1)$)} & \textbf{Preemption} & \textbf{DKW Regret} & \textbf{3D Bench} \\
 \midrule
-Sync Zero-Shot VLN (\textsc{NavGPT}, \textsc{Open-Nav}~\cite{zhou2024navgpt,qiao2025opennav}) & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ & Partial \\
-Trained Dual-System VLN (\textsc{DualVLN}~\cite{dualvln2025}, \textsc{SEDualVLN}~\cite{sedualvln2026}, \textsc{NaVILA}~\cite{cheng2025navila}) & $\times$ (Fine-tuned) & $\times$ & $\times$ & Learned S1 & $\times$ & Single ckpt \\
-Async VLA Chunkers (\textsc{RTC}~\cite{black2025rtc}, \textsc{Leap-VLA}~\cite{leapvla2026}, \textsc{CloudEdgeVLA}~\cite{cloudedgevla2026}, \textsc{Helix}~\cite{figure2025helix}) & $\times$ (VLA Policy) & $\times$ & $\times$ & Action smooth & $\times$ & Manip.\ only \\
-Feature-Space Foveation (\textsc{Foveated Compression}~\cite{han2026foveated}) & $\times$ (ViT Merger) & $\times$ (Feature) & $\times$ & $\times$ & $\times$ & Offline VQA \\
+Sync Zero-Shot VLN (\textsc{NavGPT}, \textsc{Open-Nav}) & \checkmark & $\times$ & $\times$ & $\times$ & $\times$ & Partial \\
+Trained Dual-System VLN (\textsc{DualVLN}, \textsc{SEDualVLN}, \textsc{NaVILA}) & $\times$ (Fine-tuned) & $\times$ & $\times$ & Learned S1 & $\times$ & Single ckpt \\
+Async VLA Chunkers (\textsc{RTC}, \textsc{Leap-VLA}, \textsc{CloudEdgeVLA}, \textsc{Helix}) & $\times$ (VLA Policy) & $\times$ & $\times$ & Action smooth & $\times$ & Manip.\ only \\
+Feature-Space Foveation (\textsc{Foveated Compression}; \citealp{han2026foveated}) & $\times$ (ViT Merger) & $\times$ (Feature) & $\times$ & $\times$ & $\times$ & Offline VQA \\
 \midrule
 \textbf{Biomimetic \textsc{S2--S1--S0} (Ours)} & \textbf{\checkmark (10 VLMs)} & \textbf{\checkmark (1-img 96 tok)} & \textbf{\checkmark (100\% LM recall)} & \textbf{\checkmark ($<18$\,ms)} & \textbf{\checkmark ($\tilde{O}(\sqrt{N})$)} & \textbf{\checkmark (550 runs)} \\
 \bottomrule
 \end{tabular}%
 }
+\vskip -0.05in
 \end{table*}
+
+% =========================================================================
+\section{Related Work and Positioning}
+\label{sec:related}
+% =========================================================================
+
+\textbf{Zero-Shot VLM Navigation.}
+Discrete graph VLN~\citep{anderson2018vision} was lifted to continuous 3D meshes by VLN-CE~\citep{krantz2020beyond,savva2019habitat,puig2024habitat3}. Zero-shot planners including \textsc{SayCan}~\citep{ahn2022saycan}, \textsc{LM-Nav}~\citep{shah2023lmnav}, \textsc{NavGPT}~\citep{zhou2024navgpt}, and \textsc{Open-Nav}~\citep{qiao2025opennav} query frozen LLMs/VLMs iteratively in synchronous ``stop-and-think'' loops where multi-second cloud latency stalls motion and accumulating histories inflate prompts linearly.
+
+\textbf{Trained Dual-System VLN/VLAs and Async Chunkers.}
+Recent dual-system models---\textsc{DualVLN}~\citep{dualvln2025}, \textsc{SEDualVLN}~\citep{sedualvln2026}, \textsc{NaVILA}~\citep{cheng2025navila}, \textsc{Fast-in-Slow}~\citep{chen2025fastinslow}, \textsc{Helix}~\citep{figure2025helix}, $\pi_0$~\citep{black2024pi0}, and \textsc{Fast/Unified-RUA}~\citep{fastrua2026,unifiedrua2026}---pair a fine-tuned VLM (S2) with a trained neural S1 policy or LoRA trajectory chunker. Asynchronous chunkers including \textsc{RTC}~\citep{black2025rtc}, \textsc{Leap-VLA}~\citep{leapvla2026}, and \textsc{CloudEdgeVLA}~\citep{cloudedgevla2026} smooth sub-second VLA action delays via chunk inpainting or delay-aware training. All require training custom weights for a specific backbone/embodiment and omit input-space foveation and surprise-driven forgetting for black-box frontier APIs.
+
+\textbf{Foveated Vision and Active Forgetting.}
+\textsc{Foveated Compression}~\citep{han2026foveated} prunes visual tokens \emph{inside} open-weight ViT feature maps after full-resolution encoding via a trained Merger/Selector; it cannot wrap closed cloud APIs (\textsc{DeepSeek}, \textsc{GLM}, \textsc{Claude}) and omits episodic memory and motor control. By contrast, our \textbf{Single-Canvas Retinal Mosaic} compresses in \emph{pixel space before transmission} in $<2\,\text{ms}$ with zero training and pairs with surprise-driven active forgetting~\citep{rao1999predictive,friston2010free} and non-parametric DKW online scheduling~\citep{dvoretzky1956asymptotic,massart1990tight} (Table~\ref{tab:positioning}).
 
 % =========================================================================
 \section{Biomimetic Cognitive Architecture and Theory}
 \label{sec:method}
 % =========================================================================
 
-\subsection{Overview: The Three Biomimetic Pillars (\textsc{S2--S1--S0})}
-Consider a continuous mobile robot with planar pose $\mathbf{p}_t = (x_t, y_t, \psi_t) \in SE(2)$, forward RGB-D stream $(\mathbf{I}_t, \mathbf{D}_t)$ of raw resolution $W{\times}H$, and $20\,\text{Hz}$ velocity control $\mathbf{u}_t = (v_t, \omega_t)$. Given a natural-language instruction $\mathcal{L}$, the robot must navigate unseen 3D environments containing static geometry and sudden dynamic obstacles while querying a \emph{frozen} VLM (S2) subject to stochastic round-trip latency $L \sim F_L$.
-
-Figure~\ref{fig:arch} depicts how our architecture couples three biological subsystems across strict Pydantic data contracts:
-\begin{enumerate}
-    \item \textbf{Biomimetic Eye (Section~\ref{sec:fovea}):} Compresses raw $W{\times}H$ RGB-D into a single-canvas \emph{Unified Foveated Retinal Mosaic} ($336{\times}224$, $O(1)$ spatial tokens) plus 3-sector depth clearances $\mathbf{c}_t = (d_{\text{front}}, d_{\text{left}}, d_{\text{right}})$ in $<2\,\text{ms}$.
-    \item \textbf{Biomimetic Active Forgetting Memory (Section~\ref{sec:memory}):} Discards raw frames after a single read and commits only high-surprise transitions or topological shifts to a bounded text graph ($O(1)$ temporal tokens).
-    \item \textbf{Predictive Coding \textsc{S2--S1--S0} Control \& Adaptive Timing (Section~\ref{sec:predictive}):} S2 returns a conditional skill paired with its expected geometric outcome $a_k = (\pi_k, \boldsymbol{\theta}_k, \hat{o}_k, \sigma_k)$; S1 executes $\pi_k$ at $20\,\text{Hz}$ while our online risk-aware scheduler $\alpha^*$ pipelines the next S2 call; and S0 preempts unexpected obstacles in $<18\,\text{ms}$.
-\end{enumerate}
+\subsection{Overview: The Three Biomimetic Pillars}
+Consider a continuous mobile robot with planar pose $\mathbf{p}_t = (x_t, y_t, \psi_t) \in SE(2)$, forward RGB-D sensor $(\mathbf{I}_t, \mathbf{D}_t)$ of resolution $W{\times}H$, and $20\,\text{Hz}$ velocity commands $\mathbf{u}_t = (v_t, \omega_t)$. Given an instruction $\mathcal{L}$, the robot navigates unseen 3D spaces with static geometry and sudden dynamic obstacles while querying a \emph{frozen} VLM (S2) under stochastic round-trip latency $L \sim F_L$. Figure~\ref{fig:arch} shows our three typed biological subsystems: (1)~the \textbf{Biomimetic Eye} produces a single-canvas $336{\times}224$ retinal mosaic and 3-sector depth clearances $\mathbf{c}_t = (d_{\text{front}}, d_{\text{left}}, d_{\text{right}})$; (2)~\textbf{Active Forgetting Memory} discards raw frames after one read and retains only high-surprise landmarks in $O(1)$ text; and (3)~\textbf{Predictive Coding \textsc{S2--S1--S0}} executes closed-loop skills at $20\,\text{Hz}$, preempts collisions in $<18\,\text{ms}$ (S0), and schedules anticipatory S2 calls via online $\alpha^*$.
 
 \begin{figure*}[t]
 \centering
 \resizebox{0.97\textwidth}{!}{%
 \begin{tikzpicture}[
-    node distance=0.72cm and 1.0cm,
-    box/.style={rectangle, draw=black!75, rounded corners=3pt, thick, align=center, minimum height=0.98cm, font=\small},
+    node distance=0.85cm and 1.35cm,
+    box/.style={rectangle, draw=black!75, rounded corners=3pt, thick, align=center, minimum height=1.0cm, font=\small},
     s2box/.style={box, fill=blue!10, draw=blue!70!black},
     s1box/.style={box, fill=teal!10, draw=teal!70!black},
     s0box/.style={box, fill=red!12, draw=red!75!black},
     membox/.style={box, fill=orange!12, draw=orange!75!black},
-    arr/.style={-{Stealth[length=2.3mm]}, thick},
-    darr/.style={-{Stealth[length=2.3mm]}, thick, dashed}
+    arr/.style={-{Stealth[length=2.2mm]}, thick},
+    darr/.style={-{Stealth[length=2.2mm]}, thick, dashed}
 ]
-    \node[box, fill=gray!12, minimum width=2.45cm] (robot) {\textbf{3D Scene / Robot}\\(\texttt{BaseRobot}: Habitat / ROS2)\\RGB-D ($W{\times}H$) + Odometry};
-    \node[s1box, right=1.15cm of robot, minimum width=3.35cm] (fovea) {\textbf{Pillar 1: Biomimetic Eye}\\Unified Retinal Mosaic ($336{\times}224$)\\Periph.\ + Top-2 Fovea ($O(1)$ spatial)};
-    \node[membox, right=1.15cm of fovea, minimum width=3.45cm] (mem) {\textbf{Pillar 2: Active Forgetting}\\Sensory ($\le 1$) + Working ($N_w{=}3$)\\+ Surprise Graph ($|\mathcal{E}_t|{\le}12$, $O(1)$)};
-    \node[s2box, right=1.15cm of mem, minimum width=3.2cm] (s2) {\textbf{System-2 (Frozen VLM)}\\Open-Weight or Frontier API\\Stochastic Latency $L \sim F_L$};
+    \node[box, fill=gray!12, minimum width=2.6cm] (robot) {\textbf{3D Scene / Robot}\\(\texttt{BaseRobot}: Habitat / ROS2)\\RGB-D ($W{\times}H$) + Odometry};
+    \node[s1box, right=1.35cm of robot, minimum width=3.45cm] (fovea) {\textbf{Pillar 1: Biomimetic Eye}\\Unified Retinal Mosaic ($336{\times}224$)\\Periph.\ + Top-2 Fovea ($O(1)$ spatial)};
+    \node[membox, right=1.55cm of fovea, minimum width=3.55cm] (mem) {\textbf{Pillar 2: Active Forgetting}\\Sensory ($\le 1$) + Working ($N_w{=}3$)\\+ Surprise Graph ($|\mathcal{E}_t|{\le}12$, $O(1)$)};
+    \node[s2box, right=1.65cm of mem, minimum width=3.2cm] (s2) {\textbf{System-2 (Frozen VLM)}\\Open-Weight or Frontier API\\Stochastic Latency $L \sim F_L$};
 
-    \node[s1box, below=1.2cm of fovea, minimum width=3.35cm] (s1) {\textbf{System-1 ($20\,\text{Hz}$ Executor)}\\Closed-Loop Skill Control\\(\texttt{FOLLOW}, \texttt{TURN}, \texttt{APPROACH})};
-    \node[s1box, below=1.2cm of mem, minimum width=3.6cm] (ver) {\textbf{Pillar 3: Predictive Verifier \& $\alpha^*$}\\Compares Actual vs.\ $\hat{o}_k$; Surprise $s_t$;\\Online Risk-Aware Lookahead $\alpha^*$};
-    \node[s0box, below=1.2cm of robot, minimum width=2.65cm] (s0) {\textbf{System-0 Safety Reflex}\\Hard Stop ($<18\,\text{ms}$) +\\Preempt Stale S2 Coroutine};
+    \node[s1box, below=1.45cm of fovea, minimum width=3.45cm] (s1) {\textbf{System-1 ($20\,\text{Hz}$ Executor)}\\Closed-Loop Skill Control\\(\texttt{FOLLOW}, \texttt{TURN}, \texttt{APPROACH})};
+    \node[s1box, below=1.45cm of mem, minimum width=3.65cm] (ver) {\textbf{Pillar 3: Predictive Verifier \& $\alpha^*$}\\Compares Actual vs.\ $\hat{o}_k$; Surprise $s_t$;\\Online Risk-Aware Lookahead $\alpha^*$};
+    \node[s0box, below=1.45cm of robot, minimum width=2.6cm] (s0) {\textbf{System-0 Safety Reflex}\\Hard Stop ($<18\,\text{ms}$) +\\Preempt Stale S2 Coroutine};
 
     \draw[arr] (robot) -- node[above, font=\scriptsize]{RGB-D} (fovea);
     \draw[arr] (fovea) -- node[above, font=\scriptsize]{1-Img Mosaic} (mem);
     \draw[arr] (mem) -- node[above, font=\scriptsize]{$O(1)$ Prompt} (s2);
-    \draw[arr, blue!70!black] (s2.south) |- node[pos=0.73, below, font=\scriptsize]{\texttt{PredictiveSkillCommand} $(\pi_k, \hat{o}_k)$} (ver.east);
+    \draw[arr, blue!70!black] (s2.south) |- node[pos=0.72, below, font=\scriptsize]{\texttt{PredictiveSkillCommand} $(\pi_k, \hat{o}_k)$} (ver.east);
     \draw[arr] (ver.west) -- node[above, font=\scriptsize]{Active Skill} (s1.east);
-    \draw[arr] (s1.west) -- node[above, font=\scriptsize]{$(v_t, \omega_t)$} (robot.south -| s1.west) -- (robot.south);
-    \draw[arr, red!75!black] (ver.south) -- ++(0,-0.42) -| node[pos=0.26, below, font=\scriptsize]{High-Surprise \texttt{PREDICTION\_ERROR} ($s_t \ge 0.85$)} (s0.south);
-    \draw[arr, red!75!black] (s0.north) -- node[left, font=\scriptsize]{\texttt{e-stop}} (robot.south);
+    \draw[arr] ([xshift=-0.5cm]s1.north) -- ++(0,0.48) -| node[pos=0.28, above, font=\scriptsize]{$(v_t, \omega_t)$} ([xshift=0.35cm]robot.south);
+    \draw[arr, red!75!black] (ver.south) -- ++(0,-0.48) -| node[pos=0.25, above, font=\scriptsize]{High-Surprise \texttt{PREDICTION\_ERROR} ($s_t \ge 0.85$)} (s0.south);
+    \draw[arr, red!75!black] ([xshift=-0.30cm]s0.north) -- node[left, font=\scriptsize]{\texttt{e-stop}} ([xshift=-0.30cm]robot.south);
     \draw[darr, orange!80!black] (ver.north) -- node[right, font=\scriptsize]{Surprise Gate ($s_t > \theta_{\text{surp}}$) / $\alpha^*$} (mem.south);
-    \draw[darr, teal!70!black] (robot.east) |- ++(0.42,-0.82) -| (ver.north west);
+    \draw[darr, teal!70!black] ([xshift=0.85cm]robot.south) -- ++(0,-0.42) -| node[pos=0.25, above, font=\scriptsize]{Depth / Odom} ([xshift=-0.9cm]ver.north);
 
     \begin{scope}[on background layer]
-        \node[draw=teal!50, dashed, rounded corners=5pt, fit=(fovea)(mem)(s1)(ver)(s0), inner sep=8pt, label={[teal!70!black, font=\footnotesize\bfseries]below:On-Board Edge Biomimetic Loop ($20\,\text{Hz}$ Non-Blocking Asyncio + $<2\,\text{ms}$ Retinal Mosaic + Active Forgetting)}] {};
+        \node[draw=teal!55, dashed, rounded corners=5pt, fit=(fovea)(mem)(s1)(ver)(s0), inner xsep=10pt, inner ysep=19pt, label={[teal!70!black, font=\footnotesize\bfseries, yshift=-2pt]below:On-Board Edge Biomimetic Loop ($20\,\text{Hz}$ Non-Blocking Asyncio + $<2\,\text{ms}$ Retinal Mosaic + Active Forgetting)}] {};
     \end{scope}
 \end{tikzpicture}%
 }
-\caption{\textbf{Overview of the Biomimetic \textsc{S2--S1--S0} Cognitive Architecture.} Pillar~1 (Biomimetic Eye) compresses raw RGB-D into a single $336{\times}224$ foveated retinal mosaic; Pillar~2 (Active Forgetting) retains only high-surprise topological landmarks in $O(1)$ context; Pillar~3 (Predictive Coding \& Adaptive $\alpha^*$) executes closed-loop skills at $20\,\text{Hz}$ with $<18\,\text{ms}$ S0 safety preemption and optimal anticipatory S2 pipelining.}
+\caption{\textbf{Overview of the Biomimetic \textsc{S2--S1--S0} Cognitive Architecture.} Pillar~1 (Biomimetic Eye) packs raw RGB-D into a single $336{\times}224$ foveated retinal mosaic; Pillar~2 (Active Forgetting) consolidates only high-surprise landmarks into an $O(1)$ text graph; Pillar~3 (Predictive Coding \& Adaptive $\alpha^*$) tracks skills at $20\,\text{Hz}$ with $<18\,\text{ms}$ S0 safety preemption and provable anticipatory S2 pipelining.}
 \label{fig:arch}
+\vskip -0.06in
 \end{figure*}
 
-% -------------------------------------------------------------------------
-\subsection{Pillar 1: Biomimetic Eye --- Unified Single-Canvas Foveated Retinal Mosaic}
+\subsection{Pillar 1: Biomimetic Eye --- Single-Canvas Retinal Mosaic}
 \label{sec:fovea}
 
-Modern dynamic-resolution ViTs (e.g., \textsc{Qwen2.5-VL}, \textsc{Qwen3-VL}) patchify an input of resolution $W{\times}H$ with effective merged stride $s{=}28\,\text{px}$, emitting $N_{\text{vis}}(W, H) = \lceil W/s \rceil \cdot \lceil H/s \rceil$ visual tokens ($1{,}196$ at 720p; $2{,}691$ at 1080p). Uniformly downsampling the entire frame collapses narrow doorways and distant signage, whereas sending full frames inflates prefill latency and API spend.
+Dynamic-resolution ViTs (\textsc{Qwen2.5/3-VL}) patchify an image of size $W{\times}H$ with merged stride $s{=}28\,\text{px}$, producing $N_{\text{vis}}(W, H) = \lceil W/s \rceil \cdot \lceil H/s \rceil$ visual tokens ($1{,}196$ at 720p; $2{,}691$ at 1080p). Uniform downsampling blurs narrow doorways, whereas full frames inflate latency and cost.
 
-\paragraph{Edge Saccade Proposal ($<2\,\text{ms}$, Zero Neural Overhead).}
-Emulating primate bottom-up visual saliency~\cite{itti1998model} augmented with geometric affordance, our edge retina extracts at most $K_{\max}{=}2$ foveal Regions of Interest (ROIs) from $(\mathbf{I}_t, \mathbf{D}_t)$ via two complementary $O(W)$ pathways plus non-maximum suppression ($\text{IoU} > 0.35$):
-\begin{enumerate}
-    \item \textbf{Geometric Doorway / Passage Saccade:} Within the navigable height band $y \in [0.25H, 0.72H]$, we compute the smoothed column median depth profile $\tilde{d}(x)$ and extract contiguous open-passage segments where depth exceeds the 40th-percentile local wall baseline by $\Delta d > 1.2\,\text{m}$:
-    \begin{equation}
-        \mathcal{S}_{\text{door}} = \big\{x \in [0, W] : \tilde{d}(x) > Q_{0.40}(\tilde{d}) + 1.2\,\text{m}\big\}.
-    \end{equation}
-    Each segment yields a normalized doorway bounding box $b_j = [x_{1j}, y_{1j}, x_{2j}, y_{2j}] \in [0,1]^4$ and median metric depth $d_j$.
-    \item \textbf{Chroma--Edge Landmark Saccade:} To capture distinctive objects, signs, or beacons even when flush against walls, we score spatial cells by combined HSV saturation-contrast and Sobel gradient energy, keeping high-saliency proposals that do not overlap geometric doorway crops (and supporting an optional pluggable edge detector hook such as YOLO-Nano).
-\end{enumerate}
+\textbf{Edge Saccade Proposal ($<2\,\text{ms}$, Zero Neural Weights).}
+Our edge retina extracts at most $K_{\max}{=}2$ foveal Regions of Interest (ROIs) via two $O(W)$ pathways plus NMS ($\text{IoU}>0.35$):
+(1)~\emph{Geometric Doorway Saccade:} within the navigable height band $y \in [0.25H, 0.72H]$, we smooth the column median depth $\tilde{d}(x)$ and extract contiguous openings exceeding the 40th-percentile local wall depth by $\Delta d > 1.2\,\text{m}$:
+\begin{equation}
+\label{eq:doorway}
+    \mathcal{S}_{\text{door}} = \big\{x \in [0, W] : \tilde{d}(x) > Q_{0.40}(\tilde{d}) + 1.2\,\text{m}\big\},
+\end{equation}
+yielding normalized boxes $b_j \in [0,1]^4$ and metric depth $d_j$;
+(2)~\emph{Chroma--Edge Landmark Saccade:} spatial cells scored by HSV saturation-contrast and Sobel gradient energy capture distinctive objects or signs (with an optional \texttt{external\_detector} hook for YOLO-Nano).
 
-\paragraph{Eliminating Multi-Image API Overhead via a Single-Canvas Retinal Mosaic.}
-A subtle systems discovery from our controlled cloud experiments (Section~\ref{sec:res_biomimetic}) is that naively transmitting 3 separate images (1 low-res $112{\times}112$ peripheral view + 2 high-res $224{\times}224$ foveal crops) incurs a \emph{fixed per-image tile floor} on tile-based cloud APIs---for example, \textsc{DeepSeek-V4.1} bills 3 separate crops at $555$ vision tokens ($2.7\times$ more than a single VGA frame!). To solve both edge HD prefill \emph{and} cloud per-image tile overhead simultaneously, we introduce the \textbf{Unified Single-Canvas Foveated Retinal Mosaic} $\mathcal{M}(\mathbf{I}_t, \mathbf{D}_t) \in \mathbb{R}^{224 \times 336 \times 3}$ (visualized in Figure~\ref{fig:core}(a)):
-\begin{itemize}
-    \item \textbf{Left Half ($168{\times}224$):} The downsampled global peripheral panorama preserving room geometry, overlaid with color-coded saccade bounding boxes (\textbf{cyan} for ROI-1, \textbf{amber} for ROI-2) so S2 retains exact spatial correspondence between fovea and periphery.
-    \item \textbf{Right Half ($168{\times}224$, split vertically into $168{\times}112$ slots):} High-resolution foveal crops of the Top-2 saccade ROIs bordered in matching cyan/amber frames.
-\end{itemize}
-Because $\mathcal{M}$ is transmitted as \textbf{one single $336{\times}224$ image} ($75{,}264\,\text{px}$), its dynamic-ViT token footprint is strictly bounded at $N_{\text{vis}}^{\text{mos}} = \lceil 336/28 \rceil \cdot \lceil 224/28 \rceil = 12 \times 8 = \mathbf{96}$ tokens---\textbf{76.8\% fewer} than VGA ($414$), \textbf{92.0\% fewer} than 720p ($1{,}196$), and \textbf{96.4\% fewer} than 1080p ($2{,}691$)---while eliminating multi-image tile multiplication across every tested cloud API (Table~\ref{tab:vision_tokens}).
+\textbf{Eliminating Multi-Image Cloud Tile Overhead.}
+A key systems finding from our cloud experiments (Section~\ref{sec:res_biomimetic}) is that transmitting 3 separate foveated images ($112{\times}112 + 2{\times}224{\times}224$) triggers a \emph{fixed per-image tile floor} on tile-based APIs---billing $555$ vision tokens on \textsc{DeepSeek-V4.1} ($2.7\times$ more than one VGA frame). We resolve both edge HD prefill and cloud tile overhead via a \textbf{Unified Single-Canvas Foveated Retinal Mosaic} $\mathcal{M}(\mathbf{I}_t, \mathbf{D}_t) \in \mathbb{R}^{224\times 336\times 3}$ (Figure~\ref{fig:core}(a)): the left half ($168{\times}224$) carries the coarse peripheral view annotated with color-coded saccade boxes (\textbf{cyan} ROI-1, \textbf{amber} ROI-2), while the right half stacks the Top-2 high-res foveal crops in matching borders. Transmitted as \textbf{one image} ($75{,}264\,\text{px}$), its dynamic-ViT footprint is strictly $N_{\text{vis}}^{\text{mos}} = 12{\times}8 = \mathbf{96}$ tokens ($-76.8\%$ vs.\ VGA, $-92.0\%$ vs.\ 720p, $-96.4\%$ vs.\ 1080p) with zero multi-image API penalty (Table~\ref{tab:vision_tokens}).
 
-% -------------------------------------------------------------------------
-\subsection{Pillar 2: Biomimetic Active Forgetting --- Surprise-Driven 3-Tier Memory}
+\subsection{Pillar 2: Surprise-Driven Active Forgetting}
 \label{sec:memory}
 
-When a human walks down a 20-meter hallway, they do not store 50 redundant snapshots of blank corridor walls; they actively forget mundane predictable steps while retaining a sparse cognitive map of \emph{where they started} and \emph{salient turning junctions or surprises}. Conversely, naive bounded memory (FIFO sliding windows or uniform subsampling) suffers catastrophic forgetting of early route anchors as soon as the trajectory exceeds window length $M_{\max}$.
+Unbounded visual histories grow linearly as $O(T)$, whereas naive FIFO or uniform truncation erases early starting rooms and junction landmarks once $T > M_{\max}$. Our three-tier memory separates:
+(1)~\textbf{Sensory Memory} (burn-after-read): holds only the active mosaic $\mathcal{M}_t$ ($N_{\text{frames}}(t)\le 1$);
+(2)~\textbf{Working Memory} ($\mathcal{W}_t$): fixed FIFO ring buffer ($|\mathcal{W}_t|\le N_w{=}3$) of recent wakeups/skills for local loop continuity;
+(3)~\textbf{Surprise-Gated Episodic Topological Graph} ($\mathcal{E}_t$): text-only pose-anchored landmark nodes $v_i = (\mathbf{p}_i, r_i, s_i, \sigma_i)$ ($|\mathcal{E}_t|\le M_{\max}{=}12$, zero historical pixels) governed by two active forgetting gates:
+\begin{equation}
+\label{eq:forget_gate}
+    \mathbb{I}_{\text{keep}}(t) = \mathbb{I}\big[s_t > \theta_{\text{surp}} \lor r_t = \texttt{TOPOLOGY\_CHANGE}\big],
+\end{equation}
+with $\theta_{\text{surp}}{=}0.6$, immediately forgetting all mundane low-surprise corridor completions ($\mathbb{I}_{\text{keep}}(t){=}0$). On capacity overflow ($|\mathcal{E}_t|>M_{\max}$), we pin the \emph{origin anchor} $v_0$ and newest node $v_{\text{last}}$, and evict the lowest-surprise intermediate node:
+\begin{equation}
+\label{eq:evict}
+    i^* = \arg\min_{1 \le i < |\mathcal{E}_t|-1} s_i, \qquad \mathcal{E}_t \leftarrow \mathcal{E}_t \setminus \{v_{i^*}\}.
+\end{equation}
+Each prompt also supplies scalar proprioceptive path integration $d_{\text{path}}(t) = \sum_{\tau \le t}\|\mathbf{p}_\tau - \mathbf{p}_{\tau-1}\|_2$ (\texttt{PATH\_TRAVELED}).
 
-We formalize \textbf{Surprise-Driven Active Forgetting} as a three-tier memory hierarchy:
-\begin{enumerate}
-    \item \textbf{Tier 1 --- Ephemeral Sensory Memory (Burn-After-Read):} Holds \emph{strictly} the current retinal mosaic $\mathcal{M}_t$ ($N_{\text{frames}}(t) \le 1$). Past images are immediately discarded after S2 inference, preventing $O(T)$ visual token growth.
-    \item \textbf{Tier 2 --- Short-Term Working Memory ($\mathcal{W}_t$):} A fixed-capacity FIFO ring buffer ($|\mathcal{W}_t| \le N_w = 3$) storing the 3 most recent $(\text{WakeupEvent}, \text{SkillCommand})$ tuples for immediate local loop continuity (e.g., recovering from a blocked turn).
-    \item \textbf{Tier 3 --- Surprise-Gated Episodic Topological Graph ($\mathcal{E}_t$):} A text-only sequence of compact pose-anchored landmark nodes $v_i = (\mathbf{p}_i, r_i, s_i, \sigma_i)$ (each bounded to $C_{\text{node}}$ characters, zero historical pixels) governed by a two-stage active forgetting gate:
-    \begin{itemize}
-        \item \emph{Selective Consolidation (Write Gate):} At S2 wakeup step $t$ with normalized prediction-error surprise $s_t \in [0, 1]$ and reason $r_t$, the event is consolidated into $\mathcal{E}_t$ \emph{if and only if}
-        \begin{equation}
-            \label{eq:forget_gate}
-            \mathbb{I}_{\text{keep}}(t) = \mathbb{I}\big[s_t > \theta_{\text{surp}} \lor r_t = \texttt{TOPOLOGY\_CHANGE}\big],
-        \end{equation}
-        with $\theta_{\text{surp}} = 0.6$. All mundane low-surprise corridor completions ($\mathbb{I}_{\text{keep}}(t)=0$) are \textbf{actively forgotten} immediately upon leaving Working Memory.
-        \item \emph{Importance-Weighted Eviction (Overflow Gate):} Whenever $|\mathcal{E}_t| > M_{\max}$ ($M_{\max}{=}12$), we preserve the \emph{origin anchor} $v_0$ (preventing spatial disorientation) and the most recent node $v_{\text{last}}$, and evict the intermediate landmark with minimum surprise:
-        \begin{equation}
-            \label{eq:evict}
-            i^* = \arg\min_{1 \le i < |\mathcal{E}_t|-1} s_i, \qquad \mathcal{E}_t \leftarrow \mathcal{E}_t \setminus \{v_{i^*}\}.
-        \end{equation}
-    \end{itemize}
-\end{enumerate}
-Each prompt also injects scalar proprioceptive path integration $d_{\text{path}}(t) = \sum_{\tau \le t} \|\mathbf{p}_\tau - \mathbf{p}_{\tau-1}\|_2$ (\texttt{PATH\_TRAVELED}), giving S2 continuous metric progress without historical frames.
-
-\begin{theorem}[Spatio-Temporal $O(1)$ Cognitive Bandwidth \& Landmark Preservation]
+\begin{theorem}[Spatio-Temporal $O(1)$ Bandwidth \& Landmark Preservation]
 \label{thm:bandwidth}
-For any raw camera resolution $W{\times}H$ and arbitrary navigation horizon $T \in \mathbb{N}$:
-\begin{enumerate}
-    \item \textbf{Spatial \& Temporal $O(1)$ Bound:} Total multimodal prompt tokens sent to S2 satisfy
-    \begin{equation}
-    \begin{aligned}
-        P(T) &\le N_{\text{vis}}^{\text{mos}} + \tfrac{1}{\gamma}\big(C_{\text{sys}} + C_{\text{inst}} \\
-             &\qquad + N_w C_{\text{work}} + M_{\max} C_{\text{node}}\big) = O(1),
-    \end{aligned}
-    \end{equation}
-    independent of both $(W, H)$ and $T$, with retained image frames strictly $N_{\text{frames}}(T) \le 1$ and $N_{\text{vis}}^{\text{mos}} = 96$.
-    \item \textbf{Exact High-Surprise Landmark Preservation:} Let $\mathcal{K}_T = \{t \le T : \mathbb{I}_{\text{keep}}(t) = 1\}$ denote the set of high-surprise/topological landmarks along a trajectory (including origin $t{=}1$). Whenever $|\mathcal{K}_T| \le M_{\max}$, Eq.~\eqref{eq:forget_gate}--\eqref{eq:evict} guarantees \textbf{100\% recall} ($\mathcal{K}_T \subseteq \mathcal{E}_T$) while actively forgetting $1 - |\mathcal{K}_T|/T$ of all steps. When $|\mathcal{K}_T| > M_{\max}$, $\mathcal{E}_T$ provably preserves the origin anchor, the newest landmark, and the top-$(M_{\max}{-}2)$ highest-surprise intermediate landmarks.
-\end{enumerate}
+For any camera resolution $W{\times}H$ and navigation horizon $T \in \mathbb{N}$:
+(1)~Total prompt tokens sent to S2 satisfy
+$P(T) \le N_{\text{vis}}^{\text{mos}} + \frac{1}{\gamma}(C_{\text{sys}} + C_{\text{inst}} + N_w C_{\text{work}} + M_{\max} C_{\text{node}}) = O(1)$,
+independent of $(W,H)$ and $T$, with $N_{\text{frames}}(T)\le 1$ and $N_{\text{vis}}^{\text{mos}}{=}96$.
+(2)~Let $\mathcal{K}_T = \{t \le T : \mathbb{I}_{\text{keep}}(t){=}1\}$ be the set of high-surprise/topological landmarks (including origin $t{=}1$). If $|\mathcal{K}_T| \le M_{\max}$, Eqs.~\eqref{eq:forget_gate}--\eqref{eq:evict} guarantee \textbf{100\% recall} ($\mathcal{K}_T \subseteq \mathcal{E}_T$) while actively forgetting $1 - |\mathcal{K}_T|/T$ of all steps; if $|\mathcal{K}_T| > M_{\max}$, $\mathcal{E}_T$ provably retains the origin anchor, the newest node, and the top-$(M_{\max}{-}2)$ highest-surprise intermediate landmarks.
 \end{theorem}
 
-% -------------------------------------------------------------------------
-\subsection{Pillar 3: Predictive Coding, Reflexive S0, and Risk-Aware Scheduling ($\alpha^*$)}
+\subsection{Pillar 3: Predictive Coding, S0 Reflex, and Risk-Aware Scheduling ($\alpha^*$)}
 \label{sec:predictive}
 
-\paragraph{Predictive Skill Handshake \& $<18\,\text{ms}$ S0 Safety Reflex.}
-Following cortical predictive coding~\cite{rao1999predictive}, S2 emits a structured JSON \texttt{PredictiveSkillCommand} $a_k = (\pi_k, \boldsymbol{\theta}_k, \hat{o}_k, \sigma_k)$ pairing a closed-loop edge skill primitive $\pi_k$ (\texttt{FOLLOW\_CORRIDOR}, \texttt{TURN\_TO\_ANGLE}, \texttt{APPROACH\_ROI}, \texttt{BACKTRACK}, or \texttt{STOP}) with its predicted outcome $\hat{o}_k = (\hat{d}_k, \hat{c}_{\text{front},k}, \tau_{\text{trig}}, T_{\max})$. System-1 tracks $\pi_k$ at $20\,\text{Hz}$ and continuously computes prediction surprise $s_t \in [0, 1]$ from clearance deviation, lateral doorway openings ($\Delta d_{\text{side}} > 1.5\,\text{m} \Rightarrow \texttt{TOPOLOGY\_CHANGE}$), and stall detection. Whenever front clearance drops below $d_{\text{stop}} = 0.48\,\text{m}$ or below $50\%$ of $\hat{c}_{\text{front},k}$, System-0 invokes \texttt{emergency\_stop()} within one control tick ($<18\,\text{ms}$), cancels any stale in-flight S2 coroutine, and dispatches a high-surprise \texttt{PREDICTION\_ERROR} wakeup ($s_t \ge 0.85$)---which automatically passes the active forgetting gate (Eq.~\eqref{eq:forget_gate}) so the obstacle location is remembered in $\mathcal{E}_t$.
+\textbf{Predictive Skill Handshake, S0 Reflex, and Episodic Stop Gate.}
+Following cortical predictive coding~\citep{rao1999predictive}, S2 returns a structured JSON \texttt{PredictiveSkillCommand} $a_k = (\pi_k, \boldsymbol{\theta}_k, \hat{o}_k, \sigma_k)$ pairing an edge skill $\pi_k$ (\texttt{FOLLOW\_CORRIDOR}, \texttt{TURN\_TO\_ANGLE}, \texttt{APPROACH\_ROI}, \texttt{BACKTRACK}, \texttt{STOP}) with expected outcome $\hat{o}_k = (\hat{d}_k, \hat{c}_{\text{front},k}, \tau_{\text{trig}}, T_{\max})$. At $20\,\text{Hz}$, S1 executes $\pi_k$ and computes surprise $s_t \in [0,1]$ from clearance deviation, lateral doorway openings ($\Delta d_{\text{side}}>1.5\,\text{m} \Rightarrow \texttt{TOPOLOGY\_CHANGE}$), and stall checks. Whenever $d_{\text{front}} < d_{\text{stop}}$ ($0.48\,\text{m}$) or drops below $50\%$ of $\hat{c}_{\text{front},k}$, System-0 triggers \texttt{emergency\_stop()} in $<18\,\text{ms}$, cancels stale in-flight S2 coroutines, and dispatches a high-surprise \texttt{PREDICTION\_ERROR} ($s_t \ge 0.85$), which automatically consolidates the hazard into $\mathcal{E}_t$. For zero-compass language-only VLN-CE, our optional \textbf{Episodic Stop Gate} tracks completed instruction clauses (\texttt{clauses\_done}, \texttt{remaining\_goal}, \texttt{arrival\_confidence}) over $\mathcal{E}_t$ and \texttt{PATH\_TRAVELED}, emitting \texttt{STOP} once \texttt{remaining\_goal} is \texttt{"NONE"} or confidence reaches $\ge 0.78$ after $\ge 3$ skills.
 
-\paragraph{Episodic Goal-Completion Stop Gate (Zero-Compass VLN-CE).}
-In language-only VLN-CE without a goal compass, frozen VLMs often fail to emit explicit \texttt{STOP} while skills are pipelined. Our optional \textbf{Episodic Stop Gate} leverages $\mathcal{E}_t$ and proprioceptive \texttt{PATH\_TRAVELED} so S2 tracks completed clauses (\texttt{clauses\_done}, \texttt{remaining\_goal}, \texttt{arrival\_confidence} $\in [0,1]$), triggering explicit \texttt{STOP} once \texttt{remaining\_goal} is \texttt{"NONE"} or confidence reaches $\ge 0.78$ after $\ge 3$ skills.
-
-\paragraph{Online Risk-Aware Lookahead Scheduling ($\alpha^*$) under Stochastic Latency.}
-To eliminate synchronous stop-and-think stalls without wasting API calls in cluttered rooms, S1 must decide \emph{when} during a forward skill of duration $T_k = \hat{d}_k / v_k$ to speculatively launch the next S2 query. Launching at progress fraction $\alpha \in [\alpha_{\min}, 1]$ creates lead time $\tau = (1-\alpha)T_k \in [0, \tau_{\max}]$. Under stochastic cloud latency $L \sim F_L$ and unexpected obstacle/topology preemption arriving at Poisson hazard rate $\mu \ge 0$ (survival probability $e^{-\mu\tau}$), the exact expected operational risk is
+\textbf{Online Risk-Aware Lookahead Scheduling ($\alpha^*$).}
+During a forward skill of nominal duration $T_k = \hat{d}_k / v_k$, launching the next S2 call at progress fraction $\alpha \in [\alpha_{\min}, 1]$ yields speculative lead time $\tau = (1-\alpha)T_k \in [0, \tau_{\max}]$. Under stochastic latency $L \sim F_L$ and Poisson preemption hazard $\mu \ge 0$ (survival probability $e^{-\mu\tau}$), the exact expected operational risk is
 \begin{equation}
 \label{eq:risk_exact}
 \begin{aligned}
@@ -243,81 +243,48 @@ To eliminate synchronous stop-and-think stalls without wasting API calls in clut
     &\quad + \big(1 - e^{-\mu\tau}\big)\big(\mathbb{E}_L[L] + \beta_{\text{waste}}\big),
 \end{aligned}
 \end{equation}
-where $(x)_+ = \max(0, x)$, $\gamma_{\text{stale}} \ge 0$ weights premature viewpoint staleness, and $\beta_{\text{waste}} \ge 0$ penalizes canceled speculative API calls.
+where $(x)_+ = \max(0,x)$, $\gamma_{\text{stale}} \ge 0$ weights premature viewpoint staleness, and $\beta_{\text{waste}} \ge 0$ penalizes canceled calls.
 
 \begin{theorem}[First-Order Risk-Aware Lookahead Optimality]
 \label{thm:newsvendor}
-Assume $F_L$ admits a continuous density $f_L$ on $[0, \infty)$ with finite mean $\bar{L} = \mathbb{E}[L]$. Then $\mathcal{J}(\tau;\, F_L, \mu)$ is continuously differentiable on $[0, \tau_{\max}]$ with
+If $F_L$ has continuous density $f_L$ on $[0,\infty)$ with finite mean $\bar{L}=\mathbb{E}[L]$, then $\mathcal{J}(\tau; F_L, \mu)$ is continuously differentiable on $[0,\tau_{\max}]$ with
 \begin{equation}
 \label{eq:deriv}
 \begin{aligned}
-    \mathcal{J}'(\tau) &= e^{-\mu\tau}\Big[(1+\gamma_{\text{stale}})F_L(\tau) - 1 \\
-    &\quad + \mu\big(\bar{L} + \beta_{\text{waste}} - \mathbb{E}[(L{-}\tau)_+] - \gamma_{\text{stale}}\mathbb{E}[(\tau{-}L)_+]\big)\Big].
+    \mathcal{J}'(\tau) &= e^{-\mu\tau}\Big[(1{+}\gamma_{\text{stale}})F_L(\tau) - 1 + \mu\big(\bar{L} + \beta_{\text{waste}} \\
+    &\quad - \mathbb{E}[(L{-}\tau)_+] - \gamma_{\text{stale}}\mathbb{E}[(\tau{-}L)_+]\big)\Big].
 \end{aligned}
 \end{equation}
-Consequently: (1)~in calm corridors ($\mu \to 0$), $\mathcal{J}$ is strictly convex and recovers the Newsvendor quantile $\tau^* = \min(\tau_{\max}, F_L^{-1}(\frac{1}{1+\gamma_{\text{stale}}}))$; (2)~in high-clutter rooms ($\mu\beta_{\text{waste}} \ge 1$), $\mathcal{J}'(0^+) \ge 0$ automatically suppresses speculation ($\alpha^* = 1$).
+Hence: (1)~as $\mu \to 0$, $\mathcal{J}$ is strictly convex and recovers the Newsvendor quantile $\tau^* = \min(\tau_{\max}, F_L^{-1}(\frac{1}{1+\gamma_{\text{stale}}}))$; (2)~whenever $\mu\beta_{\text{waste}} \ge 1$, $\mathcal{J}'(0^+) \ge 0$ suppresses speculation ($\alpha^* = 1$).
 \end{theorem}
 
-Because $F_L$ and $\mu$ are unknown online, our edge scheduler maintains a sliding empirical latency CDF $\hat{F}_n$ and a discounted conjugate $\text{Gamma}(\alpha_h, \beta_h)$ hazard posterior ($\rho{=}0.94$, augmented by a corridor-clutter boost when $\min(d_{\text{left}}, d_{\text{right}}) < 0.72\,\text{m}$), minimizing $\mathcal{J}(\tau; \hat{F}_n, \hat{\mu}_n)$ in $<0.05\,\text{ms}$.
+Online, our edge scheduler maintains an empirical latency CDF $\hat{F}_n$ and discounted conjugate $\text{Gamma}(\alpha_h, \beta_h)$ hazard posterior ($\rho{=}0.94$, plus corridor-clutter boost when $\min(d_{\text{left}}, d_{\text{right}})<0.72\,\text{m}$), minimizing $\mathcal{J}(\tau; \hat{F}_n, \hat{\mu}_n)$ in $<0.05\,\text{ms}$.
 
 \begin{theorem}[Finite-Sample DKW Online Regret Bound]
 \label{thm:regret}
-Suppose $L_1,\dots,L_N \stackrel{\text{i.i.d.}}{\sim} F_L$ on $[0, L_{\max}]$ and $|\hat{\mu}_t - \mu| \le \varepsilon_{\mu,t}$ with $\sum_{t=1}^N \varepsilon_{\mu,t} = O(\sqrt{N\log N})$. Letting $\hat{\tau}_t = \arg\min_{\tau \in [0,\tau_{\max}]} \mathcal{J}(\tau; \hat{F}_t, \hat{\mu}_t)$, with probability at least $1-\delta$ by the DKW--Massart inequality~\cite{dvoretzky1956asymptotic,massart1990tight},
-\begin{equation}
-\begin{aligned}
-    R_N &= \sum_{t=1}^N \Big(\mathcal{J}(\hat{\tau}_t;\, F_L, \mu) - \mathcal{J}(\tau^*;\, F_L, \mu)\Big) \\
-        &= \tilde{O}\!\big((1{+}\gamma_{\text{stale}})L_{\max}\sqrt{N}\big),
-\end{aligned}
-\end{equation}
-so average per-skill excess regret vanishes as $R_N/N \to 0$.
+Suppose $L_1,\dots,L_N \stackrel{\text{i.i.d.}}{\sim} F_L$ on $[0, L_{\max}]$ and $|\hat{\mu}_t - \mu| \le \varepsilon_{\mu,t}$ with $\sum_{t=1}^N \varepsilon_{\mu,t} = O(\sqrt{N\log N})$. Letting $\hat{\tau}_t = \arg\min_{\tau \in [0,\tau_{\max}]} \mathcal{J}(\tau; \hat{F}_t, \hat{\mu}_t)$, with probability at least $1-\delta$ by the DKW--Massart inequality~\citep{dvoretzky1956asymptotic,massart1990tight},
+$R_N = \sum_{t=1}^N (\mathcal{J}(\hat{\tau}_t; F_L, \mu) - \mathcal{J}(\tau^*; F_L, \mu)) = \tilde{O}((1{+}\gamma_{\text{stale}})L_{\max}\sqrt{N})$,
+so average per-skill regret vanishes as $R_N/N \to 0$.
 \end{theorem}
-Complete proofs of Theorems~\ref{thm:bandwidth}--\ref{thm:regret} appear in Appendix~\ref{app:proofs}; Algorithm~\ref{alg:main} summarizes the unified edge loop.
 
-\begin{algorithm}[t]
-\caption{Biomimetic \textsc{S2--S1--S0} (Retinal Mosaic + Active Forgetting + Predictive $\alpha^*$)}
-\label{alg:main}
-\begin{algorithmic}[1]
-\REQUIRE Instruction $\mathcal{L}$, robot $\mathcal{R}$, frozen VLM $\mathcal{M}_{S2}$, scheduler $\mathcal{S}$
-\STATE Initialize 3-tier memory $\mathcal{M}_{\text{mem}} \leftarrow \emptyset$, active skill $a \leftarrow \text{None}$, $s_0 \leftarrow \text{False}$
-\STATE Launch async $\mathcal{T}_{S2} \leftarrow \textsc{AsyncCall}(\mathcal{M}_{S2}, \textsc{RetinalMosaic}(\mathcal{R}), \texttt{BOOT})$
-\WHILE{not goal reached and $t < T_{\text{ep}}$}
-    \IF{$\mathcal{T}_{S2}$ completed with $(a_{\text{new}}, L_{\text{obs}})$}
-        \STATE $\mathcal{S}.\text{observe}(L_{\text{obs}}, t_{\text{skill}}, \text{preempted}{=}\text{False})$; $a \leftarrow a_{\text{new}}$; $s_0 \leftarrow \text{False}$
-        \STATE $\mathcal{M}_{\text{mem}}.\text{record\_with\_active\_forgetting}(e, a, \mathbf{p}_t)$ \COMMENT{Eq.~\eqref{eq:forget_gate}--\eqref{eq:evict}}
-        \IF{$a.\text{is\_task\_complete}$ or $a.\text{skill}=\texttt{STOP}$} \STATE \textbf{break} \ENDIF
-    \ENDIF
-    \STATE Read clearances $\mathbf{c}_t$; compute surprise $s_t$ vs.\ $a.\hat{o}$
-    \IF{S0 risk ($d_{\text{front}} < d_{\text{stop}}$ or clearance drop $>50\%$)}
-        \STATE $\mathcal{R}.\texttt{emergency\_stop}()$; cancel stale $\mathcal{T}_{S2}$; $\mathcal{S}.\text{observe\_preempt}(t_{\text{skill}})$
-        \STATE Launch async $\mathcal{T}_{S2}$ with $\textsc{RetinalMosaic}(\mathcal{R})$ + \texttt{PREDICTION\_ERROR} ($s_t \ge 0.85$)
-    \ELSIF{forward skill active and $\mathcal{T}_{S2}$ idle}
-        \STATE $\alpha^* \leftarrow \mathcal{S}.\text{compute\_optimal\_alpha}(T_k, \text{clutter\_boost}(\mathbf{c}_t))$
-        \IF{($\alpha^* < 0.99$ and $d_t \ge \alpha^* \hat{d}_k$) or wakeup event $e_t$}
-            \STATE Launch async $\mathcal{T}_{S2}$ with $\textsc{RetinalMosaic}(\mathcal{R})$ and $O(1)$ $\mathcal{M}_{\text{mem}}$
-        \ENDIF
-    \ENDIF
-    \STATE $(v_t, \omega_t) \leftarrow \textsc{S1Control}(a, \mathbf{p}_t, \mathbf{c}_t, \text{busy}, s_0)$; $\mathcal{R}.\text{send\_vel}(v_t, \omega_t)$
-\ENDWHILE
-\end{algorithmic}
-\end{algorithm}
+Proofs of Theorems~\ref{thm:bandwidth}--\ref{thm:regret} and the full edge pseudocode (Algorithm~\ref{alg:main}) appear in Appendix~\ref{app:proofs}.
 
 % =========================================================================
 \section{Experimental Setup}
 \label{sec:setup}
 % =========================================================================
 
-\paragraph{Biomimetic Core Studies (Studies A, B, and C).}
-To rigorously isolate our core biological mechanisms, we conduct three targeted studies in addition to our multi-model and generalization suites:
-\textbf{(1)~Cross-Provider Retinal Mosaic Billing \& Edge Prefill Scaling:} Exact provider-billed vision tokens across 4 live APIs (\textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}, \textsc{Qwen3-VL-8B}, \textsc{Claude Sonnet 5.6}) comparing 720p HD, $640{\times}480$ VGA, 3-Image Fovea, and Single-Canvas Retinal Mosaic ($336{\times}224$), plus live edge CPU latency scaling on \textsc{Qwen2.5-VL-3B}~\cite{bai2025qwen25vl} and \textsc{Qwen3-VL-2B}~\cite{bai2025qwen3vl}.
-\textbf{(2)~Study A (Long-Horizon Active Forgetting, 200 $\times$ 50-Step Trajectories):} Controlled comparison of \emph{Unbounded}, \emph{Naive FIFO} ($M{=}12$), \emph{Uniform Subsampling} ($k{=}4, M{=}12$), and \emph{Surprise-Driven Forgetting (Ours, $M{=}12$)} in both Standard (8 key landmarks) and Overflow ($16 > 12$ landmarks) regimes.
-\textbf{(3)~Study B (8-Way Live 3D Habitat Ablation, 80 Runs on \textsc{DeepSeek-V4.1-Flash}):} Full contiguous 10-episode Habitat ablation isolating Single-Canvas Retinal Mosaic vs.\ 3-Image Fovea vs.\ 1$\times$VGA, Surprise Forgetting vs.\ Naive FIFO vs.\ Unbounded Memory, Async vs.\ Sync, and Adaptive $\alpha^*$ vs.\ Fixed $\alpha{=}0.45$.
-\textbf{(4)~Study C (Episodic Stop Gate on Official R2R-CE, 24 Runs):} Evaluating Single-Canvas Mosaic + Episodic Goal-Completion Stop Gate on zero-compass MP3D \texttt{17DRP5sb8fy}.
+\textbf{Biomimetic Core Studies (Studies A, B, C).}
+(1)~\emph{Cross-Provider Vision Token Billing \& Edge Prefill:} Live provider-billed vision tokens across 4 APIs (\textsc{DeepSeek-V4.1}, \textsc{GLM-5.3}, \textsc{Qwen3-VL-8B}, \textsc{Claude Sonnet 5.6}) comparing 720p, VGA, 3-Image Fovea, and Single-Canvas Mosaic ($336{\times}224$), plus live edge CPU prefill scaling on \textsc{Qwen2.5-VL-3B}~\citep{bai2025qwen25vl} and \textsc{Qwen3-VL-2B}~\citep{bai2025qwen3vl}.
+(2)~\emph{Study A (Active Forgetting):} 200 $\times$ 50-step multi-room trajectories comparing Unbounded, Naive FIFO ($M{=}12$), Uniform ($k{=}4$), and Surprise-Driven Forgetting (Ours) under Standard ($8$ landmarks) and Overflow ($16>12$) regimes.
+(3)~\emph{Study B (8-Way Live 3D Ablation):} 80 contiguous Habitat runs on \textsc{DeepSeek-V4.1-Flash} isolating Retinal Mosaic vs.\ 3-Image Fovea vs.\ 1$\times$VGA, Surprise vs.\ FIFO vs.\ Unbounded Memory, Async vs.\ Sync, and Adaptive $\alpha^*$ vs.\ Fixed $\alpha{=}0.45$.
+(4)~\emph{Study C (Episodic Stop Gate):} 24 official zero-compass R2R-CE episodes on MP3D \texttt{17DRP5sb8fy}.
 
-\paragraph{Real-3D Multi-Model Benchmark (10 Live Models, 240 Runs, No Waypoint Oracles).}
-We evaluate all methods across three official Habitat 3D photogrammetry scans~\cite{savva2019habitat} with exact Habitat-Sim 0.3.3 NavMeshes, headless Open3D Filament RGB-D rendering, and Embree raycasting: \texttt{apartment\_1} ($52.9\,\text{m}^2$, 4 multi-room routes), \texttt{skokloster-castle} ($226.7\,\text{m}^2$, 4 multi-hall routes, up to $11.8\,\text{m}$), and \texttt{van-gogh-room} ($9.2\,\text{m}^2$, 2 cluttered routes), with sudden 3D dynamic obstacle crates ($0.42\,\text{m}$ ahead) injected mid-episode on 50\% of routes. All 10 live models---the \textsc{Qwen3-VL} ladder (\textsc{8B/30B/235B})~\cite{bai2025qwen3vl}, Chinese native-multimodal flagships (\textsc{GLM-5.3-Flash}~\cite{zai2026glm53}, \textsc{DeepSeek-V4.1-Flash}~\cite{deepseek2026v41} non-thinking and CoT, \textsc{Kimi-K3.1-Pro}~\cite{moonshot2026kimik3}), and frontier RoboDojo anchors (\textsc{Claude Sonnet 5.6}, \textsc{Fable 5.2}~\cite{anthropic2026fable52}, \textsc{Opus 5.6}~\cite{anthropic2026opus56})---run under strict \textbf{Pure Visual Compass} navigation (instruction, RGB, 3-sector depth, Euclidean final-goal compass, no geodesic waypoint oracles, $r_{\text{goal}}{=}1.50\,\text{m}$) at 1:1 wall-clock time.
+\textbf{10-Model Real-3D Pure-Visual Benchmark (240 Runs).}
+We evaluate across three Habitat 3D photogrammetry scans~\citep{savva2019habitat} with Habitat-Sim 0.3.3 NavMeshes, headless Open3D RGB-D rendering, and Embree raycasting: \texttt{apartment\_1} ($52.9\,\text{m}^2$, 4 routes), \texttt{skokloster-castle} ($226.7\,\text{m}^2$, 4 routes up to $11.8\,\text{m}$), and \texttt{van-gogh-room} ($9.2\,\text{m}^2$, 2 routes), with physical 3D obstacle crates injected $0.42\,\text{m}$ ahead on 50\% of episodes. All 10 live models---\textsc{Qwen3-VL} (\textsc{8B/30B/235B}; \citealp{bai2025qwen3vl}), \textsc{GLM-5.3-Flash}~\citep{zai2026glm53}, \textsc{DeepSeek-V4.1-Flash}~\citep{deepseek2026v41} (non-thinking and CoT), \textsc{Kimi-K3.1-Pro}~\citep{moonshot2026kimik3}, and \textsc{Claude Sonnet 5.6}, \textsc{Fable 5.2}, \textsc{Opus 5.6}~\citep{anthropic2026fable52,anthropic2026opus56}---run at 1:1 wall-clock time under \textbf{Pure Visual Compass} navigation (no geodesic waypoint oracles; $r_{\text{goal}}{=}1.50\,\text{m}$).
 
-\paragraph{Generalization Suites (15 Additional Buildings, 290 Runs; 550 Total Real-3D Runs, \$11.86 Spend).}
-We further evaluate \textbf{(i)~Official R2R-CE v1.3 on MP3D \texttt{17DRP5sb8fy}}~\cite{krantz2020beyond,chang2017matterport3d} ($96$ paired runs + $24$ Study C Stop-Gate runs; zero GPS/compass, explicit \texttt{STOP}, $r_{\text{goal}}{=}3.0\,\text{m}$), \textbf{(ii)~All 11 Licensed Matterport3D \texttt{val\_unseen} Houses} (5 unique trajectories/house = $55$ paired = $110$ runs on \textsc{DeepSeek-V4.1-Flash}, JPEG-textured \texttt{matterport\_mesh} meshes + official NavMeshes), and \textbf{(iii)~Three Unseen HM3D v0.2 Houses}~\cite{ramakrishnan2021hm3d} ($60$ paired runs, $4.5$--$10.5\,\text{m}$ geodesic, $r_{\text{goal}}{=}1.4\,\text{m}$), plus a 15-regime stochastic scheduler sweep and 80-seed regret test. Significance uses two-sided paired sign-permutation tests (10,000 flips).
+\textbf{Generalization Suites (15 Additional Buildings, 290 Runs; 550 Total Runs, \$11.86 Spend).}
+We further test (i)~official language-only R2R-CE v1.3~\citep{krantz2020beyond,chang2017matterport3d} on \texttt{17DRP5sb8fy} ($96$ paired + $24$ Study C runs; no GPS/compass, explicit \texttt{STOP}, $r_{\text{goal}}{=}3.0\,\text{m}$); (ii)~\textbf{all 11 licensed Matterport3D \texttt{val\_unseen} houses} ($55$ paired = $110$ runs on \textsc{DeepSeek-V4.1-Flash}); and (iii)~three unseen HM3D v0.2 houses~\citep{ramakrishnan2021hm3d} ($60$ runs, $r_{\text{goal}}{=}1.4\,\text{m}$), plus a 15-regime stochastic scheduler sweep and 80-seed regret test. Significance uses two-sided paired sign-permutation tests (10,000 flips).
 
 % =========================================================================
 \section{Experimental Results}
@@ -327,19 +294,22 @@ We further evaluate \textbf{(i)~Official R2R-CE v1.3 on MP3D \texttt{17DRP5sb8fy
 \subsection{Biomimetic Core Verification: Retinal Mosaic, Active Forgetting, and 8-Way Live Ablation}
 \label{sec:res_biomimetic}
 
-Figure~\ref{fig:core} and Tables~\ref{tab:vision_tokens}--\ref{tab:ablation8} present the empirical centerpiece validating our two primary biological mechanisms---the \textbf{Biomimetic Eye} and \textbf{Surprise-Driven Active Forgetting}---across live API token billing, edge prefill latency, 200 long-horizon forgetting trials, and 80 real-3D Habitat navigation runs.
+Figure~\ref{fig:core} and Tables~\ref{tab:vision_tokens}--\ref{tab:ablation8} isolate our two primary biological mechanisms across live API billing, edge prefill latency, 200 forgetting trials, and 80 real-3D Habitat runs.
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.99\textwidth]{fig_biomimetic_core.pdf}
-\caption{\textbf{Empirical Verification of the Biomimetic Eye and Surprise-Driven Active Forgetting.} \textbf{(a)}~Live rendered $336{\times}224$ Unified Single-Canvas Retinal Mosaic (left: peripheral layout with cyan/amber saccade boxes; right: high-res foveal doorway crops) and live billed vision tokens across 4 APIs: Mosaic cuts tokens by $67$--$92\%$ vs.\ 720p and $35$--$66\%$ vs.\ 3-image foveation. \textbf{(b)}~Study A (200 $\times$ 50-step runs): Surprise-Driven Active Forgetting retains $100\%$ of landmarks ($97\%$ top-surprise under 16-landmark overflow) and $100\%$ of origin anchors at $48.2\times$ fewer tokens than Unbounded, whereas Naive FIFO drops to $19\%$ recall and $0\%$ origin. \textbf{(c)}~Study B live 3D Habitat 8-way ablation (\textsc{DeepSeek-V4.1-Flash}, 80 runs): Single-Canvas Retinal Mosaic + Surprise Forgetting dominates the top-left Pareto corner ($0.700$ SPL, $11{,}154$ tokens, $\$0.0015$/ep), outperforming 3-Image Fovea ($-16.9\%$ tokens), 1$\times$VGA ($+10$\,pts SR), and Naive FIFO ($0.654$ SPL).}
+\includegraphics[width=0.98\textwidth]{fig_biomimetic_core.pdf}
+\vskip -0.05in
+\caption{\textbf{Empirical Verification of the Biomimetic Eye and Surprise-Driven Active Forgetting.} \textbf{(a)}~Live rendered $336{\times}224$ Single-Canvas Retinal Mosaic and live billed vision tokens across 4 APIs: Mosaic cuts tokens by $67$--$92\%$ vs.\ 720p and $35$--$66\%$ vs.\ 3-image foveation. \textbf{(b)}~Study A (200 $\times$ 50-step runs): Surprise-Driven Forgetting retains $100\%$ of landmarks ($97\%$ top-surprise under 16-landmark overflow) and $100\%$ of origin anchors at $48.2\times$ fewer tokens than Unbounded, vs.\ $19\%$ recall and $0\%$ origin for FIFO. \textbf{(c)}~Study B 8-way live 3D ablation (\textsc{DeepSeek-V4.1-Flash}, 80 runs): Mosaic + Surprise Forgetting dominates the top-left Pareto corner ($0.700$ SPL, $11{,}154$ tokens, $\$0.0015$/ep), strictly beating 3-Image Fovea ($-16.9\%$ tokens), 1$\times$VGA ($+10$\,pts SR), and Naive FIFO ($0.654$ SPL).}
 \label{fig:core}
+\vskip -0.06in
 \end{figure*}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Biomimetic Eye: Live Provider-Billed Vision Tokens (4 Cloud APIs) \& Live Edge Prefill Latency.} Naively sending 3 separate foveated crops triggers per-image tile penalties (555 tokens on \textsc{DeepSeek}); packing into \emph{one} $336{\times}224$ Single-Canvas Retinal Mosaic strictly dominates 720p, VGA, and 3-Image Fovea on 4/4 APIs.}
+\caption{\textbf{Biomimetic Eye: Live Provider-Billed Vision Tokens (4 Cloud APIs) \& Live Edge Prefill Latency.} Single-Canvas Retinal Mosaic ($336{\times}224$) eliminates per-image tile overhead and strictly beats 720p, VGA, and 3-Image Fovea on 4/4 APIs.}
 \label{tab:vision_tokens}
+\vskip 0.06in
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{l|rrrr|rr}
 \toprule
@@ -350,18 +320,20 @@ Figure~\ref{fig:core} and Tables~\ref{tab:vision_tokens}--\ref{tab:ablation8} pr
 \textsc{Qwen3-VL-8B} & 882 & 302 & 198 & \textbf{72} & \textbf{-91.8\%} & \textbf{-63.6\%} \\
 \textsc{Claude Sonnet 5.6} & 1,199 & 417 & 153 & \textbf{99} & \textbf{-91.7\%} & \textbf{-35.3\%} \\
 \midrule
-\multicolumn{7}{l}{\footnotesize \textit{Live Local Edge Dynamic-ViT Prefill Latency (CPU AVX-512, \texttt{apartment\_1.glb}):}} \\
+\multicolumn{7}{l}{\footnotesize \textit{Live Local Edge Dynamic-ViT Prefill (CPU AVX-512, \texttt{apartment\_1.glb}):}} \\
 \textsc{Qwen2.5-VL-3B} (s) & 72.99 & 33.91 & \textbf{25.34} & --- & \textbf{2.88$\times$ faster} & 144 ViT tok \\
 \textsc{Qwen3-VL-2B} (s) & 49.00 & 25.41 & \textbf{22.00} & --- & \textbf{2.23$\times$ faster} & 144 ViT tok \\
 \bottomrule
 \end{tabular}%
 }
+\vskip -0.06in
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Study A: Biomimetic Active Forgetting over 50-Step Multi-Room Trajectories (200 Trials Each).} Surprise-Driven Forgetting discards $84\%$ of mundane corridor steps while preserving $100\%$ of landmarks ($97.1\%$ top-surprise even under 16-landmark capacity overflow) and $100\%$ origin anchors at $48.2\times$ fewer tokens than Unbounded.}
+\caption{\textbf{Study A: Active Forgetting over 50-Step Multi-Room Trajectories (200 Trials).} Surprise-Driven Forgetting discards $84\%$ of mundane steps while retaining $100\%$ of landmarks ($97.1\%$ top-surprise under 16-landmark overflow) and $100\%$ origin anchors at $48.2\times$ fewer tokens than Unbounded.}
 \label{tab:forgetting}
+\vskip 0.06in
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{l|cc|cc|cc}
 \toprule
@@ -376,12 +348,14 @@ Uniform ($k{=}4, M{=}12$) & 23.1\% & 0\% & 23.1\% & 0\% & 508 & 76.0\% \\
 \bottomrule
 \end{tabular}%
 }
+\vskip -0.06in
 \end{table}
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Study B: 8-Way Live 3D Habitat Ablation on \textsc{DeepSeek-V4.1-Flash} (80 Contiguous Runs, 0 Collisions).} Combining Single-Canvas Retinal Mosaic + Surprise-Driven Active Forgetting achieves the highest SR/SPL, lowest tokens (strictly beating 1$\times$VGA and 3-Image Fovea), fastest completion, and lowest cost.}
+\caption{\textbf{Study B: 8-Way Live 3D Habitat Ablation (\textsc{DeepSeek-V4.1-Flash}, 80 Contiguous Runs, 0 Collisions).} Single-Canvas Mosaic + Surprise Forgetting achieves the best SR/SPL, lowest tokens (beating 1$\times$VGA and 3-Img Fovea), fastest time, and lowest cost.}
 \label{tab:ablation8}
+\vskip 0.06in
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{l|ccccccr}
 \toprule
@@ -399,32 +373,34 @@ Ours (3-Img Fovea) & \textbf{70.0} & \textbf{0.700} & \textbf{7.6} & 13,421 & 21
 \bottomrule
 \end{tabular}%
 }
+\vskip -0.06in
 \end{table}
 
-\paragraph{Key Findings from Tables~\ref{tab:vision_tokens}--\ref{tab:ablation8} and Figure~\ref{fig:core}.}
-\begin{enumerate}
-    \item \textbf{Single-Canvas Retinal Mosaic Resolves Cloud Multi-Image Overhead:} Sending 3 separate foveated crops triggers a fixed per-image tile floor on \textsc{DeepSeek-V4.1} ($555$ vision tokens, nearly equal to 720p's $578$). Packing the peripheral panorama and Top-2 foveal saccades into \emph{one} $336{\times}224$ canvas slashes live vision tokens to $189$ on \textsc{DeepSeek} ($-65.9\%$ vs.\ 3-img, $-8.3\%$ vs.\ VGA), $98$ on \textsc{GLM-5.3} ($-91.8\%$ vs.\ 720p), $72$ on \textsc{Qwen3-VL-8B} ($-91.8\%$), and $99$ on \textsc{Claude Sonnet 5.6} ($-91.7\%$). On live 3D Habitat (Table~\ref{tab:ablation8}), Single-Canvas Mosaic cuts total episode tokens by $-16.9\%$ vs.\ 3-Image Fovea ($13{,}421 \to 11{,}154$) and $-50.5\%$ vs.\ Baseline ($22{,}526 \to 11{,}154$), \emph{strictly beating} 1$\times$VGA on tokens ($11{,}154$ vs.\ $12{,}230$), SR ($70\%$ vs.\ $60\%$---solving tight doorway \texttt{apartment\_1\_ep01} in 6 calls where 1$\times$VGA failed), SPL ($0.700$ vs.\ $0.600$), time ($21.3\,\text{s}$ vs.\ $24.0\,\text{s}$), and cost ($\$0.0015$ vs.\ $\$0.0016$).
-    \item \textbf{Why Selective Forgetting Beats Naive Truncation (Study A \& B):} Simply bounding context is not enough---what you \emph{forget} matters. In Study A (Table~\ref{tab:forgetting}), Naive FIFO ($M{=}12$) and Uniform subsampling ($k{=}4$) achieve $O(1)$ tokens ($\sim 510$) only by wiping out \textbf{77\%--81\%} of key landmarks and \textbf{100\%} of starting-room anchors. By contrast, Surprise-Driven Active Forgetting discards $84\%$ of mundane corridor steps while retaining \textbf{100.0\%} of landmarks (and \textbf{97.1\%} of top-surprise landmarks even when 16 landmarks exceed capacity $M{=}12$) at the \emph{smallest} step-50 footprint ($453$ tokens, \textbf{48.2$\times$ smaller} than Unbounded's $21{,}852$, Figure~\ref{fig:scaling}). On live 3D Habitat (Table~\ref{tab:ablation8}), swapping Surprise Forgetting for Naive FIFO degrades SPL ($0.700 \to 0.654$), slows navigation by $+13.1\%$ ($21.3\,\text{s} \to 24.1\,\text{s}$), and raises cost by $+14.0\%$---most dramatically on the longest $10.2\,\text{m}$ multi-hall castle route (\texttt{skokloster-castle\_ep03}), where FIFO forgets early hall-entry landmarks and backtracks (SPL $1.000 \to 0.544$, calls $7 \to 11$, duration $23.2\,\text{s} \to 43.6\,\text{s}$).
-    \item \textbf{Every Biomimetic Component Contributes:} Removing Bounded Memory inflates tokens by $+62.1\%$ vs.\ Mosaic+Surprise ($11{,}154 \to 18{,}080$) and peak prompt tokens by $+76.4\%$ ($1{,}359 \to 2{,}397$); disabling Async Execution drops duty cycle by $-8.6$--$11.2$\,pts; replacing Adaptive $\alpha^*$ with Fixed $\alpha{=}0.45$ lowers SPL ($0.700 \to 0.668$) and adds $+1.0$--$1.1$ redundant S2 calls/episode.
-\end{enumerate}
+\textbf{Single-Canvas Mosaic Solves Cloud Tile Overhead.}
+Sending 3 separate foveated crops incurs per-image tiling penalties on \textsc{DeepSeek-V4.1} ($555$ vision tokens, nearly matching 720p's $578$). Compositing into one $336{\times}224$ canvas cuts live vision tokens to $189$ on \textsc{DeepSeek} ($-65.9\%$ vs.\ 3-img, $-8.3\%$ vs.\ VGA), $98$ on \textsc{GLM-5.3} ($-91.8\%$ vs.\ 720p), $72$ on \textsc{Qwen3-VL-8B} ($-91.8\%$), and $99$ on \textsc{Claude Sonnet 5.6} ($-91.7\%$). On live 3D Habitat (Table~\ref{tab:ablation8}), Single-Canvas Mosaic reduces episode tokens by $-16.9\%$ vs.\ 3-Image Fovea ($13{,}421 \to 11{,}154$) and $-50.5\%$ vs.\ Baseline, strictly beating 1$\times$VGA on tokens ($11{,}154$ vs.\ $12{,}230$), SR ($70\%$ vs.\ $60\%$---solving tight doorway \texttt{apartment\_1\_ep01} where 1$\times$VGA failed), SPL ($0.700$ vs.\ $0.600$), time ($21.3\,\text{s}$ vs.\ $24.0\,\text{s}$), and cost ($\$0.0015$ vs.\ $\$0.0016$).
+
+\textbf{Selective Forgetting Beats Naive Truncation.}
+In Study A (Table~\ref{tab:forgetting}), Naive FIFO and Uniform ($k{=}4$) achieve $O(1)$ tokens only by erasing \textbf{77\%--81\%} of landmarks and \textbf{100\%} of starting anchors. Surprise-Driven Forgetting discards $84\%$ of mundane steps while preserving \textbf{100.0\%} of landmarks ($97.1\%$ top-surprise under 16-landmark overflow) at $453$ tokens (\textbf{48.2$\times$ smaller} than Unbounded; Appendix Figure~\ref{fig:scaling}). On live 3D Habitat (Table~\ref{tab:ablation8}), replacing Surprise Forgetting with Naive FIFO drops SPL ($0.700 \to 0.654$), slows completion $+13.1\%$ ($21.3\,\text{s} \to 24.1\,\text{s}$), and raises cost $+14.0\%$---most sharply on the longest $10.2\,\text{m}$ multi-hall castle route (\texttt{skokloster-castle\_ep03}), where FIFO forgets hall-entry landmarks and backtracks (SPL $1.000 \to 0.544$, duration $23.2\,\text{s} \to 43.6\,\text{s}$). Removing Bounded Memory bloats tokens by $+62.1\%$ ($18{,}080$ vs.\ $11{,}154$); disabling Async drops duty cycle $-8.6$--$11.2$\,pts; Fixed $\alpha{=}0.45$ lowers SPL ($0.668$) and adds $+1.0$--$1.1$ calls/episode.
+
+\subsection{10-Model Real-3D Benchmark and Pareto Inversion}
+\label{sec:res_multimodel}
+
+Table~\ref{tab:multimodel} and Figure~\ref{fig:pareto} compare synchronous 4-frame baselines against Biomimetic \textsc{S2--S1--S0} across \textbf{10 live multimodal VLMs} ($n{=}100$ paired real-3D Habitat episodes, identical prompts/gains across all models).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.98\textwidth]{fig2_vlm_scaling_memory.pdf}
-\caption{\textbf{Live Edge Dynamic-ViT Scaling and 50-Step $O(1)$ Memory Verification.} (a)~Foveated encoding accelerates live 720p edge prefill by $2.88\times$ (\textsc{Qwen2.5-VL-3B}) and $2.23\times$ (\textsc{Qwen3-VL-2B}). (b)~Unbounded frame history inflates prompt tokens linearly ($+246\,\text{tok/frame}$). (c)~Over 50 steps, surprise-gated active forgetting plateaus strictly at $<800\,\text{tokens}$ ($O(1)$, $\le 1$ image frame) vs.\ $>61{,}000$ tokens for unbounded visual history.}
-\label{fig:scaling}
+\includegraphics[width=0.98\textwidth]{fig3_multimodel_pareto_scaling.pdf}
+\vskip -0.05in
+\caption{\textbf{10-Model Real-3D Embodied Scaling and Cost--SPL Pareto Frontier ($n{=}100$ Paired Episodes).} (a)~Paired Baseline $\to$ Ours arrows shift every model up and left (higher SPL, lower cost), with fast open-weight VLMs (\textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}) occupying the Pareto frontier at $\$0.0015$--$\$0.0019$/ep. (b)~10/10 models gain SR ($28.0\% \to 59.0\%$, $p{=}0.0001$). (c)~Simultaneous duty-cycle gains and $13\%$--$47\%$ token savings across open-weight and frontier models.}
+\label{fig:pareto}
+\vskip -0.05in
 \end{figure*}
-
-% -------------------------------------------------------------------------
-\subsection{10-Model Real-3D Pure-Visual Benchmark and Embodied Pareto Inversion}
-\label{sec:res_multimodel}
-
-To verify backbone-agnostic generalization without modifying a single prompt or controller gain, Table~\ref{tab:multimodel} and Figure~\ref{fig:pareto} compare synchronous 4-frame full-res baselines against Biomimetic \textsc{S2--S1--S0} across \textbf{10 live multimodal VLMs} ($n{=}100$ paired real-3D Habitat episodes, zero waypoint oracles).
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{10-Model Real-3D Pure-Visual VLN Benchmark (No Waypoint Oracle, 10 Habitat Photogrammetry Episodes per Model, $n{=}100$ Paired Episodes).} Biomimetic \textsc{S2--S1--S0} improves SR and SPL on \textbf{10/10 models}, doubling pooled SR ($28.0\% \to 59.0\%$) and SPL ($0.277 \to 0.573$, $p{=}0.0001$) while cutting tokens ($-28.6\%$, $p{=}0.0001$), S2 calls ($-36.5\%$), and API cost ($p{=}0.0228$) and raising locomotion duty cycle ($+11.8$\,pts, $p{=}0.0001$).}
+\caption{\textbf{10-Model Real-3D Pure-Visual VLN Benchmark (No Waypoint Oracle, 10 Habitat Photogrammetry Episodes per Model, $n{=}100$ Paired Episodes).} Biomimetic \textsc{S2--S1--S0} improves SR and SPL on \textbf{10/10 models}, doubling pooled SR ($28.0\% \to 59.0\%$) and SPL ($0.277 \to 0.573$, $p{=}0.0001$) while cutting tokens ($-28.6\%$), S2 calls ($-36.5\%$), and API cost ($p{=}0.0228$) and raising duty cycle ($+11.8$\,pts).}
 \label{tab:multimodel}
+\vskip 0.06in
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{ll|cc|cc|cc|cc|cc}
 \toprule
@@ -446,30 +422,34 @@ To verify backbone-agnostic generalization without modifying a single prompt or 
 \textbf{Pooled ($n{=}100$)} & \textbf{10/10 Models Gain} & \textbf{28.0} & \textbf{59.0} & \textbf{0.277} & \textbf{0.573} & \textbf{23,488} & \textbf{16,773} & \textbf{36.6} & \textbf{48.4} & \textbf{\$0.0563} & \textbf{\$0.0506} \\
 \emph{Paired Perm.\ $p$-value} & \emph{(10,000 sign flips)} & \multicolumn{2}{c|}{\emph{$p{=}0.0001$}} & \multicolumn{2}{c|}{\emph{$p{=}0.0001$}} & \multicolumn{2}{c|}{\emph{$p{=}0.0001$}} & \multicolumn{2}{c|}{\emph{$p{=}0.0001$}} & \multicolumn{2}{c}{\emph{$p{=}0.0228$}} \\
 \bottomrule
-\multicolumn{12}{l}{\footnotesize $^\star$Further drops to $11{,}154$ tokens and $\$0.0015$/ep with Single-Canvas Retinal Mosaic (Table~\ref{tab:ablation8}). $^\dagger$\textsc{DeepSeek-V4.1-CoT} Baseline aborted early due to CoT truncation.}
+\multicolumn{12}{l}{\footnotesize $^\star$Further drops to $11{,}154$ tokens and $\$0.0015$/ep with Single-Canvas Mosaic (Table~\ref{tab:ablation8}). $^\dagger$\textsc{DeepSeek-V4.1-CoT} Base aborted early via CoT truncation.}
 \end{tabular}%
 }
+\vskip -0.05in
 \end{table*}
+
+\textbf{Universal 10/10 Generalization \& Real-Time Pareto Inversion.}
+Every backbone from 8B to 2.8T+ improves SR and SPL ($28.0\% \to 59.0\%$ SR, $0.277 \to 0.573$ SPL, $p{=}0.0001$) while cutting calls by $36.5\%$ and tokens by $28.6\%$. Remarkably, in unpaused 1:1 physical time, fast native-multimodal open-weight models---led by \textsc{DeepSeek-V4.1-Flash} ($70\%$ SR, $0.700$ SPL, $1.07\,\text{s/call}$, $\$0.0015$--$\$0.0019$/ep) and \textsc{GLM-5.3-Flash} ($70\%$ SR, $0.693$ SPL, $1.18\,\text{s/call}$, $\$0.0016$/ep)---outperform slower reasoning-heavy frontier models (\textsc{Opus 5.6}: $50\%$ SR, $3.2\,\text{s/call}$, $\$0.150$/ep; \textsc{Fable 5.2}: $60\%$ SR, $3.9\,\text{s/call}$, $\$0.229$/ep) at \textbf{78--140$\times$ lower API cost}, because lower S2 latency directly minimizes asynchronous pose drift near narrow doorways. Holding the backbone fixed on \textsc{DeepSeek-V4.1}, enabling test-time CoT slows inference $3.6\times$ ($1.07\,\text{s}\to 3.85\,\text{s}$), reduces SPL ($0.700\to 0.658$), triples API cost, and collapses the synchronous baseline to $0\%$ SR via JSON truncation.
+
+\subsection{Verification of Theorems~\ref{thm:newsvendor}--\ref{thm:regret} and $10\,\text{s}$ Stress}
+\label{sec:res_scheduler}
+
+Table~\ref{tab:scheduler} and Figure~\ref{fig:scheduler} test our online risk-aware scheduler across 5 LogNormal latency regimes ($\mathbb{E}[L]\in\{1.5,4,8,12,20\}\,\text{s}$) $\times$ 3 Poisson hazard rates ($\mu\in\{0.02,0.12,0.35\}\,\text{s}^{-1}$, 50 seeds each, $T_k{=}6\,\text{s}$). \textsc{Adaptive $\alpha^*$} shifts smoothly from aggressive in calm corridors ($\bar{\alpha}{=}0.31$ at $\mu{=}0.02$) to conservative in cluttered rooms ($\bar{\alpha}{=}0.97$ at $\mu{=}0.35$), achieving $8.17\,\text{s}$ mean risk (within $1.5\%$ of hindsight oracle's $8.04\,\text{s}$), dominating every fixed heuristic ($9.12$--$9.78\,\text{s}$), and cutting wasted preemptions by \textbf{68.8\%} ($35.9\%\to 11.2\%$). Stationary excess regret vanishes to $0.057 \pm 0.006\,\text{s}$ at $N{=}120$, while abrupt non-stationary shifts ($2\to 12\to 5\,\text{s}$) incur $2.4\times$ lower regret than fixed thresholds. Under $L{=}10\,\text{s}$ sudden-obstacle stress, \textsc{S2--S1--S0} achieves \textbf{3.44$\times$ speedup} ($222.1\to 64.5\,\text{s}$), \textbf{75.6\% duty cycle} (vs.\ $9.9\%$ sync), \textbf{94.1\% token savings}, \textbf{0 collisions}, and \textbf{5.40\,ms S0 braking} ($17.5\,\text{ms}$ on live Habitat scans).
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.99\textwidth]{fig3_multimodel_pareto_scaling.pdf}
-\caption{\textbf{10-Model Real-3D Embodied Scaling and Cost--SPL Pareto Frontier ($n{=}100$ Paired Episodes).} (a)~Paired Baseline $\to$ Ours arrows shift every model up and left (higher SPL, lower cost), with fast open-weight VLMs (\textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}) occupying the Pareto frontier at $\$0.0016$--$\$0.0019$/ep. (b)~10/10 models gain SR ($28.0\% \to 59.0\%$, $p{=}0.0001$). (c)~Simultaneous duty-cycle gains and $13\%$--$47\%$ token reductions across open-weight and frontier models.}
-\label{fig:pareto}
+\includegraphics[width=0.98\textwidth]{fig2_stochastic_scheduler.pdf}
+\vskip -0.05in
+\caption{\textbf{Empirical Verification of Theorems~\ref{thm:newsvendor} and~\ref{thm:regret} (50--80 Seeds, Shaded 95\% CIs).} (a)~Excess risk $\mathcal{J}-\mathcal{J}^*$ vs.\ mean latency at $\mu{=}0.12$. (b)~Adaptive $\alpha^*$ tracks the hindsight oracle from calm ($\mu{=}0.02$) to cluttered ($\mu{=}0.35$) regimes. (c)~Stationary excess regret vanishes to $0.057\,\text{s}$ and non-stationary regret ($2\to 12\to 5\,\text{s}$) is $2.4\times$ lower than fixed thresholds.}
+\label{fig:scheduler}
+\vskip -0.05in
 \end{figure*}
-
-Three overarching insights emerge: \textbf{(1)~Universal 10/10 Generalization:} Every model from 8B to 2.8T+ improves SR and SPL ($28.0\% \to 59.0\%$ SR, $0.277 \to 0.573$ SPL, $p{=}0.0001$) while cutting S2 calls by $36.5\%$ and tokens by $28.6\%$. \textbf{(2)~Embodied Real-Time Pareto Inversion:} Contrary to paused-simulation rankings (where \textsc{Opus 5.6} leads at $82.2\%$), fast native-multimodal open-weight models dominate unpaused continuous navigation: \textsc{DeepSeek-V4.1-Flash} ($70\%$ SR, $0.700$ SPL, $1.07\,\text{s/call}$, $\$0.0015$--$\$0.0019$/ep) and \textsc{GLM-5.3-Flash} ($70\%$ SR, $0.693$ SPL, $1.18\,\text{s/call}$, $\$0.0016$/ep) outperform \textsc{Claude Opus 5.6} ($50\%$ SR, $3.2\,\text{s/call}$, $\$0.150$/ep) and \textsc{Fable 5.2} ($60\%$ SR, $3.9\,\text{s/call}$, $\$0.229$/ep) at \textbf{78--140$\times$ lower cost} because lower latency minimizes asynchronous pose drift near narrow doorways. \textbf{(3)~CoT Fragility in Real-Time Control:} On the exact same \textsc{DeepSeek-V4.1} backbone, enabling test-time CoT slows calls $3.6\times$ ($1.07\,\text{s} \to 3.85\,\text{s}$), lowers SPL ($0.700 \to 0.658$), triples API cost, and causes the synchronous baseline to collapse to $0\%$ SR via JSON truncation.
-
-% -------------------------------------------------------------------------
-\subsection{Verification of Theorems~\ref{thm:newsvendor}--\ref{thm:regret}: Predictive Timing and $10\,\text{s}$ Latency Stress}
-\label{sec:res_scheduler}
-
-Table~\ref{tab:scheduler} and Figure~\ref{fig:scheduler} verify our online risk-aware scheduler across 15 stochastic LogNormal latency $\times$ Poisson hazard regimes ($\mathbb{E}[L] \in \{1.5, 4, 8, 12, 20\}\,\text{s}$, $\mu \in \{0.02, 0.12, 0.35\}\,\text{s}^{-1}$, 50 seeds each, $T_k{=}6\,\text{s}$). \textsc{Adaptive $\alpha^*$} automatically shifts its mean lookahead from aggressive in calm corridors ($\bar{\alpha}{=}0.31$ at $\mu{=}0.02$) to conservative in cluttered rooms ($\bar{\alpha}{=}0.97$ at $\mu{=}0.35$), matching the hindsight oracle ($8.17\,\text{s}$ vs.\ $8.04\,\text{s}$, within $1.5\%$), strictly beating every fixed heuristic ($9.12$--$9.78\,\text{s}$), and slashing wasted preemptions by \textbf{68.8\%} ($35.9\% \to 11.2\%$). In the 80-seed regret test (Figure~\ref{fig:scheduler}(c)), stationary average excess regret vanishes to $0.057 \pm 0.006\,\text{s}$ at $N{=}120$, and non-stationary regime shifts ($2\,\text{s} \to 12\,\text{s} \to 5\,\text{s}$) yield $2.4\times$ lower regret than fixed heuristics. On our $L{=}10\,\text{s}$ sudden-obstacle stress test, \textsc{S2--S1--S0} achieves a \textbf{3.44$\times$ speedup} ($222.1\,\text{s} \to 64.5\,\text{s}$), \textbf{75.6\% duty cycle} (vs.\ $9.9\%$ sync), \textbf{94.1\% token reduction}, \textbf{0 collisions}, and \textbf{5.40\,ms S0 braking} ($17.5\,\text{ms}$ on live 3D Habitat scans).
 
 \begin{table}[t]
 \centering
-\caption{\textbf{Empirical Verification of Theorem~\ref{thm:newsvendor} (15 Stochastic $(L, \mu)$ Regimes, 50 Seeds Each).} Mean operational risk $\mathcal{J}$ (s, $\downarrow$) and wasted preemption rate.}
+\caption{\textbf{Empirical Verification of Theorem~\ref{thm:newsvendor} (15 Stochastic $(L, \mu)$ Regimes, 50 Seeds Each).} Mean risk $\mathcal{J}$ (s, $\downarrow$) and preemption rate.}
 \label{tab:scheduler}
+\vskip 0.06in
 \resizebox{\columnwidth}{!}{%
 \begin{tabular}{l|ccc|cc}
 \toprule
@@ -485,25 +465,19 @@ No Lookahead ($\alpha{=}1.0$) & 9.09 & 9.16 & \textbf{9.12} & 9.12 & 0.0\% \\
 \bottomrule
 \end{tabular}%
 }
+\vskip -0.06in
 \end{table}
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.98\textwidth]{fig2_stochastic_scheduler.pdf}
-\caption{\textbf{Empirical Verification of Theorems~\ref{thm:newsvendor} and~\ref{thm:regret} (50--80 Seeds, Shaded 95\% CIs).} (a)~Excess risk $\mathcal{J}-\mathcal{J}^*$ vs.\ mean latency at $\mu{=}0.12$. (b)~Adaptive $\alpha^*$ tracks the hindsight oracle across calm ($\mu{=}0.02$) and cluttered ($\mu{=}0.35$) regimes. (c)~Stationary regret vanishes to $0.057\,\text{s}$ and non-stationary regret ($2\to 12\to 5\,\text{s}$) is $2.4\times$ lower than fixed thresholds.}
-\label{fig:scheduler}
-\end{figure*}
-
-% -------------------------------------------------------------------------
 \subsection{Generalization: Official R2R-CE (11 Val-Unseen Houses + Stop Gate) and Unseen HM3D}
 \label{sec:res_vlnce}
 
-Table~\ref{tab:vlnce} and Figure~\ref{fig:vlnce} evaluate zero-shot generalization across 15 additional Matterport3D and HM3D buildings ($290$ runs) without any goal compass on official R2R-CE instructions.
+Table~\ref{tab:vlnce} (and Appendix Figure~\ref{fig:vlnce}) evaluates zero-shot generalization across 15 additional Matterport3D and HM3D buildings ($290$ runs) without any goal compass on official R2R-CE instructions.
 
 \begin{table*}[t]
 \centering
-\caption{\textbf{Generalization Across Official Language-Only R2R-CE v1.3 (MP3D \texttt{17DRP5sb8fy} + All 11 Licensed \texttt{val\_unseen} Houses + Study C Episodic Stop Gate) and Unseen HM3D v0.2 Houses.} SR@3m counts final position within $3\,\text{m}$; Strict SR additionally requires an explicit S2 \texttt{STOP}. ``Blk.'' = blocked-motion steps/ep.}
+\caption{\textbf{Generalization Across Official Language-Only R2R-CE v1.3 (MP3D \texttt{17DRP5sb8fy} + Study C Stop Gate + All 11 Licensed \texttt{val\_unseen} Houses) and Unseen HM3D v0.2 Houses.} SR@3m counts final position within $3\,\text{m}$; Strict SR additionally requires an explicit S2 \texttt{STOP}. ``Blk.'' = blocked-motion steps/ep.}
 \label{tab:vlnce}
+\vskip 0.06in
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{llcccccccc}
 \toprule
@@ -526,130 +500,173 @@ House & Method & SR\% $\uparrow$ & SPL $\uparrow$ & & NE (m) $\downarrow$ & S2 c
 \multicolumn{10}{l}{\footnotesize $^\ddagger$Study C raises explicit S2 \texttt{STOP} rate from $0.0\% \to 29.2\%$ (7/24), lifting Strict SR $0\% \to 4.2\%$ (ep.\ \texttt{2888}: $0.39\,\text{m}$ NE, $0.774$ SPL) while cutting tokens $-13.2\%$ ($30.5\text{k}\to 26.5\text{k}$).}
 \end{tabular}%
 }
+\vskip -0.05in
 \end{table*}
 
-\begin{figure*}[t]
+\textbf{Zero-Compass R2R-CE, Study C Diagnosis, and Unseen HM3D.}
+On \texttt{17DRP5sb8fy} ($n{=}48$ paired), \textsc{S2--S1--S0} improves OSR ($37.5\%\to 52.1\%$, $p{=}0.066$), SR@3m ($27.1\%\to 35.4\%$), closest approach ($3.76\to 3.32\,\text{m}$, $p{=}0.009$), and duty cycle ($55.2\%\to 63.0\%$, $p{=}0.0001$). Across all 11 licensed Matterport3D \texttt{val\_unseen} houses ($n{=}55$ paired, $38.8$--$493.2\,\text{m}^2$), the same directional gains hold (OSR $16.4\%\to 20.0\%$, single-floor SR@3m $9.5\%\to 16.7\%$, blocked-motion steps $-44.7\%$: $76.1\to 42.1$). Crucially, \textbf{Study C} diagnoses the zero-shot stopping bottleneck: adding Single-Canvas Mosaic + Episodic Stop Gate cuts R2R-CE tokens by $-13.2\%$ ($30.5\text{k}\to 26.5\text{k}$), achieves suite-high duty cycle ($64.9\%$), raises explicit S2 stops from $0.0\%\to 29.2\%$ (7/24), and recovers Strict Official SR from $0.0\%\to 4.2\%$ (including an exact $0.39\,\text{m}$ / $0.774$ SPL stop on \texttt{train\_2888}). Equally revealing, 4 of the 7 explicit stops passed inside $3\,\text{m}$ ($\text{OSR}{=}1$) yet stopped $0.6$--$2.0\,\text{m}$ past the radius, pinpointing zero-shot spatial stop calibration as an orthogonal open challenge. On three unseen HM3D houses ($n{=}30$ paired), \textsc{S2--S1--S0} improves or ties SR/SPL in every house ($16.7\%\to 23.3\%$ SR, duty $54.9\%\to 61.6\%$, $p{=}0.006$). Systems contextualization against 2026 RoboDojo-Sim L3 agents and fine-tuned RUAs (Table~\ref{tab:frontier}) plus qualitative top-down trajectories (Figure~\ref{fig:topdown}) appear in Appendix~\ref{app:visuals}.
+
+% =========================================================================
+\section{Limitations and Conclusion}
+\label{sec:conclusion}
+% =========================================================================
+
+\textbf{Limitations.}
+(1)~\emph{Zero-shot stopping calibration:} Study C unlocked explicit stopping ($0\%\to 29.2\%$), yet 4/7 stops occurred $0.6$--$2.0\,\text{m}$ past the $3\,\text{m}$ goal radius; a lightweight learned visual stop verifier is a natural orthogonal addition.
+(2)~\emph{Statistical power \& planar kinematics:} Duty-cycle gains are statistically significant across 3/4 suites ($p{\le}0.006$), whereas zero-compass R2R-CE/HM3D success gains remain directional at $n{=}30$--$55$, and 13/55 \texttt{val\_unseen} routes span stairs beyond our 2D planar robot.
+(3)~\emph{Physical validation \& semantic saccades:} While we include a tested ROS~2 adapter (Appendix~\ref{app:repro}), quantitative benchmarks are in 3D simulation, and open-vocabulary semantic landmarks would benefit from plugging a lightweight edge detector (YOLO-Nano) into our \texttt{external\_detector} hook.
+
+\textbf{Conclusion.}
+We presented a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Architecture} uniting \textbf{seeing selectively} (Single-Canvas Retinal Mosaic: $-67.3\%$ to $-91.8\%$ live vision tokens across 4/4 APIs; $2.23$--$2.88\times$ edge prefill speedup), \textbf{forgetting actively} (Surprise-Driven 3-Tier Memory: $100\%$ landmark and origin recall while discarding $84\%$ of mundane steps at $48.2\times$ fewer tokens than unbounded history, Theorem~\ref{thm:bandwidth}), and \textbf{acting predictively} ($20\,\text{Hz}$ S1 control, $<18\,\text{ms}$ S0 preemption, and online $\alpha^*$ scheduling with $\tilde{O}(\sqrt{N})$ DKW regret, Theorems~\ref{thm:newsvendor}--\ref{thm:regret}). Across 550 real-3D episodes spanning 18 buildings and 10 multimodal models, our framework improves 10/10 backbones ($28.0\%\to 59.0\%$ SR, $p{=}0.0001$), outperforms Naive FIFO forgetting and single-frame VGA on every metric ($70\%$ SR, $0.700$ SPL, $\$0.0015$/ep), and exposes a Real-Time Embodied Pareto Inversion favoring fast native-multimodal open-weight VLMs at $78$--$140\times$ lower cost.
+
+% =========================================================================
+% MANDATORY ICML 2027 UNNUMBERED STATEMENTS (DO NOT COUNT TOWARD 8-PAGE LIMIT)
+% =========================================================================
+\section*{Impact Statement}
+This work advances safe, compute-efficient embodied navigation with frozen multimodal foundation models. Decoupling millisecond System-0 collision preemption from slow cloud reasoning directly mitigates physical safety hazards observed in unconstrained L3 robot control~\citep{epochai2026robodojo}, while demonstrating that compact open-weight VLMs achieve Pareto-optimal real-time navigation at $\sim\$0.0015$/episode lowers financial and environmental barriers to embodied AI research. All Matterport3D evaluations complied strictly with dataset Terms of Use, and licensed 3D scan meshes are never redistributed.
+
+\section*{AI Disclosure Statement}
+The authors used generative AI coding and writing assistants during development for debugging experimental pipelines, refining figure-generation scripts, and polishing manuscript clarity. Additionally, frozen multimodal foundation models (\textsc{DeepSeek-V4.1}, \textsc{GLM-5.3}, \textsc{Kimi-K3.1}, \textsc{Qwen2.5/3-VL}, and \textsc{Claude 5.2/5.6}) constitute the System-2 planners evaluated in our experiments, with full model identifiers, prompts, and inference settings documented in the main text and supplementary material. All mathematical derivations, proofs, implementations, experimental metrics, and citations were independently verified by the authors, who take full responsibility for all content.
+
+\bibliography{references}
+\bibliographystyle{icml2027}
+
+% =========================================================================
+% APPENDIX (UNLIMITED PAGES, SINGLE COLUMN PER ICML 2027 TEMPLATE)
+% =========================================================================
+\newpage
+\appendix
+\onecolumn
+
+\section{Complete Proofs of Theorems 1--3 and Unified Algorithm}
+\label{app:proofs}
+
+\begin{proof}[Proof of Theorem~\ref{thm:bandwidth}]
+\textbf{(1)~Spatio-Temporal $O(1)$ Bound:} Regardless of raw camera resolution $W{\times}H$, $\mathcal{M}(\mathbf{I}_t, \mathbf{D}_t)$ composites the peripheral view and Top-2 foveal crops onto a fixed $336{\times}224$ canvas, emitting at most $N_{\text{vis}}^{\text{mos}} = \lceil 336/28 \rceil \cdot \lceil 224/28 \rceil = 96$ dynamic-ViT tokens per call. Tier~1 overwrites $\mathcal{M}_t$ in place, guaranteeing $N_{\text{frames}}(T) \le 1$. Tier~2 is a fixed-capacity deque $|\mathcal{W}_t| \le N_w$ whose serialized summaries are truncated to $C_{\text{work}}$ characters; Tier~3 enforces $|\mathcal{E}_t| \le M_{\max}$ text-only nodes truncated to $C_{\text{node}}$ characters. Summing all terms yields $P(T) \le N_{\text{vis}}^{\text{mos}} + \frac{1}{\gamma}(C_{\text{sys}} + C_{\text{inst}} + N_w C_{\text{work}} + M_{\max} C_{\text{node}}) = O(1)$, strictly independent of both $(W, H)$ and $T$.
+
+\textbf{(2)~Landmark Preservation:} Under Eq.~\eqref{eq:forget_gate}, only steps $t \in \mathcal{K}_T$ enter $\mathcal{E}_t$; all $T - |\mathcal{K}_T|$ mundane steps are discarded immediately upon leaving Working Memory, achieving active forgetting rate $1 - |\mathcal{K}_T|/T$. If $|\mathcal{K}_T| \le M_{\max}$, overflow eviction (Eq.~\eqref{eq:evict}) never triggers, so $\mathcal{E}_T = \mathcal{K}_T$ ($100\%$ recall). If $|\mathcal{K}_T| > M_{\max}$, each eviction removes the minimum-surprise intermediate element in $\{1,\dots,|\mathcal{E}_t|-2\}$ while pinning index $0$ (origin) and the newest arrival; by induction on $|\mathcal{K}_t|$, $\mathcal{E}_T$ preserves the origin anchor, the latest landmark, and the top-$(M_{\max}-2)$ highest-surprise intermediate landmarks.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:newsvendor}]
+Define the clean-completion cost $g(\tau) = \mathbb{E}_L[(L-\tau)_+] + \gamma_{\text{stale}}\mathbb{E}_L[(\tau-L)_+]$. Since $L$ admits continuous density $f_L$ and finite mean $\bar{L}$, differentiating under the expectation gives
+$\frac{d}{d\tau}\mathbb{E}_L[(L-\tau)_+] = -(1 - F_L(\tau))$ and $\frac{d}{d\tau}\mathbb{E}_L[(\tau-L)_+] = F_L(\tau)$,
+so $g'(\tau) = (1+\gamma_{\text{stale}})F_L(\tau) - 1$ and $g''(\tau) = (1+\gamma_{\text{stale}})f_L(\tau) \ge 0$. Applying the product rule to $\mathcal{J}(\tau) = e^{-\mu\tau} g(\tau) + (1 - e^{-\mu\tau})(\bar{L} + \beta_{\text{waste}})$ yields Eq.~\eqref{eq:deriv}.
+(1)~When $\mu = 0$, $\mathcal{J}'(\tau) = (1+\gamma_{\text{stale}})F_L(\tau) - 1$ is non-decreasing, so $\mathcal{J}$ is convex on $[0, \tau_{\max}]$ and minimized uniquely at $\tau^* = \min(\tau_{\max}, F_L^{-1}(1/(1+\gamma_{\text{stale}})))$.
+(2)~At $\tau = 0^+$, $g(0) = \bar{L}$ and $F_L(0) = 0$, hence $\mathcal{J}'(0^+) = \mu\beta_{\text{waste}} - 1$. Thus $\mu\beta_{\text{waste}} \ge 1$ implies $\mathcal{J}'(0^+) \ge 0$, automatically suppressing speculation ($\tau^* = 0$, $\alpha^* = 1$).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:regret}]
+For any $\tau \in [0, \tau_{\max}]$ and distributions $F_1, F_2$ on $[0, L_{\max}]$, integration by parts gives $\mathbb{E}_{F}[(L-\tau)_+] = \int_{\tau}^{L_{\max}} (1 - F(u))\,du$, $\mathbb{E}_{F}[(\tau-L)_+] = \int_{0}^{\tau} F(u)\,du$, and $\bar{L}_F = \int_0^{L_{\max}} (1 - F(u))\,du$. Therefore, for fixed $\mu$,
+\[
+    \big|\mathcal{J}(\tau; F_1, \mu) - \mathcal{J}(\tau; F_2, \mu)\big|
+    \le \big(e^{-\mu\tau}(L_{\max} + \gamma_{\text{stale}}\tau_{\max}) + (1-e^{-\mu\tau})L_{\max}\big)\|F_1 - F_2\|_\infty
+    \le (1 + \gamma_{\text{stale}})L_{\max}\,\|F_1 - F_2\|_\infty.
+\]
+Similarly, $|\partial_\mu \mathcal{J}| \le \tau_{\max}(\bar{L} + \beta_{\text{waste}} + \gamma_{\text{stale}}\tau_{\max}) =: C_\mu$. By the DKW--Massart inequality~\citep{dvoretzky1956asymptotic,massart1990tight} with $\delta_t = \delta / (2N)$ and a union bound over $t=1,\dots,N$, with probability at least $1-\delta$,
+\[
+    \mathcal{J}(\hat{\tau}_t; F_L, \mu) - \mathcal{J}(\tau^*; F_L, \mu)
+    \le 2\sup_{\tau}\big|\mathcal{J}(\tau; \hat{F}_t, \hat{\mu}_t) - \mathcal{J}(\tau; F_L, \mu)\big|
+    \le 2(1{+}\gamma_{\text{stale}})L_{\max}\sqrt{\frac{\ln(4N/\delta)}{2t}} + 2C_\mu\varepsilon_{\mu,t}.
+\]
+Summing over $t=1,\dots,N$ using $\sum_{t=1}^N t^{-1/2} \le 2\sqrt{N}$ yields $R_N = \tilde{O}((1{+}\gamma_{\text{stale}})L_{\max}\sqrt{N})$.
+\end{proof}
+
+\begin{algorithm}[ht]
+\caption{Biomimetic \textsc{S2--S1--S0} Edge Loop (Retinal Mosaic + Active Forgetting + Online Adaptive $\alpha^*$)}
+\label{alg:main}
+\begin{algorithmic}[1]
+\STATE {\bfseries Input:} Instruction $\mathcal{L}$, robot interface $\mathcal{R}$, frozen VLM $\mathcal{M}_{S2}$, online scheduler $\mathcal{S}$
+\STATE Initialize 3-tier memory $\mathcal{M}_{\text{mem}} \leftarrow \emptyset$, active skill $a \leftarrow \text{None}$, safety flag $s_0 \leftarrow \text{False}$
+\STATE Launch async $\mathcal{T}_{S2} \leftarrow \textsc{AsyncCall}(\mathcal{M}_{S2}, \textsc{RetinalMosaic}(\mathcal{R}), \texttt{BOOT})$
+\WHILE{not goal reached {\bfseries and} $t < T_{\text{ep}}$}
+    \IF{$\mathcal{T}_{S2}$ completed with $(a_{\text{new}}, L_{\text{obs}})$}
+        \STATE $\mathcal{S}.\text{observe}(L_{\text{obs}}, t_{\text{skill}}, \text{preempted}{=}\text{False})$; $a \leftarrow a_{\text{new}}$; $s_0 \leftarrow \text{False}$
+        \STATE $\mathcal{M}_{\text{mem}}.\text{record\_with\_active\_forgetting}(e, a, \mathbf{p}_t)$ \COMMENT{Eqs.~\eqref{eq:forget_gate}--\eqref{eq:evict}}
+        \IF{$a.\text{is\_task\_complete}$ {\bfseries or} $a.\text{skill}=\texttt{STOP}$} \STATE {\bfseries break} \ENDIF
+    \ENDIF
+    \STATE Read clearances $\mathbf{c}_t$; compute prediction surprise $s_t$ vs.\ $a.\hat{o}$
+    \IF{S0 risk ($d_{\text{front}} < d_{\text{stop}}$ {\bfseries or} clearance drop $>50\%$)}
+        \STATE $\mathcal{R}.\texttt{emergency\_stop}()$; cancel stale $\mathcal{T}_{S2}$; $\mathcal{S}.\text{observe\_preempt}(t_{\text{skill}})$
+        \STATE Launch async $\mathcal{T}_{S2}$ with $\textsc{RetinalMosaic}(\mathcal{R})$ + \texttt{PREDICTION\_ERROR} ($s_t \ge 0.85$)
+    \ELSIF{forward skill active {\bfseries and} $\mathcal{T}_{S2}$ idle}
+        \STATE $\alpha^* \leftarrow \mathcal{S}.\text{compute\_optimal\_alpha}(T_k, \text{clutter\_boost}(\mathbf{c}_t))$
+        \IF{($\alpha^* < 0.99$ {\bfseries and} $d_t \ge \alpha^* \hat{d}_k$) {\bfseries or} wakeup event $e_t$}
+            \STATE Launch async $\mathcal{T}_{S2}$ with $\textsc{RetinalMosaic}(\mathcal{R})$ and $O(1)$ $\mathcal{M}_{\text{mem}}$
+        \ENDIF
+    \ENDIF
+    \STATE $(v_t, \omega_t) \leftarrow \textsc{S1Control}(a, \mathbf{p}_t, \mathbf{c}_t, \text{busy}, s_0)$; $\mathcal{R}.\text{send\_vel}(v_t, \omega_t)$
+\ENDWHILE
+\end{algorithmic}
+\end{algorithm}
+
+\section{Extended Systems Contextualization and Qualitative Visualizations}
+\label{app:visuals}
+
+Table~\ref{tab:frontier} situates our biomimetic wrapper against December 2026 frontier L3 RoboDojo-Sim evaluations~\citep{anthropic2026opus56,anthropic2026fable52,epochai2026robodojo} and fine-tuned real-time RUAs~\citep{fastrua2026,unifiedrua2026}. Figures~\ref{fig:scaling}--\ref{fig:fovea_qual} provide full dynamic-ViT edge scaling curves, 15-building R2R-CE/HM3D generalization bars, top-down Habitat trajectories with surprise-gated anchors, and qualitative saccade proposals.
+
+\begin{table}[ht]
 \centering
-\includegraphics[width=0.98\textwidth]{fig5_r2rce_hm3d_generalization.pdf}
-\caption{\textbf{Generalization Across 15 Additional Matterport3D and HM3D Buildings (266 Paired Runs).} Left: official language-only R2R-CE v1.3 on \texttt{17DRP5sb8fy} ($n{=}96$) and all 11 licensed \texttt{val\_unseen} houses ($n{=}110$). Middle: three unseen HM3D v0.2 houses ($n{=}60$). Right: consistent locomotion duty-cycle gains across all four suites (18 real 3D buildings).}
-\label{fig:vlnce}
-\end{figure*}
-
-\paragraph{Diagnostic Insights on Zero-Compass R2R-CE \& Study C Episodic Stop Gate.}
-On \texttt{17DRP5sb8fy} ($n{=}48$ paired), \textsc{S2--S1--S0} improves pooled OSR ($37.5\% \to 52.1\%$, $p{=}0.066$), SR@3m ($27.1\% \to 35.4\%$), closest approach ($3.76 \to 3.32\,\text{m}$, $p{=}0.009$), and duty cycle ($55.2\% \to 63.0\%$, $p{=}0.0001$). Across all 11 licensed Matterport3D \texttt{val\_unseen} houses ($n{=}55$ paired, $38.8$--$493.2\,\text{m}^2$), the same directional gains hold (OSR $16.4\% \to 20.0\%$, single-floor SR@3m $9.5\% \to 16.7\%$, blocked-motion steps $-44.7\%$: $76.1 \to 42.1$). Crucially, \textbf{Study C} diagnoses the zero-shot explicit-\texttt{STOP} bottleneck: adding our Single-Canvas Mosaic + Episodic Goal-Completion Stop Gate on \texttt{17DRP5sb8fy} cuts R2R-CE tokens by $-13.2\%$ ($30.5\text{k} \to 26.5\text{k}$), boosts duty cycle to a suite-high $64.9\%$, raises explicit S2 stops from $0.0\% \to 29.2\%$ (7/24), and recovers Strict Official SR from $0.0\% \to 4.2\%$ (including an exact $0.39\,\text{m}$ / $0.774$ SPL stop on \texttt{train\_2888}). Equally informative, 4 of the 7 explicit stops had $\text{OSR}{=}1$ (passing inside $3\,\text{m}$) yet triggered \texttt{STOP} $0.6$--$2.0\,\text{m}$ past the radius---demonstrating that while episodic clause tracking unlocks stopping behavior, sub-meter zero-shot stop calibration without a trained visual stop verifier remains an open frontier problem. On three unseen HM3D v0.2 houses ($n{=}30$ paired), \textsc{S2--S1--S0} improves or ties SR/SPL in every house ($16.7\% \to 23.3\%$ SR, $54.9\% \to 61.6\%$ duty, $p{=}0.006$).
-
-% -------------------------------------------------------------------------
-\subsection{Systems Contextualization and Qualitative Trajectories}
-\label{sec:res_robodojo}
-
-Table~\ref{tab:frontier} situates our biomimetic wrapper alongside 2026 frontier L3 embodied evaluations~\cite{anthropic2026opus56,anthropic2026fable52,epochai2026robodojo} and fine-tuned RUAs~\cite{fastrua2026,unifiedrua2026}, while Figure~\ref{fig:topdown} illustrates top-down Habitat trajectories where \textsc{S2--S1--S0} reaches multi-room goals cleanly ($\text{SPL}{=}1.00$) using only sparse surprise-gated episodic anchors (yellow diamonds).
-
-\begin{table*}[t]
-\centering
-\caption{\textbf{Systems Contextualization Against 2026 Frontier L3 Agents (RoboDojo-Sim) and Fine-Tuned RUAs.} Note: RoboDojo-Sim evaluates paused-sim manipulation~\cite{chen2026robodojo,epochai2026robodojo}; our suite evaluates 1:1 unpaused 3D VLN-CE. Our biomimetic wrapper turns frozen open-weight or frontier VLMs into safe real-time controllers with zero fine-tuning.}
+\caption{\textbf{Systems Contextualization Against 2026 Frontier L3 Embodied Agents (RoboDojo-Sim) and Fine-Tuned RUAs.} RoboDojo-Sim evaluates paused-sim manipulation~\citep{chen2026robodojo,epochai2026robodojo}; our suite evaluates 1:1 unpaused 3D VLN-CE. Biomimetic \textsc{S2--S1--S0} wraps either frozen open-weight or frontier VLMs into safe real-time controllers with zero fine-tuning.}
 \label{tab:frontier}
+\vskip 0.08in
 \resizebox{\textwidth}{!}{%
 \begin{tabular}{l|cccccc}
 \toprule
 \textbf{Embodied Paradigm / System} & \textbf{Training-Free} & \textbf{Time Regime} & \textbf{Per-Call / Chunk Lat.} & \textbf{Safety Reflex} & \textbf{Typical Cost / Task} & \textbf{Key Benchmark Result} \\
 \midrule
-\textsc{Claude Opus 5.6} (L3, Max Effort)~\cite{anthropic2026opus56} & \checkmark & Paused ($31\times$ slower)$^\ddagger$ & $\sim 41$--$126\,\text{s}$ & None (L3) & $\$3.35$--$\$11.56$ & 82.2\% RoboDojo-Sim \\
-\textsc{Claude Fable 5.2} (L3, Max Effort)~\cite{anthropic2026fable52} & \checkmark & Paused ($31\times$ slower)$^\ddagger$ & $30$--$234\,\text{s}$ & None (L3) & $\$2.12$--$\$32.63$ & 64.9\% RoboDojo-Sim \\
-\textsc{Fast-RUA-4B} / \textsc{Unified-RUA-4B}~\cite{fastrua2026,unifiedrua2026} & $\times$ (LoRA) & Real-Time (RTX PRO 6000) & $95$--$1{,}248\,\text{ms}$ & Policy-level & Local Workstation GPU & Real-time manipulation \\
+\textsc{Claude Opus 5.6} (L3, Max Effort; \citealp{anthropic2026opus56}) & \checkmark & Paused ($31\times$ slower)$^\ddagger$ & $\sim 41$--$126\,\text{s}$ & None (L3) & $\$3.35$--$\$11.56$ & 82.2\% RoboDojo-Sim \\
+\textsc{Claude Fable 5.2} (L3, Max Effort; \citealp{anthropic2026fable52}) & \checkmark & Paused ($31\times$ slower)$^\ddagger$ & $30$--$234\,\text{s}$ & None (L3) & $\$2.12$--$\$32.63$ & 64.9\% RoboDojo-Sim \\
+\textsc{Fast/Unified-RUA-4B}~\citep{fastrua2026,unifiedrua2026} & $\times$ (LoRA) & Real-Time (RTX PRO 6000) & $95$--$1{,}248\,\text{ms}$ & Policy-level & Local Workstation GPU & Real-time manipulation \\
 \midrule
 \textbf{Ours + \textsc{Claude Opus 5.6} / \textsc{Fable 5.2}} & \checkmark & \textbf{1:1 Real-Time (Unpaused)} & \textbf{3.2--3.9\,s async / 20\,Hz S1} & \textbf{5--18\,ms S0} & \textbf{\$0.15--\$0.23 / ep.} & 50--60\% SR (vs.\ 40\% Sync) \\
 \textbf{Ours (Mosaic) + \textsc{DeepSeek-V4.1 / GLM-5.3}} & \checkmark & \textbf{1:1 Real-Time (Unpaused)} & \textbf{1.1\,s async / 20\,Hz S1} & \textbf{5--18\,ms S0} & \textbf{\$0.0015--\$0.0016 / ep.} & \textbf{70\% SR / 0.700 SPL} \\
 \bottomrule
+\multicolumn{7}{l}{\footnotesize $^\ddagger$Median real-time timeout violation across published L3 RoboDojo-Sim runs audited by Epoch AI~\citep{epochai2026robodojo}.}
 \end{tabular}%
 }
-\vspace{2pt}
-\par\noindent\raggedright{\scriptsize $^\ddagger$Median real-time timeout violation audited by Epoch AI~\cite{epochai2026robodojo}; real-robot L3 trials also halted due to unsafe commands.}
-\end{table*}
+\end{table}
 
-\begin{figure*}[t]
+\begin{figure}[ht]
 \centering
-\includegraphics[width=0.94\textwidth]{fig6_trajectories_topdown.pdf}
-\caption{\textbf{Top-Down Habitat NavMesh Trajectories (No Waypoint Oracle).} Left: \texttt{apartment\_1\_ep01} (\textsc{GLM-5.3-Flash}, $\$0.0015$); Right: \texttt{skokloster-castle\_ep03} (\textsc{Claude Opus 5.6}, $\$0.174$). Synchronous baselines stall $3.0$--$3.3\,\text{m}$ short, while Biomimetic \textsc{S2--S1--S0} completes both routes ($\text{SPL}{=}1.00$) while consolidating only sparse surprise-gated episodic landmarks (yellow diamonds) and forgetting mundane corridor frames.}
+\includegraphics[width=0.95\textwidth]{fig2_vlm_scaling_memory.pdf}
+\caption{\textbf{Live Edge Dynamic-ViT Scaling and 50-Step $O(1)$ Memory Verification.} (a)~Foveated encoding accelerates live 720p edge prefill by $2.88\times$ (\textsc{Qwen2.5-VL-3B}) and $2.23\times$ (\textsc{Qwen3-VL-2B}). (b)~Multi-frame history grows prompt tokens linearly ($+246\,\text{tok/frame}$). (c)~Over 50 steps, surprise-gated active forgetting plateaus strictly below $800\,\text{tokens}$ ($\le 1$ image frame) vs.\ $>61{,}000$ tokens for unbounded visual history.}
+\label{fig:scaling}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{fig5_r2rce_hm3d_generalization.pdf}
+\caption{\textbf{Generalization Across 15 Additional Matterport3D and HM3D Buildings (266 Paired Runs).} Left: official language-only R2R-CE v1.3 on \texttt{17DRP5sb8fy} ($n{=}96$) and all 11 licensed \texttt{val\_unseen} houses ($n{=}110$). Middle: three unseen HM3D v0.2 houses ($n{=}60$). Right: consistent locomotion duty-cycle gains across all four suites (18 real 3D buildings).}
+\label{fig:vlnce}
+\end{figure}
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.90\textwidth]{fig6_trajectories_topdown.pdf}
+\caption{\textbf{Top-Down Habitat NavMesh Trajectories Under Pure Visual Compass Navigation (No Waypoint Oracle).} Left: \texttt{apartment\_1\_ep01} (\textsc{GLM-5.3-Flash}, $\$0.0015$); Right: \texttt{skokloster-castle\_ep03} (\textsc{Claude Opus 5.6}, $\$0.174$). Synchronous baselines stall $3.0$--$3.3\,\text{m}$ short, while Biomimetic \textsc{S2--S1--S0} completes both routes ($\text{SPL}{=}1.00$) while retaining only sparse surprise-gated episodic landmarks (yellow diamonds).}
 \label{fig:topdown}
-\end{figure*}
+\end{figure}
 
-% =========================================================================
-\section{Discussion, Limitations, and Broader Impact}
-\label{sec:discussion}
-% =========================================================================
-
-\paragraph{Limitations.}
-We highlight five candid limitations to guide follow-up work:
-\textbf{(i)~Zero-Shot Stopping Calibration on Language-Only VLN-CE:} While our Study C Episodic Stop Gate broke the $0\%$ explicit-\texttt{STOP} deadlock ($0\% \to 29.2\%$ stop rate; $0\% \to 4.2\%$ Strict SR on \texttt{17DRP5sb8fy}), 4 of 7 stops still occurred $0.6$--$2.0\,\text{m}$ past the $3\,\text{m}$ goal radius; pairing our training-free architecture with a lightweight learned visual stop verifier is a natural next step.
-\textbf{(ii)~Statistical Power on Multi-Room Unseen Splits:} Duty-cycle gains are statistically significant across 10-model PointNav, R2R-CE \texttt{17DRP5sb8fy}, and unseen HM3D ($p{\le}0.006$) and positive on 11-house \texttt{val\_unseen} ($p{=}0.16$), whereas success gains on zero-compass R2R-CE and HM3D remain directional at $n{=}30$--$55$.
-\textbf{(iii)~Planar Kinematics \& Split Coverage:} Our 11-house \texttt{val\_unseen} study evaluates 55 stratified trajectories under 2D planar kinematics (13/55 span stairs); extending to 3D stair traversal and the full 1,839-episode split remains future work.
-\textbf{(iv)~Physical-Robot Validation:} Although we release a tested \texttt{ROS2RobotAdapter} with TurtleBot~4/Go2 configs and hardware S0 depth interlock, all quantitative benchmarks here are in 3D simulation; physical-robot evaluation under real sensor noise and Wi-Fi jitter is future work.
-\textbf{(v)~Heuristic Saccade Proposals:} Our edge doorway/chroma saccade extractor runs in $<2\,\text{ms}$ without weights, but open-vocabulary semantic landmarks (e.g., ``near the blue mug'') could benefit from plugging an optional lightweight edge detector (YOLO-Nano / Grounding-Tiny) into our existing \texttt{external\_detector} hook.
-
-\paragraph{Broader Impact.}
-Unifying input-space foveation, active surprise forgetting, and sub-$18\,\text{ms}$ S0 safety preemption directly mitigates both physical collision risks in unconstrained L3 robot control~\cite{epochai2026robodojo} and the extreme compute/API footprint of frontier embodied agents---showing that fast open-weight VLMs achieve Pareto-optimal real-time navigation at $\sim\$0.0015$/episode.
-
-% =========================================================================
-\section{Conclusion}
-\label{sec:conclusion}
-% =========================================================================
-
-We presented a training-free, model-agnostic \textbf{Biomimetic \textsc{S2--S1--S0} Cognitive Architecture} grounded in three primate navigation principles: \textbf{seeing selectively} via a Unified Single-Canvas Foveated Retinal Mosaic ($-67.3\%$ to $-91.8\%$ live vision tokens across 4/4 cloud APIs; $2.23$--$2.88\times$ edge prefill speedup), \textbf{forgetting actively} via Surprise-Driven 3-Tier Memory (retaining $100\%$ of landmarks and origin anchors while discarding $84\%$ of mundane steps at $48.2\times$ fewer tokens than unbounded history), and \textbf{acting predictively} via $20\,\text{Hz}$ S1 skill tracking, $<18\,\text{ms}$ S0 collision preemption, and online risk-aware lookahead scheduling ($\alpha^*$) with provable $\tilde{O}(\sqrt{N})$ DKW regret. Across 550 live 3D episodes spanning 18 scanned buildings and 10 multimodal models, our architecture doubles pooled SR ($28.0\% \to 59.0\%$, $p{=}0.0001$), outperforms Naive FIFO forgetting and single-frame VGA across every metric ($70\%$ SR, $0.700$ SPL, $\$0.0015$/ep), and uncovers an Embodied Real-Time Pareto Inversion favoring fast native-multimodal open-weight VLMs at $78$--$140\times$ lower cost.
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.92\textwidth]{fig1_foveated_examples.pdf}
+\caption{\textbf{Qualitative Edge Foveated Saccade Proposals on Real 3D Photogrammetry Scans.} Top: \texttt{apartment\_1} doorway; Bottom: \texttt{skokloster-castle} hall. Edge depth-discontinuity and chroma-saliency detectors extract Top-2 openings/landmarks at $224{\times}224$ while preserving global room layout at $112{\times}112$.}
+\label{fig:fovea_qual}
+\end{figure}
 
 \FloatBarrier
-{\small
-\bibliographystyle{plain}
-\bibliography{references}
-}
-
-% =========================================================================
-% APPENDIX
-% =========================================================================
-\clearpage
-\appendix
-\section{Complete Proofs of Theorems 1, 2, and 3}
-\label{app:proofs}
-
-\begin{proof}[Proof of Theorem~\ref{thm:bandwidth}]
-\textbf{(1)~Spatio-Temporal $O(1)$ Bound:} Regardless of raw camera resolution $W{\times}H$, $\mathcal{M}(\mathbf{I}_t, \mathbf{D}_t)$ composites the peripheral view and Top-2 foveal crops onto a fixed $336{\times}224$ canvas, emitting at most $N_{\text{vis}}^{\text{mos}} = \lceil 336/28 \rceil \cdot \lceil 224/28 \rceil = 96$ dynamic-ViT tokens per call. Tier~1 overwrites $\mathcal{M}_t$ in place, guaranteeing $N_{\text{frames}}(T) \le 1$. Tier~2 is a ring buffer with $|\mathcal{W}_t| \le N_w$ entries truncated to $C_{\text{work}}$ characters; Tier~3 enforces $|\mathcal{E}_t| \le M_{\max}$ text-only nodes truncated to $C_{\text{node}}$ characters. Summing all terms yields $P(T) \le N_{\text{vis}}^{\text{mos}} + \frac{1}{\gamma}(C_{\text{sys}} + C_{\text{inst}} + N_w C_{\text{work}} + M_{\max} C_{\text{node}}) = O(1)$, strictly independent of $(W, H)$ and $T$.
-
-\textbf{(2)~Landmark Preservation:} Under Eq.~\eqref{eq:forget_gate}, only steps $t \in \mathcal{K}_T$ enter $\mathcal{E}_t$; all $T - |\mathcal{K}_T|$ mundane steps are discarded immediately, achieving forgetting rate $1 - |\mathcal{K}_T|/T$. If $|\mathcal{K}_T| \le M_{\max}$, the overflow branch Eq.~\eqref{eq:evict} never triggers, so $\mathcal{E}_T = \mathcal{K}_T$ ($100\%$ recall). If $|\mathcal{K}_T| > M_{\max}$, each eviction removes the minimum-surprise element among intermediate indices $\{1, \dots, |\mathcal{E}_t|-2\}$ while pinning index $0$ (origin) and the newest arrival; by induction on $|\mathcal{K}_t|$, $\mathcal{E}_T$ always retains the origin anchor, the latest landmark, and the top-$(M_{\max}-2)$ highest-surprise intermediate landmarks.
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:newsvendor}]
-Define the clean-completion cost $g(\tau) = \mathbb{E}_L[(L-\tau)_+] + \gamma_{\text{stale}}\mathbb{E}_L[(\tau-L)_+]$. Since $L$ has continuous density $f_L$ and finite mean $\bar{L}$, differentiating under the expectation gives $\frac{d}{d\tau}\mathbb{E}_L[(L-\tau)_+] = -(1 - F_L(\tau))$ and $\frac{d}{d\tau}\mathbb{E}_L[(\tau-L)_+] = F_L(\tau)$, so $g'(\tau) = (1+\gamma_{\text{stale}})F_L(\tau) - 1$ and $g''(\tau) = (1+\gamma_{\text{stale}})f_L(\tau) \ge 0$. Applying the product rule to $\mathcal{J}(\tau) = e^{-\mu\tau} g(\tau) + (1 - e^{-\mu\tau})(\bar{L} + \beta_{\text{waste}})$ yields Eq.~\eqref{eq:deriv}.
-(1)~When $\mu = 0$, $\mathcal{J}'(\tau) = (1+\gamma_{\text{stale}})F_L(\tau) - 1$ is non-decreasing, so $\mathcal{J}$ is convex on $[0, \tau_{\max}]$ and minimized uniquely at $\tau^* = \min(\tau_{\max}, F_L^{-1}(1/(1+\gamma_{\text{stale}})))$.
-(2)~At $\tau = 0^+$, $g(0) = \bar{L}$ and $F_L(0) = 0$, hence $\mathcal{J}'(0^+) = \mu\beta_{\text{waste}} - 1$. Thus $\mu\beta_{\text{waste}} \ge 1$ implies $\mathcal{J}'(0^+) \ge 0$, suppressing speculation ($\tau^* = 0$, $\alpha^* = 1$).
-\end{proof}
-
-\begin{proof}[Proof of Theorem~\ref{thm:regret}]
-For any $\tau \in [0, \tau_{\max}]$ and distributions $F_1, F_2$ on $[0, L_{\max}]$, integration by parts gives $\mathbb{E}_{F}[(L-\tau)_+] = \int_{\tau}^{L_{\max}} (1 - F(u))\,du$, $\mathbb{E}_{F}[(\tau-L)_+] = \int_{0}^{\tau} F(u)\,du$, and $\bar{L}_F = \int_0^{L_{\max}} (1 - F(u))\,du$. Therefore, for fixed $\mu$,
-\begin{align*}
-    \big|\mathcal{J}(\tau; F_1, \mu) &- \mathcal{J}(\tau; F_2, \mu)\big| \\
-    &\le \big(e^{-\mu\tau}(L_{\max} + \gamma_{\text{stale}}\tau_{\max}) \\
-    &\quad + (1-e^{-\mu\tau})L_{\max}\big)\|F_1 - F_2\|_\infty \\
-    &\le (1 + \gamma_{\text{stale}})L_{\max}\,\|F_1 - F_2\|_\infty.
-\end{align*}
-Similarly, $|\partial_\mu \mathcal{J}| \le \tau_{\max}(\bar{L} + \beta_{\text{waste}} + \gamma_{\text{stale}}\tau_{\max}) =: C_\mu$. By the DKW--Massart inequality~\cite{dvoretzky1956asymptotic,massart1990tight} with $\delta_t = \delta / (2N)$ and a union bound over $t=1,\dots,N$, with probability at least $1-\delta$,
-\begin{align*}
-    \mathcal{J}(\hat{\tau}_t; F_L, \mu) &- \mathcal{J}(\tau^*; F_L, \mu) \\
-    &\le 2(1{+}\gamma_{\text{stale}})L_{\max}\sqrt{\frac{\ln(4N/\delta)}{2t}} + 2C_\mu\varepsilon_{\mu,t}.
-\end{align*}
-Summing over $t=1,\dots,N$ with $\sum_{t=1}^N t^{-1/2} \le 2\sqrt{N}$ yields $R_N = \tilde{O}((1{+}\gamma_{\text{stale}})L_{\max}\sqrt{N})$.
-\end{proof}
-
-\section{Reproducibility, Telemetry, and Qualitative Visuals}
+\section{Reproducibility, Telemetry, and Physical-Robot ROS 2 Kit}
 \label{app:repro}
 
-All source code, 14 unit tests (Single-Canvas Retinal Mosaic, Surprise vs.\ FIFO Forgetting, Theorems~\ref{thm:bandwidth}--\ref{thm:regret}, and ROS2 S0 safety interlock), benchmark datasets, all 550 live OpenRouter telemetry logs, and plotting scripts are publicly released at \url{https://github.com/lanhung/biomimetic-vln}. Total live API spend across all 550 real-3D episodes was \textbf{\$11.86} ($\$10.77$ for 240 10-model + ablation runs, $\$0.032$ for Study B 20-run mosaic/FIFO ablation, $\$0.093$ for Study C 24-run Stop Gate, and $\$0.98$ for 266 paired R2R-CE + 11-house \texttt{val\_unseen} + HM3D runs; licensed Matterport3D meshes are excluded per Terms of Use).
+All source code, 14 unit tests (verifying the $336{\times}224$ Single-Canvas Retinal Mosaic, Surprise vs.\ FIFO landmark recall, Theorems~\ref{thm:bandwidth}--\ref{thm:regret}, and the ROS~2 S0 hardware safety interlock), benchmark episode manifests, all 550 live OpenRouter telemetry logs, and figure scripts are provided in the
+\ifdefined\isaccepted
+public repository at \url{https://github.com/lanhung/biomimetic-vln}.
+\else
+anonymized supplementary code archive (and will be publicly released upon acceptance).
+\fi
+Total live API spend across all 550 real-3D episodes was exactly \textbf{\$11.86} ($\$10.77$ for 240 10-model + ablation runs, $\$0.032$ for Study B 20-run mosaic/FIFO ablation, $\$0.093$ for Study C 24-run Stop Gate, and $\$0.98$ for 266 paired R2R-CE + 11-house \texttt{val\_unseen} + HM3D runs; licensed Matterport3D meshes are excluded per Terms of Use). Raw JSON validity prior to geometric safety fallback was $98.5\%$ (Base) and $94.4\%$ (Ours), reaching $100\%$ on non-CoT \textsc{DeepSeek-V4.1-Flash}, \textsc{GLM-5.3-Flash}, and \textsc{Qwen3-VL}.
 
-\paragraph{Physical deployment kit.} We release \path{biomimetic_vln/adapters/ros2_robot_adapter.py} (RGB-D/odom topics, clamped \texttt{/cmd\_vel}, hardware S0 depth interlock, watchdog timeout, unit-tested via mock publisher), TurtleBot~4 and Unitree Go2 configs (\path{ros2/params_*.yaml}), a 10\,Hz recorder (\path{ros2/run_real_robot.py}), and a HUD compositor (\path{scripts/render_supp_video.py}) matching our supplementary demo video (\path{media/biomimetic_vln_supp_demo.mp4}).
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.95\textwidth]{fig1_foveated_examples.pdf}
-\caption{\textbf{Additional Qualitative Examples of Edge Foveated Saccade Proposals on Real 3D Photogrammetry Scans.} Top: \texttt{apartment\_1} doorway; Bottom: \texttt{skokloster-castle} hall. Edge depth-discontinuity and chroma-saliency detectors extract Top-2 openings/landmarks at $224{\times}224$ while preserving global room geometry at $112{\times}112$.}
-\label{fig:fovea_qual}
-\end{figure*}
+\textbf{Physical-Robot Deployment Kit.}
+The supplementary package includes a unit-tested \texttt{ROS2RobotAdapter} (standard RGB-D/odometry topics, clamped \texttt{/cmd\_vel}, hardware S0 depth interlock, watchdog/dead-man timeout), YAML parameter presets for TurtleBot~4 and Unitree Go2, a 10\,Hz episode telemetry recorder, and a HUD video compositor matching our supplementary demo video.
 
 \end{document}

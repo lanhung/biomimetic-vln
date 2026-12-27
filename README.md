@@ -2,7 +2,7 @@
 
 [![Tests](https://img.shields.io/badge/tests-14%2F14%20passing-brightgreen)](#reproducing-all-experiments--paper-figures)
 [![Real 3D Benchmark](https://img.shields.io/badge/3D%20Scans-18%20Buildings%20(550%20Cloud%20Eps)-blue)](#headline-results-240-live-cloud-real-3d-episodes-no-waypoint-oracle)
-[![Paper](https://img.shields.io/badge/paper-ICML--Ready%20PDF%20(16%20pages)-red)](paper/main.pdf)
+[![Paper](https://img.shields.io/badge/paper-ICML%202027%20Official%20Template%20(8p%20%2B%20App)-red)](paper/main.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 Official implementation, reproducible real-3D photogrammetry benchmark suite (**550 live cloud episodes across 18 scanned buildings**: Habitat, official R2R-CE v1.3 including all 11 licensed Matterport3D `val_unseen` houses + Episodic Stop Gate, and unseen HM3D v0.2), ROS 2 physical-robot deployment kit, supplementary HUD video ([`media/biomimetic_vln_supp_demo.mp4`](media/biomimetic_vln_supp_demo.mp4)), compiled manuscript ([`paper/main.pdf`](paper/main.pdf)), and **one-click Overleaf LaTeX package** ([`paper/overleaf_biomimetic_vln.zip`](paper/overleaf_biomimetic_vln.zip)) for **Biomimetic S2–S1–S0**.

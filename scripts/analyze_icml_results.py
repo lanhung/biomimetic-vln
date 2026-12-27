@@ -218,7 +218,7 @@ def plot_stochastic_scheduler(sched_data: Dict[str, Any], out_dir: str) -> None:
     ax.text(81.5, 0.08, "Shift\n12s→5s", fontsize=6.9, color="#CC3311")
     ax.set_xlabel("Online Skill Horizon $N$")
     ax.set_ylabel("Avg. Excess Regret $R_N / N$ (s)")
-    ax.set_title("(c) Theorem 2: Sublinear Online Regret")
+    ax.set_title("(c) Theorem 3: Sublinear Online Regret")
     ax.legend(frameon=True, loc="center left", bbox_to_anchor=(0.01, 0.56), fontsize=7.2)
 
     plt.tight_layout()
@@ -252,9 +252,9 @@ def plot_multimodel_pareto_and_scaling(summary: Dict[str, Any], out_dir: str) ->
         "claude-opus-5.6": "Opus 5.6",
     }
     offsets = {
-        "glm-5.3-flash": (-2, -13),
-        "deepseek-v4.1-flash": (5, 5),
-        "deepseek-v4.1-think": (6, 4),
+        "glm-5.3-flash": (-8, -16),
+        "deepseek-v4.1-flash": (5, 7),
+        "deepseek-v4.1-think": (6, 5),
         "qwen3-vl-30b": (-14, -14),
         "qwen3-vl-8b": (6, 4),
         "qwen3-vl-235b": (6, -3),

@@ -24,6 +24,8 @@ from PIL import Image
 def main() -> None:
     plt.rcParams.update(
         {
+            "pdf.fonttype": 42,
+            "ps.fonttype": 42,
             "font.family": "DejaVu Sans",
             "font.size": 8.5,
             "axes.titlesize": 9.5,
